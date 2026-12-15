@@ -1,0 +1,39 @@
+import { NextRequest, NextResponse } from "next/server";
+
+export function proxy(request: NextRequest) {
+  const expectedPassword = process.env.PREVIEW_PASSWORD;
+  if (!expectedPassword) {
+    return new NextResponse("Preview password is not configured.", {
+      status: 503,
+    });
+  }
+
+  const authorization = request.headers.get("authorization") || "";
+  if (authorization.startsWith("Basic ")) {
+    try {
+      const credentials = atob(authorization.slice(6));
+      const separator = credentials.indexOf(":");
+      if (
+        separator >= 0 &&
+        credentials.slice(0, separator) === "preview" &&
+        credentials.slice(separator + 1) === expectedPassword
+      ) {
+        return NextResponse.next();
+      }
+    } catch {
+      // Reject malformed Basic authentication headers.
+    }
+  }
+
+  return new NextResponse("Authentication required.", {
+    status: 401,
+    headers: {
+      "WWW-Authenticate": 'Basic realm="NovaMobil preview", charset="UTF-8"',
+      "Cache-Control": "no-store",
+    },
+  });
+}
+
+export const config = {
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|api/health).*)"],
+};

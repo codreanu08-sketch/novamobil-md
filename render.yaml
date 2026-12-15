@@ -5,4 +5,7 @@ services:
     plan: free
     buildCommand: npm ci && npm run build
     startCommand: npm start
-    healthCheckPath: /ro
+    healthCheckPath: /api/health
+    envVars:
+      - key: PREVIEW_PASSWORD
+        sync: false
