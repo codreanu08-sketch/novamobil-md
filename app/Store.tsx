@@ -146,7 +146,14 @@ export default function Store({
     limit({ ...limits, ...change });
     if (!filter.length) set(every);
   }
+  const [pick, pickCategory] = state("");
+  const [pickerBudget, setBudget] = state("");
+  const pool = pick === "" ? all : all.filter(a => String(a.category) === pick);
+  const cap = pickerBudget === "" ? ceiling : Math.min(ceiling, Number(pickerBudget));
+  const hits = pool.filter(a => price(a) <= cap).length;
   function reset() {
+    pickCategory("");
+    setBudget("");
     set(categoryIds);
     order("");
     limit(blank);
@@ -1234,12 +1241,18 @@ export default function Store({
                         <ArrowRight />
                       </button>
                     </article>
+                    <a className="hero-photo" href={link(hero.id)} onClick={e=>{
+                      if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey) return;
+                      e.preventDefault();
+                      go(hero.id);
+                    }}>
                     <img
                       key={hero.id}
                       fetchPriority="high"
                       src={hero.image}
                       alt={t(hero.title)}
                     />
+                    </a>
                     <div className="arrows">
                       {[-1, 1].map((d) => (
                         <button
@@ -1303,10 +1316,36 @@ export default function Store({
                   </button>
                 </div>
                 {categories()}
-                <div className="promos">
-                  {promo(1, "Pentru dormitor|Для спальни")}
-                  {promo(5, "Pentru sufragerie|Для столовой")}
-                </div>
+                {all.length > 0 && (
+                  <form className="budget-picker" onSubmit={event => {
+                    event.preventDefault();
+                    if (!hits) return;
+                    list(pool.map(a => a.id));
+                    limit({...blank, max:cap});
+                  }}>
+                    <h2>{t("Mobilă pentru bugetul tău|Мебель по бюджету")}</h2>
+                    <label>{t("Categorie|Категория")}
+                      <select value={pick} onChange={e=>pickCategory(e.target.value)}>
+                        <option value="">{t("Toate categoriile|Все категории")}</option>
+                        {cats.filter(c=>all.some(a=>a.category===c.id)).map(c=>
+                          <option key={c.id} value={c.id}>{t(c.title)}</option>)}
+                      </select>
+                    </label>
+                    <label>{t("Buget maxim, MDL|Бюджет до, MDL")}
+                      <input inputMode="numeric" maxLength={9} value={pickerBudget}
+                        placeholder={t("Fără limită|Без ограничений")}
+                        onChange={e=>{const v=e.target.value.replace(/\s/g,"");if(/^\d*$/.test(v))setBudget(v)}}/>
+                    </label>
+                    <button className="green" disabled={!hits}>
+                      <span aria-live="polite">{t("Vezi produse|Показать товары")} ({hits})</span>
+                      <ArrowRight size={18}/>
+                    </button>
+                    {!hits && pool.length>0 && <div role="status">
+                      {t("Prețurile încep de la|Цены от")} {money(Math.min(...pool.map(price)))}.{" "}
+                      <button type="button" onClick={()=>setBudget("")}>{t("Elimină limita|Снять ограничение")}</button>
+                    </div>}
+                  </form>
+                )}
               </>
             )}
             {current && (
@@ -1422,6 +1461,11 @@ export default function Store({
               <ArrowRight />
             </button>
             {!current && !filter.length && (
+              <>
+                <div className="promos">
+                  {promo(1, "Pentru dormitor|Для спальни")}
+                  {promo(5, "Pentru sufragerie|Для столовой")}
+                </div>
               <section className="advice">
                 <div>
                   <h2>{t("Ce mobilă cauți?|Какую мебель вы ищете?")}</h2>
@@ -1436,6 +1480,7 @@ export default function Store({
                   <ArrowRight size={18} />
                 </button>
               </section>
+              </>
             )}
             {offers.length > 0 && (
               <div id="offers">
