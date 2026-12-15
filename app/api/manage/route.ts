@@ -65,6 +65,15 @@ function validCatalog(value: Catalog) {
   );
 }
 
+function dbFailure(label: string, error: { code?: string; message?: string }) {
+  console.error(`[admin] ${label} failed`, error);
+  const detail = (error.message || "eroare Supabase").replace(/[\r\n]/g, " ").slice(0, 240);
+  return Response.json(
+    { error: `${label} (${error.code || "DB"}): ${detail}` },
+    { status: 500 },
+  );
+}
+
 export async function POST(request: Request) {
   if (!isAdminRequest(request)) return new Response(null, { status: 401 });
   if (!process.env.SUPABASE_SECRET_KEY || !process.env.SUPABASE_URL)
@@ -87,13 +96,13 @@ export async function POST(request: Request) {
       const { error } = await client
         .from("nova_catalog")
         .upsert({ id: 1, content });
-      if (error) return new Response(null, { status: 500 });
+      if (error) return dbFailure("Salvarea catalogului", error);
     }
     if (id && ["Nouă", "Confirmată", "Livrată", "Anulată"].includes(status)) {
       const { error } = orderSource === "nova_orders"
         ? await client.rpc("nova_update_order_status", { p_order_id: id, p_status: status })
         : await client.from("orders").update({ status }).eq("id", id);
-      if (error) return new Response(null, { status: 500 });
+      if (error) return dbFailure("Actualizarea comenzii", error);
     }
     if (
       leadId &&
@@ -103,11 +112,11 @@ export async function POST(request: Request) {
         .from("nova_leads")
         .update({ status: leadStatus })
         .eq("id", leadId);
-      if (error) return new Response(null, { status: 500 });
+      if (error) return dbFailure("Actualizarea mesajului", error);
     }
     if (couponDeleteId) {
       const { error } = await client.from("nova_coupons").delete().eq("id", couponDeleteId);
-      if (error) return new Response(null, { status: 500 });
+      if (error) return dbFailure("Ștergerea cuponului", error);
     }
     if (coupon) {
       const code = String(coupon.code || "").trim().toUpperCase();
@@ -136,7 +145,7 @@ export async function POST(request: Request) {
         ? client.from("nova_coupons").update(values).eq("id", coupon.id)
         : client.from("nova_coupons").insert(values);
       const { error } = await query;
-      if (error) return Response.json({ error: "Codul există deja sau nu a putut fi salvat." }, { status: 400 });
+      if (error) return dbFailure("Salvarea cuponului", error);
     }
 
     const [newOrders, legacyOrders, leads, analytics, coupons, abandonedCarts, currentCatalog] = await Promise.all([
@@ -148,11 +157,21 @@ export async function POST(request: Request) {
       client.from("nova_abandoned_carts").select("id,name,email,phone,items,updated_at,email_consent,sms_consent,email_sent_at,sms_sent_at,converted_at").order("updated_at", { ascending: false }).limit(500),
       catalog(),
     ]);
-    if (newOrders.error || legacyOrders.error || leads.error || analytics.error || coupons.error || abandonedCarts.error)
+    const failedQuery = [
+      ["Comenzi noi", newOrders.error],
+      ["Comenzi existente", legacyOrders.error],
+      ["Mesaje", leads.error],
+      ["Statistici", analytics.error],
+      ["Cupoane", coupons.error],
+      ["Coșuri abandonate", abandonedCarts.error],
+    ].find(([, error]) => error);
+    if (failedQuery) {
+      const [label, error] = failedQuery as [string, { code?: string; message?: string }];
       return Response.json(
-        { error: "Rulează schema.sql în Supabase și verifică tabelele necesare." },
+        { error: `${label}: ${error.code || "DB"} ${error.message || "Rulează schema.sql în Supabase."}` },
         { status: 503 },
       );
+    }
 
     return Response.json(
       {
@@ -168,7 +187,11 @@ export async function POST(request: Request) {
       },
       { headers: { "Cache-Control": "no-store" } },
     );
-  } catch {
-    return new Response(null, { status: 400 });
+  } catch (error) {
+    console.error("[admin] request failed", error);
+    return Response.json(
+      { error: "Cererea admin nu a putut fi procesată. Verifică setările Supabase și logurile Render." },
+      { status: 500 },
+    );
   }
 }
