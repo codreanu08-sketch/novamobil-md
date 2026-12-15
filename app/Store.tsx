@@ -25,7 +25,6 @@ import {
 } from "lucide-react";
 
 import { Catalog, items } from "./data";
-import NovaStudio from "./NovaStudio";
 import RoomSets, {type Part} from "./RoomSets";
 import Analytics from "./Analytics";
 import ContactForm from "./ContactForm";
@@ -148,7 +147,6 @@ export default function Store({
     limit({ ...limits, ...change });
     if (!filter.length) set(every);
   }
-  const [studioQuote, setStudioQuote] = state("");
   const [pick, pickCategory] = state("");
   const [pickerBudget, setBudget] = state("");
   const pool = pick === "" ? all : all.filter(a => String(a.category) === pick);
@@ -919,7 +917,6 @@ export default function Store({
             <div className="links">
               {[
                 ["results", "Recomandate|Рекомендуем"],
-                ...(!offline ? [["nova-studio","NovaStudio"]] : []),
                 ["collections", "Colecții|Коллекции"],
                 ["inspire", "Idei|Идеи"],
                 ...(offers.length ? [["offers", "Oferte|Акции"]] : []),
@@ -927,7 +924,7 @@ export default function Store({
                 <button
                   key={a}
                   onClick={() => {
-                    if (a === "results" || a==="nova-studio") reset();
+                    if (a === "results") reset();
                     jump(a);
                   }}
                 >
@@ -1288,7 +1285,6 @@ export default function Store({
                     <Truck />
                     {t("Livrare și montaj|Доставка и сборка")}
                   </button>
-                  {!offline && <button onClick={()=>{reset();jump("nova-studio")}}><Eye/>NovaStudio</button>}
                   <button onClick={() => show("cmp")}>
                     <ChartNoAxesColumn />
                     {t("Compară produse|Сравнить товары")}
@@ -1476,7 +1472,6 @@ export default function Store({
             </button>
             {!current && !filter.length && (
               <>
-                {!offline && <NovaStudio t={t} quote={value=>{setStudioQuote(value);show("studioQuote")}}/>}
                 <div className="promos">
                   {promo(1, "Pentru dormitor|Для спальни")}
                   {promo(5, "Pentru sufragerie|Для столовой")}
@@ -1712,7 +1707,6 @@ export default function Store({
                 actions.find((a) => a[0] === panel)?.[1] ||
                   (
                     {
-                      studioQuote: "Ofertă NovaStudio|Заявка NovaStudio",
                       quote: "Ofertă personalizată|Персональное предложение",
                       contact: "Contacte|Контакты",
                       info: "Livrare și montaj|Доставка и сборка",
@@ -1769,7 +1763,6 @@ export default function Store({
             {panel === "contact" && contact.email && (
               <a href={"mailto:" + contact.email}>{contact.email}</a>
             )}
-            {panel === "studioQuote" && <ContactForm lang={lang} productId={null} quote={studioQuote}/>}
             {panel === "quote" &&
               (offline ? (
                 <p>
