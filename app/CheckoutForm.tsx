@@ -45,7 +45,7 @@ export default function CheckoutForm({
         phone: values.phone,
         emailConsent: emailOk,
         smsConsent: smsOk,
-        items: cart.map((line) => ({ ...line, quantity: line.n })),
+        items: cart.map((line) => ({ id: line.id, size: line.size, color: line.color, quantity: line.n })),
       }),
     }).catch(() => {});
   }
@@ -68,7 +68,7 @@ export default function CheckoutForm({
           ...values,
           privacyNoticeAck,
           couponCode,
-          items: cart.map((line) => ({ ...line, quantity: line.n })),
+          items: cart.map((line) => ({ id: line.id, size: line.size, color: line.color, quantity: line.n })),
           cartId: localStorage.getItem("nova-cart-id"),
           website: "",
         }),
