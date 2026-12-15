@@ -189,7 +189,19 @@ export async function POST(request: Request) {
     );
   } catch (error) {
     console.error("[admin] request failed", error);
-    const detail = error instanceof Error ? error.message : String(error);
+    const detail =
+      error instanceof Error
+        ? error.message
+        : error && typeof error === "object"
+          ? [
+              (error as any).code,
+              (error as any).message,
+              (error as any).details,
+              (error as any).hint,
+            ]
+              .filter(Boolean)
+              .join(" · ") || JSON.stringify(error)
+          : String(error);
     return Response.json(
       {
         error: `Cererea admin nu a putut fi procesată: ${detail.replace(/[\r\n]/g, " ").slice(0, 240)}`,
