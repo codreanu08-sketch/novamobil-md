@@ -1,10 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 
 export function proxy(request: NextRequest) {
-  const isAdminArea =
-    request.nextUrl.pathname === "/admin" ||
-    request.nextUrl.pathname.startsWith("/api/manage");
-  if (process.env.PUBLIC_SITE === "true" && !isAdminArea)
+  const path = request.nextUrl.pathname;
+  const isAdminPage = path === "/admin" || path.startsWith("/admin/");
+  const isAdminApi = path.startsWith("/api/manage");
+
+  // These endpoints have their own ADMIN_TOKEN check. A custom Authorization
+  // header here would replace the browser's Basic Auth header and loop prompts.
+  if (isAdminApi) return NextResponse.next();
+  if (process.env.PUBLIC_SITE === "true" && !isAdminPage)
     return NextResponse.next();
   const expectedPassword = process.env.PREVIEW_PASSWORD;
   if (!expectedPassword) {
