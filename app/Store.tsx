@@ -151,6 +151,55 @@ export default function Store({
     order("");
     limit(blank);
   }
+  const [quickSize, fit] = state(0);
+  const [quickColor, tint] = state(0);
+  const [magnified, enlarge] = state(false);
+  const parentCategory = cats.find((c) => c.id === p?.category);
+  function openQuick(a: P, c = 0) {
+    preview(a.id);
+    fit(0);
+    tint(c);
+    show("peek");
+  }
+  function configured(a: P) {
+    return a.sizes.includes(";") || a.colors.includes(";");
+  }
+  function atLimit(a: P, s: number, c: number) {
+    const lines = bag.filter((x) => x.id === a.id);
+    return (
+      (a.stockCount >= 0 &&
+        lines.reduce((sum, x) => sum + x.n, 0) >= a.stockCount) ||
+      lines.some(
+        (x) =>
+          x.size === a.sizes.split(";")[s] &&
+          x.color === a.colors.split(";")[c] &&
+          x.n >= 10,
+      )
+    );
+  }
+  function choices(a: P, quick = false) {
+    const chosenSize = quick ? quickSize : size,
+      chosenColor = quick ? quickColor : color;
+    return [a.colors, a.sizes].map((v, i) => (
+      <div className="variant" key={i}>
+        <b>{i ? t("Dimensiuni (cm)|Размеры (см)") : t("Culoare|Цвет")}</b>
+        <div className="flex flex-wrap gap-2">
+          {v.split(";").map((x, j) => (
+            <button
+              key={j}
+              aria-pressed={j === (i ? chosenSize : chosenColor)}
+              onClick={() => (i ? (quick ? fit : S)(j) : (quick ? tint : C)(j))}
+            >
+              {!i && colors[x.split("|")[0]] && (
+                <i style={{ background: colors[x.split("|")[0]] }} />
+              )}
+              {t(x)}
+            </button>
+          ))}
+        </div>
+      </div>
+    ));
+  }
   function swatches(a: P) {
     return (
       <div className="dots">
@@ -160,10 +209,7 @@ export default function Store({
             title={t(x)}
             aria-label={t(x)}
             style={{ backgroundColor: colors[x.split("|")[0]] || "#bac2c9" }}
-            onClick={() => {
-              go(a.id);
-              C(i);
-            }}
+            onClick={() => openQuick(a, i)}
           />
         ))}
       </div>
@@ -196,11 +242,16 @@ export default function Store({
     N("");
   }
   function go(n: number | null, l = lang, push = true) {
+    const fromQuick = panel === "peek" && n === peek;
+    const preserve = n !== null && (fromQuick || n === id);
+    const nextSize = fromQuick ? quickSize : size,
+      nextColor = fromQuick ? quickColor : color;
     if (push && !offline) {
       window.location.assign(
         current && n === null && l !== lang
           ? shopPath(l, "c", current)
-          : link(n, l),
+          : link(n, l) +
+              (preserve ? "?size=" + nextSize + "&color=" + nextColor : ""),
       );
       return;
     }
@@ -208,8 +259,8 @@ export default function Store({
     language(l);
     select(n);
     clear();
-    S(0);
-    C(0);
+    S(preserve ? nextSize : 0);
+    C(preserve ? nextColor : 0);
     I(0);
     K("");
     reset();
@@ -225,6 +276,17 @@ export default function Store({
       });
     } catch {}
     start(true);
+    if (p && !offline) {
+      const args = new URLSearchParams(location.search);
+      const valid = (key: string, options: string) => {
+        const i = Number(args.get(key));
+        return Number.isInteger(i) && i >= 0 && i < options.split(";").length
+          ? i
+          : 0;
+      };
+      S(valid("size", p.sizes));
+      C(valid("color", p.colors));
+    }
     const recoveryId = !offline
       ? new URLSearchParams(location.search).get("recover")
       : null;
@@ -290,13 +352,30 @@ export default function Store({
       }));
   }, [id, lang, ready, current]);
   function toggle(k: "fav" | "cmp", n: number) {
-    const a = prefs[k];
-    save({
-      ...prefs,
-      [k]: a.includes(n) ? a.filter((x) => x !== n) : [n, ...a],
-    });
+    save((prev) => ({
+      ...prev,
+      [k]: prev[k].includes(n)
+        ? prev[k].filter((x) => x !== n)
+        : [n, ...prev[k]],
+    }));
   }
+  useEffect(() => {
+    if (!ready || offline || !p) return;
+    const url = new URL(window.location.href);
+    if (
+      !size &&
+      !color &&
+      !url.searchParams.has("size") &&
+      !url.searchParams.has("color")
+    )
+      return;
+    url.searchParams.set("size", String(size));
+    url.searchParams.set("color", String(color));
+    if (url.href !== location.href)
+      history.replaceState(history.state, "", url.href);
+  }, [size, color, p, ready, offline]);
   function add(a: P, s = 0, c = 0) {
+    if (atLimit(a, s, c)) return;
     const line = {
         id: a.id,
         size: a.sizes.split(";")[s],
@@ -375,6 +454,7 @@ export default function Store({
               <button
                 key={k}
                 aria-label={t(l)}
+                disabled={!ready}
                 aria-pressed={prefs[k].includes(a.id)}
                 onClick={() => toggle(k, a.id)}
               >
@@ -405,10 +485,7 @@ export default function Store({
               <button
                 className="peek"
                 aria-label={t("Privire rapidă|Быстрый просмотр")}
-                onClick={() => {
-                  preview(a.id);
-                  show("peek");
-                }}
+                onClick={() => openQuick(a)}
               >
                 <Eye size={18} />
                 <span>{t("Privire rapidă|Быстрый просмотр")}</span>
@@ -426,15 +503,21 @@ export default function Store({
               <b>{money(price(a))}</b>
               <button
                 className="green"
-                aria-label={t("Adaugă|Добавить")}
+                aria-label={
+                  configured(a)
+                    ? t("Alege varianta|Выбрать вариант")
+                    : t("Adaugă|Добавить")
+                }
                 disabled={a.stockCount === 0}
-                onClick={() => add(a)}
+                onClick={() => (configured(a) ? openQuick(a) : add(a))}
               >
                 <ShoppingBag size={18} />
-                <span className="basket-caption">{t("În coș|В корзину")}</span>
+                <span className="basket-caption">
+                  {configured(a) ? t("Alege|Выбрать") : t("În coș|В корзину")}
+                </span>
               </button>
             </div>
-            <small className="stock">
+            <small className="stock" data-stock={Math.sign(a.stockCount)}>
               {a.stockCount >= 0
                 ? `${a.stockCount} ${t("buc. în stoc|шт. в наличии")}`
                 : t(a.stock)}
@@ -754,19 +837,41 @@ export default function Store({
       >
         {p ? (
           <>
-            <button className="back" onClick={() => go(null)}>
-              <ChevronLeft />
-              {t("Acasă|Главная")}
-            </button>
+            <div className="product-path">
+              <button className="back" onClick={() => go(null)}>
+                <ChevronLeft />
+                {t("Acasă|Главная")}
+              </button>
+              {parentCategory && !offline && (
+                <>
+                  <span>/</span>
+                  <a href={shopPath(lang, "c", parentCategory)}>
+                    {t(parentCategory.title)}
+                  </a>
+                </>
+              )}
+              <span>/</span>
+              <strong>{t(p.title)}</strong>
+            </div>
             <div className="product">
               <div>
-                <button className="zoom" onClick={() => show("zoom")}>
+                <button
+                  className="zoom"
+                  onClick={() => {
+                    enlarge(false);
+                    show("zoom");
+                  }}
+                >
                   <img src={pic ? p.detail : p.image} alt={t(p.title)} />
                   <Maximize2 />
                 </button>
-                <div className="flex gap-2">
+                <div className="flex gap-2 thumbs">
                   {[p.image, p.detail].map((src, i) => (
-                    <button key={src} onClick={() => I(i)}>
+                    <button
+                      key={i}
+                      aria-pressed={pic === i}
+                      onClick={() => I(i)}
+                    >
                       <img
                         width="86"
                         src={src}
@@ -777,78 +882,108 @@ export default function Store({
                 </div>
               </div>
               <div className="details">
-                <h1>{t(p.title)}</h1>
-                {tools(p)}
-                <h2>{money(price(p))}</h2>
-                <p>
+                <div className="product-title">
+                  <h1>{t(p.title)}</h1>
+                  {tools(p)}
+                </div>
+                <div className="price-line">
+                  <strong>{money(price(p))}</strong>
+                  {price(p) < p.price && <del>{money(p.price)}</del>}
+                </div>
+                <p className="stock" data-stock={Math.sign(p.stockCount)}>
                   {p.stockCount >= 0
-                    ? `${p.stockCount} ${t("buc. în stoc|шт. в наличии")}`
-                    : t(p.stock)}{" "}
-                  · {t(p.material)}
+                    ? p.stockCount + " " + t("buc. în stoc|шт. в наличии")
+                    : t(p.stock)}
                 </p>
-                {[p.colors, p.sizes].map((v, i) => (
-                  <div key={i}>
-                    <b>
-                      {i
-                        ? t("Dimensiuni (cm)|Размеры (см)")
-                        : t("Culoare|Цвет")}
-                    </b>
-                    <div className="flex flex-wrap gap-2">
-                      {v.split(";").map((x, j) => (
-                        <button
-                          key={j}
-                          aria-pressed={j === (i ? size : color)}
-                          onClick={() => (i ? S(j) : C(j))}
-                        >
-                          {t(x)}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                ))}
+                {choices(p)}
+                {atLimit(p, size, color) && (
+                  <p role="status">
+                    {p.stockCount === 0
+                      ? t("Indisponibil|Нет в наличии")
+                      : t(
+                          "Ai atins limita pentru acest produs.|Достигнут лимит для этого товара.",
+                        )}
+                  </p>
+                )}
                 <button
                   className="green buy"
-                  disabled={p.stockCount === 0}
+                  disabled={!ready || atLimit(p, size, color)}
                   onClick={() => add(p, size, color)}
                 >
                   <ShoppingBag />
-                  {t("Adaugă în coș|В корзину")}
+                  <span>{t("Adaugă în coș|В корзину")}</span>
+                  <b>{money(price(p))}</b>
                 </button>
-                <label>
-                  {t(
-                    "Livrare demo · distanța din Orhei (km)|Демо доставки · расстояние от Оргеева (км)",
+                <div className="delivery-box">
+                  <label>
+                    <Truck size={19} />
+                    {t(
+                      "Livrare demo · distanța din Orhei (km)|Демо доставки · расстояние от Оргеева (км)",
+                    )}
+                    <input
+                      type="number"
+                      min="0"
+                      max="500"
+                      placeholder="km"
+                      value={km}
+                      onChange={(e) => K(e.target.value)}
+                    />
+                  </label>
+                  <p>
+                    {km && +km >= 0 && +km <= 500
+                      ? money(150 + 8 * Math.ceil(+km)) + " · "
+                      : ""}
+                    {t(
+                      "Simulare: 150 MDL + 8 MDL/km. Montajul se confirmă separat.|Пример: 150 MDL + 8 MDL/км. Сборка согласуется отдельно.",
+                    )}
+                  </p>
+                  {km && +km >= 0 && +km <= 500 && (
+                    <strong aria-live="polite">
+                      {t(
+                        "Total estimativ cu livrare|Примерная сумма с доставкой",
+                      )}{" "}
+                      · {money(price(p) + 150 + 8 * Math.ceil(+km))}
+                    </strong>
                   )}
-                  <input
-                    type="number"
-                    min="0"
-                    max="500"
-                    placeholder="km"
-                    value={km}
-                    onChange={(e) => K(e.target.value)}
-                  />
-                </label>
-                <p>
-                  {km && +km >= 0 && +km <= 500
-                    ? money(150 + 8 * Math.ceil(+km)) + " · "
-                    : ""}
-                  {t(
-                    "Simulare: 150 MDL + 8 MDL/km. Montajul se confirmă separat.|Пример: 150 MDL + 8 MDL/км. Сборка согласуется отдельно.",
-                  )}
-                </p>
-                <button onClick={() => show("contact")}>
+                </div>
+                <button className="call-link" onClick={() => show("contact")}>
                   <Phone />
                   {t("Comandă telefonică|Заказ по телефону")}
                 </button>
               </div>
             </div>
+            <section className="specifications">
+              <h2>{t("Caracteristici|Характеристики")}</h2>
+              <dl>
+                {[
+                  [t("Material|Материал"), t(p.material)],
+                  [
+                    t("Dimensiuni selectate|Выбранный размер"),
+                    p.sizes.split(";")[size] + " cm",
+                  ],
+                  [
+                    t("Culoare selectată|Выбранный цвет"),
+                    t(p.colors.split(";")[color]),
+                  ],
+                  [t("Cod produs|Код товара"), String(p.id)],
+                ].map(([label, value]) => (
+                  <div key={label}>
+                    <dt>{label}</dt>
+                    <dd>{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
             <h2>{t("Produse similare|Похожие товары")}</h2>
             {cards(
               all
                 .filter((a) => a.id !== id)
                 .sort(
                   (a, b) =>
+                    Number(b.category === p.category) -
+                      Number(a.category === p.category) ||
                     Number(b.material === p.material) -
-                    Number(a.material === p.material),
+                      Number(a.material === p.material),
                 )
                 .slice(0, 4),
             )}
@@ -1205,7 +1340,7 @@ export default function Store({
           </button>
         ))}
       </div>
-      <footer>
+      <footer className="shop-footer">
         <div className="wrap row">
           {logo}
           <button onClick={() => show("info")}>
@@ -1217,16 +1352,23 @@ export default function Store({
           <button onClick={() => show("privacy")}>
             {t("Confidențialitate|Конфиденциальность")}
           </button>
-          <small>© NovaMobil.md</small>
         </div>
         <div className="wrap footlinks">
           <div>
             <strong>{t("Mobilă|Мебель")}</strong>
-            {cats.slice(0, 5).map((c) => (
-              <button key={c.id} onClick={() => group([c.id])}>
-                {t(c.title)}
-              </button>
-            ))}
+            {cats
+              .filter((c) => all.some((a) => a.category === c.id))
+              .map((c) =>
+                offline ? (
+                  <button key={c.id} onClick={() => group([c.id])}>
+                    {t(c.title)}
+                  </button>
+                ) : (
+                  <a key={c.id} href={shopPath(lang, "c", c)}>
+                    {t(c.title)}
+                  </a>
+                ),
+              )}
           </div>
           <div>
             <strong>{t("Camere|Комнаты")}</strong>
@@ -1248,8 +1390,25 @@ export default function Store({
             </button>
           </div>
           <div>
-            <strong>NovaMobil.md</strong>
-            <p>{demo}</p>
+            <strong>{t("Asistență|Помощь")}</strong>
+            {contact.phone && (
+              <a href={"tel:" + contact.phone}>{contact.phone}</a>
+            )}
+            {contact.email && (
+              <a href={"mailto:" + contact.email}>{contact.email}</a>
+            )}
+            <button onClick={() => show("contact")}>
+              {t("Solicită o ofertă|Оставить заявку")}
+            </button>
+            <button onClick={() => show("info")}>
+              {t("Costul livrării|Стоимость доставки")}
+            </button>
+          </div>
+        </div>
+        <div className="wrap legal">
+          <small>© NovaMobil.md</small>
+          <small>{demo}</small>
+          <div>
             <Analytics lang={lang} productId={id} enabled={!offline} />
             <button onClick={() => go(id, ru ? "ro" : "ru")}>RO / RU</button>
           </div>
@@ -1290,23 +1449,38 @@ export default function Store({
                   {sample.sizes.split(";").join(" / ")} cm ·{" "}
                   {t(sample.material)}
                 </p>
-                {swatches(sample)}
+                {choices(sample, true)}
                 <h3>{money(price(sample))}</h3>
+                {atLimit(sample, quickSize, quickColor) && (
+                  <p role="status">
+                    {sample.stockCount === 0
+                      ? t("Indisponibil|Нет в наличии")
+                      : t(
+                          "Ai atins limita pentru acest produs.|Достигнут лимит для этого товара.",
+                        )}
+                  </p>
+                )}
                 <button
                   className="green"
-                  disabled={sample.stockCount === 0}
-                  onClick={() => add(sample)}
+                  disabled={atLimit(sample, quickSize, quickColor)}
+                  onClick={() => add(sample, quickSize, quickColor)}
                 >
                   {t("Adaugă în coș|В корзину")}
                 </button>
                 <button onClick={() => go(sample.id)}>
-                  {t("Alege varianta|Выбрать вариант")}
+                  {t("Vezi produsul|Открыть товар")}
                   <ArrowRight />
                 </button>
               </div>
             )}
             {panel === "zoom" && p && (
-              <img src={pic ? p.detail : p.image} alt={t(p.title)} />
+              <button
+                className="full-photo"
+                aria-pressed={magnified}
+                onClick={() => enlarge(!magnified)}
+              >
+                <img src={pic ? p.detail : p.image} alt={t(p.title)} />
+              </button>
             )}
             {panel === "contact" && contact.phone && (
               <a href={"tel:" + contact.phone}>{contact.phone}</a>
@@ -1372,6 +1546,24 @@ export default function Store({
                           d ? (
                             <button
                               key={d}
+                              aria-label={
+                                d > 0
+                                  ? t("Mărește cantitatea|Увеличить количество")
+                                  : x.n === 1
+                                    ? t("Elimină produsul|Удалить товар")
+                                    : t(
+                                        "Micșorează cantitatea|Уменьшить количество",
+                                      )
+                              }
+                              disabled={
+                                d > 0 &&
+                                (x.n >= 10 ||
+                                  (get(x.id).stockCount >= 0 &&
+                                    bag
+                                      .filter((y) => y.id === x.id)
+                                      .reduce((n, y) => n + y.n, 0) >=
+                                      get(x.id).stockCount))
+                              }
                               onClick={() => {
                                 N("");
                                 save({
