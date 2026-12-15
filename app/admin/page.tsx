@@ -1,11 +1,13 @@
 "use client";
 import { useState } from "react";
 import InlineHomeEditor from "../InlineHomeEditor";
+import Procurement from "./Procurement";
 import { seed } from "../data";
 
 const tabs = [
   ["analytics", "Statistici"],
   ["products", "Produse"],
+  ["procurement","Furnizori și marje"],
   ["categories", "Categorii"],
   ["subcategories", "Subcategorii"],
   ["orders", "Comenzi"],
@@ -309,6 +311,7 @@ export default function Admin() {
             </nav>
             <div className="admin-main">
 
+          {tab === "procurement" && <Procurement token={token} content={content}/>}
           {tab === "analytics" && (
             <section className="admin-section">
               <div className="admin-heading">
@@ -506,7 +509,7 @@ export default function Admin() {
             </section>
           )}
 
-          {!(tab === "analytics" || tab === "leads" || tab === "orders" || tab === "clients" || tab === "coupons" || tab === "abandonedCarts" || tab === "privacy") && (
+          {!(tab === "procurement" || tab === "analytics" || tab === "leads" || tab === "orders" || tab === "clients" || tab === "coupons" || tab === "abandonedCarts" || tab === "privacy") && (
             <section className="admin-section">
               <div className="admin-heading">
                 <div><h2>{tabs.find(([key]) => key === tab)?.[1]}</h2><p>Texte bilingve: Română|Русский.</p></div>
@@ -520,7 +523,7 @@ export default function Admin() {
                   <div>
                     <h3>Import produse · XML sau CSV</h3>
                     <p>Încarcă un fișier de maximum 10 MB. Produsele se verifică înainte de import; cele existente cu același ID se actualizează.</p>
-                    <small>XML și CSV: id, title/title_ro/title_ru, category_id, subcategory_id, price, sizes, material, colors, stockCount, image, detail. Folosește ID-urile categoriilor existente; URL-urile externe de imagini se înlocuiesc cu imaginile implicite și trebuie încărcate după import.</small>
+                    <small>XML și CSV: id, title/title_ro/title_ru, category_id, subcategory_id, price, sizes, material, colors, stockCount, image, detail. Folosește ID-urile categoriilor existente; Pentru produse noi sunt necesare dimensiunile, culorile, materialul și o imagine din magazin sau din spațiul media autorizat. Costurile interne se importă separat în Furnizori și marje.</small>
                   </div>
                   <div className="product-import-templates">
                     <a className="product-import-template" href="/product-import-template.csv" download>Descarcă model CSV</a>
@@ -533,9 +536,9 @@ export default function Admin() {
                   {importName && <strong>{importName}</strong>}
                   {!!importRows.length && (
                     <>
-                      <p>{importRows.filter((item) => !item.errors.length).length} valide · {importRows.filter((item) => item.errors.length).length} respinse · previzualizare {Math.min(importRows.length, 20)} din {importRows.length}</p>
+                      <p>{importRows.filter((item) => !item.errors.length).length} valide · {importRows.filter((item) => item.errors.length).length} respinse · total {importRows.length}</p>
                       <div className="product-import-preview">
-                        {importRows.slice(0, 20).map((item) => (
+                        {importRows.map((item) => (
                           <article key={`${item.row}-${item.id}`} className={item.errors.length ? "is-invalid" : ""}>
                             <strong>#{item.id} · {item.title || "Fără titlu"}</strong>
                             <span>{item.action === "update" ? "Actualizare" : "Produs nou"}</span>

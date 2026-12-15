@@ -2320,3 +2320,23 @@ a.category-tile,a.nav-category {text-decoration:none;cursor:pointer;text-align:c
   .bed-kit select,.kit-quote {font-size:13px}
   .bed-kit,.bed-kit select,.kit-quote {scroll-margin-bottom:145px}
 }
+
+.procurement {color:var(--g);min-width:0}
+.procurement fieldset,.procurement .pc-block {display:grid;min-width:0;grid-template-columns:minmax(0,1fr);gap:16px}
+.procurement .pc-block {background:white;padding:22px;border:1px solid var(--b);border-radius:14px}
+.procurement h3 {font-size:19px;font-weight:750;margin:0}
+.procurement h4 {font-weight:700}
+.procurement p,.procurement small {font-size:14px;color:#526270;overflow-wrap:anywhere}
+.procurement .pc-row,.procurement form {display:flex;flex-wrap:wrap;align-items:end;gap:12px}
+.procurement label,.procurement .pc-row>:is(input,select) {display:grid;gap:5px;min-width:0;flex:1 1 165px;font-size:14px;font-weight:600}
+.procurement input,.procurement select {min-width:0;width:100%;max-width:100%;background:#fff;min-height:43px}
+.procurement .pc-metrics {display:grid;grid-template-columns:repeat(auto-fit,minmax(136px,1fr));gap:10px}
+.procurement .pc-metrics>div {background:var(--s);border-radius:10px;padding:14px}
+.procurement .pc-metrics strong {display:block;font-size:18px;font-weight:750;overflow-wrap:anywhere}
+.procurement .pc-metrics>div:nth-child(3),.procurement .pc-note {background:#eaf8f2;padding:14px;border-radius:10px}
+.procurement .pc-alert {background:#fff4e6;color:#843e14;padding:12px;border-radius:8px}
+.procurement .pc-alt {width:100%;justify-content:space-between;flex-wrap:wrap;text-align:left;overflow-wrap:anywhere}
+.procurement .pc-preview,.admin .product-import-preview {max-height:360px;overflow:auto}
+.procurement .pc-row a {color:var(--a);text-decoration:underline;padding:10px 0}
+.procurement [role=status]:not(:empty) {position:sticky;top:0;background:var(--s);z-index:3;padding:10px;font-weight:600}
+@media(max-width:600px){.procurement .pc-block{padding:14px;gap:12px}.procurement .pc-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.procurement .pc-metrics strong{font-size:15px}}
