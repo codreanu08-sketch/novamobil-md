@@ -2,6 +2,7 @@
 import { useState } from "react";
 import InlineHomeEditor from "../InlineHomeEditor";
 import Orders from "./Orders";
+import SalesEditor from "./SalesEditor";
 import Procurement from "./Procurement";
 import { seed } from "../data";
 
@@ -104,6 +105,10 @@ export default function Admin() {
       return `${row.id} ${row.title} ${category}`.toLocaleLowerCase().includes(query);
     });
   const updateRows = (next: any[]) => {
+    if(tab==="products"){
+      const byId=new Map(next.map(x=>[x.id,x]));
+      next=next.map(x=>x.sales?{...x,sales:{...x.sales,extras:x.sales.extras.filter((id:number)=>byId.has(id)),upgrade:byId.get(x.sales.upgrade)?.category===x.category?x.sales.upgrade:null}}:x);
+    }
     setData({ ...data, content: { ...content, [tab]: next } });
     setMsg("Modificări nesalvate");
   };
@@ -550,7 +555,7 @@ export default function Admin() {
                     {rowIndex + 1}. #{row.id} {row.title?.split("|")[0] || row.phone || `Produs ${row.product ?? ""}`}
                   </summary>
                   <div className="admin-fields">
-                    {Object.entries(row).map(([field, value]) => (
+                    {Object.entries(row).filter(([field])=>field!=="sales").map(([field, value]) => (
                       <label key={field}>
                         {field}
                         {field === "product" && (tab === "banners" || tab === "discounts") ? (
@@ -582,6 +587,7 @@ export default function Admin() {
                       </label>
                     ))}
                   </div>
+                  {tab==="products"&&<SalesEditor product={row} products={rows} change={sales=>updateRows(rows.map((r:any,i:number)=>i===rowIndex?{...r,sales}:r))}/>}
                   {(tab === "categories" || tab === "banners" || tab === "products") && (
                     <div className="admin-order-controls" aria-label="Ordine de afișare">
                       <button type="button" disabled={rowIndex === 0} onClick={() => moveRow(rowIndex, -1)}>↑ Mută mai sus</button>
