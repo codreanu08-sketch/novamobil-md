@@ -1377,6 +1377,74 @@ footer {
 .admin h2 {
   margin: 8px 0;
 }
+.admin-shell {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  align-items: start;
+  gap: 28px;
+  margin-top: 20px;
+}
+.admin-sidebar {
+  position: sticky;
+  top: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  padding: 14px;
+  border: 1px solid var(--b);
+  border-radius: 16px;
+  background: #f7f9f8;
+}
+.admin-sidebar-brand {
+  display: grid;
+  gap: 2px;
+  margin: 0 0 12px;
+  padding: 6px 8px 14px;
+  border-bottom: 1px solid var(--b);
+  color: var(--g);
+}
+.admin-sidebar-brand strong {
+  font-size: 19px;
+}
+.admin-sidebar-brand small {
+  color: #64736d;
+}
+.admin-sidebar button {
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 40px;
+  padding: 9px 11px;
+  border: 0;
+  border-radius: 9px;
+  color: #52635c;
+  text-align: left;
+  white-space: nowrap;
+}
+.admin-sidebar button:hover {
+  color: var(--g);
+  background: #edf3f0;
+}
+.admin-sidebar button.is-active {
+  color: #fff;
+  background: var(--g);
+  box-shadow: 0 3px 9px #102e5022;
+}
+.admin-sidebar .admin-logout {
+  margin-top: 12px;
+  border-top: 1px solid var(--b);
+  border-radius: 0 0 9px 9px;
+  color: #8d3932;
+}
+.admin-main {
+  min-width: 0;
+  padding-bottom: 80px;
+}
+.admin-main .admin-section {
+  padding-top: 10px;
+}
 .admin-tabs {
   display: flex;
   flex-wrap: nowrap;
@@ -1532,6 +1600,95 @@ footer {
   margin-top: 8px;
   border-radius: 8px;
   object-fit: cover;
+}
+.product-import {
+  display: grid;
+  gap: 12px;
+  margin: 18px 0 24px;
+  padding: 18px;
+  border: 1px solid #cfe0d7;
+  border-radius: 14px;
+  background: #f4faf6;
+}
+.admin-product-search {
+  display: grid;
+  gap: 7px;
+  margin: 18px 0;
+  color: #52635c;
+  font-size: 13px;
+}
+.admin-product-search input {
+  width: 100%;
+  max-width: 520px;
+  padding: 11px 13px;
+  border: 1px solid #ccd4d1;
+  border-radius: 9px;
+  background: white;
+}
+.product-import h3,
+.product-import p {
+  margin: 2px 0 8px;
+}
+.product-import small {
+  color: #64736d;
+}
+.product-import-file {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 10px 14px;
+  border: 1px dashed #7ca992;
+  border-radius: 9px;
+  color: var(--g);
+  background: white;
+  cursor: pointer;
+}
+.product-import-templates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.product-import-template {
+  width: fit-content;
+  padding: 8px 11px;
+  border: 1px solid var(--b);
+  border-radius: 8px;
+  color: var(--g);
+  background: white;
+  font-size: 13px;
+}
+.product-import-template:hover {
+  border-color: #9ac5b0;
+  background: #eaf5f0;
+}
+.product-import-file input {
+  max-width: 240px;
+  margin-left: 12px;
+}
+.product-import-preview {
+  display: grid;
+  gap: 6px;
+  max-height: 260px;
+  overflow: auto;
+}
+.product-import-preview article {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 9px 11px;
+  border-radius: 8px;
+  background: white;
+}
+.product-import-preview article small {
+  grid-column: 1 / -1;
+  color: #a33c32;
+}
+.product-import-preview .is-invalid {
+  box-shadow: inset 3px 0 #c85449;
+}
+.product-import-preview .import-warning {
+  color: #8a6413;
 }
 .admin-login {
   display: grid;
@@ -1791,6 +1948,39 @@ footer {
   font-size: 12px;
 }
 @media (max-width: 760px) {
+  .admin-shell {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .admin-sidebar {
+    position: static;
+    flex-direction: row;
+    align-items: center;
+    max-height: none;
+    padding: 8px;
+    overflow-x: auto;
+  }
+  .admin-sidebar-brand {
+    flex: 0 0 auto;
+    margin: 0 4px 0 0;
+    padding: 4px 9px;
+    border: 0;
+    border-right: 1px solid var(--b);
+  }
+  .admin-sidebar-brand strong {
+    font-size: 14px;
+  }
+  .admin-sidebar-brand small {
+    display: none;
+  }
+  .admin-sidebar button {
+    width: auto;
+    min-height: 36px;
+  }
+  .admin-sidebar .admin-logout {
+    margin: 0;
+    border: 0;
+  }
   .admin-metrics {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

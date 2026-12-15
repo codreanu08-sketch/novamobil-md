@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<products>
+  <product>
+    <id></id>
+    <title_ro>Canapea exemplu</title_ro>
+    <title_ru>Диван пример</title_ru>
+    <category_id>0</category_id>
+    <subcategory_id>0</subcategory_id>
+    <price>11990</price>
+    <image>/0.webp</image>
+    <detail>/d0.webp</detail>
+    <sizes>230 × 98;260 × 98</sizes>
+    <material>Textil|Текстиль</material>
+    <colors>Verde|Зелёный;Bej|Бежевый</colors>
+    <stockCount>-1</stockCount>
+  </product>
+</products>

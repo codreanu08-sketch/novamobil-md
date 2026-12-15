@@ -33,8 +33,12 @@ const localDateTime = (value: string) => {
 export default function Admin() {
   const [token, setToken] = useState(""),
     [tab, setTab] = useState("analytics"),
+    [productSearch, setProductSearch] = useState(""),
     [data, setData] = useState<any>(),
     [msg, setMsg] = useState(""),
+    [importRows, setImportRows] = useState<any[]>([]),
+    [importName, setImportName] = useState(""),
+    [importBusy, setImportBusy] = useState(false),
     [couponDraft, setCouponDraft] = useState({
       code: "",
       discount_percent: 10,
@@ -74,6 +78,14 @@ export default function Admin() {
 
   const content = data?.content || seed;
   const rows = content[tab] || [];
+  const visibleRows = rows
+    .map((row: any, rowIndex: number) => ({ row, rowIndex }))
+    .filter(({ row }: any) => {
+      if (tab !== "products" || !productSearch.trim()) return true;
+      const query = productSearch.trim().toLocaleLowerCase();
+      const category = content.categories.find((item: any) => item.id === row.category)?.title || "";
+      return `${row.id} ${row.title} ${category}`.toLocaleLowerCase().includes(query);
+    });
   const updateRows = (next: any[]) => {
     setData({ ...data, content: { ...content, [tab]: next } });
     setMsg("Modificări nesalvate");
@@ -128,6 +140,41 @@ export default function Admin() {
     } catch {
       setMsg("Conexiune indisponibilă la încărcarea imaginii.");
     }
+  }
+
+  async function previewImport(file: File) {
+    setImportName(file.name);
+    setImportRows([]);
+    setImportBusy(true);
+    setMsg("Se analizează fișierul…");
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      const response = await fetch("/api/manage/import", {
+        method: "POST",
+        headers: { Authorization: token },
+        body: form,
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "Importul nu a reușit.");
+      setImportRows(result.rows || []);
+      setMsg(`${result.accepted} produse valide, ${result.rejected} cu erori din ${result.total}.`);
+    } catch (error) {
+      setMsg(error instanceof Error ? error.message : "Importul nu a reușit.");
+    } finally {
+      setImportBusy(false);
+    }
+  }
+
+  function applyImport() {
+    const valid = importRows.filter((item) => item.errors.length === 0);
+    if (!valid.length) return;
+    const byId = new Map(content.products.map((product: any) => [product.id, product]));
+    for (const item of valid) byId.set(item.product.id, item.product);
+    updateRows([...byId.values()]);
+    setMsg(`${valid.length} produse importate în schiță. Apasă „Salvează catalogul” pentru a le publica.`);
+    setImportRows([]);
+    setImportName("");
   }
 
   const updateCoupon = (index: number, key: string, value: any) => {
@@ -213,19 +260,25 @@ export default function Admin() {
         </form>
       ) : (
         <>
-          <div className="admin-tabs" role="tablist" aria-label="Administrare">
-            {tabs.map(([key, label]) => (
-              <button
-                key={key}
-                role="tab"
-                aria-selected={tab === key}
-                className={tab === key ? "green" : ""}
-                onClick={() => setTab(key)}
-              >
-                {label}
-              </button>
-            ))}
+          <div className="admin-shell">
+            <nav className="admin-sidebar" role="tablist" aria-label="Administrare">
+              <div className="admin-sidebar-brand">
+                <strong>NovaMobil</strong>
+                <small>Panou de control</small>
+              </div>
+              {tabs.map(([key, label]) => (
+                <button
+                  key={key}
+                  role="tab"
+                  aria-selected={tab === key}
+                  className={tab === key ? "is-active" : ""}
+                  onClick={() => setTab(key)}
+                >
+                  {label}
+                </button>
+              ))}
             <button
+              className="admin-logout"
               onClick={() => {
                 setToken("");
                 setData(null);
@@ -234,7 +287,8 @@ export default function Admin() {
             >
               Ieși
             </button>
-          </div>
+            </nav>
+            <div className="admin-main">
 
           {tab === "analytics" && (
             <section className="admin-section">
@@ -442,7 +496,49 @@ export default function Admin() {
                   <button className="green" onClick={() => void send({ content })}>Salvează catalogul</button>
                 </div>
               </div>
-              {rows.map((row: any, rowIndex: number) => (
+              {tab === "products" && (
+                <section className="product-import">
+                  <div>
+                    <h3>Import produse · XML sau CSV</h3>
+                    <p>Încarcă un fișier de maximum 10 MB. Produsele se verifică înainte de import; cele existente cu același ID se actualizează.</p>
+                    <small>XML și CSV: id, title/title_ro/title_ru, category_id, subcategory_id, price, sizes, material, colors, stockCount, image, detail. Folosește ID-urile categoriilor existente; URL-urile externe de imagini se înlocuiesc cu imaginile implicite și trebuie încărcate după import.</small>
+                  </div>
+                  <div className="product-import-templates">
+                    <a className="product-import-template" href="/product-import-template.csv" download>Descarcă model CSV</a>
+                    <a className="product-import-template" href="/product-import-template.xml" download>Descarcă model XML</a>
+                  </div>
+                  <label className="product-import-file">
+                    Alege XML/CSV
+                    <input type="file" accept=".xml,.csv,text/xml,text/csv,application/xml" disabled={importBusy} onChange={(event) => { const file = event.target.files?.[0]; if (file) void previewImport(file); event.currentTarget.value = ""; }} />
+                  </label>
+                  {importName && <strong>{importName}</strong>}
+                  {!!importRows.length && (
+                    <>
+                      <p>{importRows.filter((item) => !item.errors.length).length} valide · {importRows.filter((item) => item.errors.length).length} respinse · previzualizare {Math.min(importRows.length, 20)} din {importRows.length}</p>
+                      <div className="product-import-preview">
+                        {importRows.slice(0, 20).map((item) => (
+                          <article key={`${item.row}-${item.id}`} className={item.errors.length ? "is-invalid" : ""}>
+                            <strong>#{item.id} · {item.title || "Fără titlu"}</strong>
+                            <span>{item.action === "update" ? "Actualizare" : "Produs nou"}</span>
+                            {item.errors.map((error: string) => <small key={error}>{error}</small>)}
+                            {item.warnings?.map((warning: string) => <small className="import-warning" key={warning}>{warning}</small>)}
+                          </article>
+                        ))}
+                      </div>
+                      <button className="green" disabled={!importRows.some((item) => !item.errors.length)} onClick={applyImport}>
+                        Importă produsele valide în schiță
+                      </button>
+                    </>
+                  )}
+                </section>
+              )}
+              {tab === "products" && (
+                <label className="admin-product-search">
+                  Caută produs după nume, ID sau categorie
+                  <input type="search" value={productSearch} onChange={(event) => setProductSearch(event.target.value)} placeholder="Ex.: Luna, 12, Paturi" />
+                </label>
+              )}
+              {visibleRows.map(({ row, rowIndex }: any) => (
                 <details className="admin-record" key={row.id} open={tab === "products" && rowIndex === 0}>
                   <summary>
                     {rowIndex + 1}. #{row.id} {row.title?.split("|")[0] || row.phone || `Produs ${row.product ?? ""}`}
@@ -480,7 +576,7 @@ export default function Admin() {
                       </label>
                     ))}
                   </div>
-                  {(tab === "categories" || tab === "banners") && (
+                  {(tab === "categories" || tab === "banners" || tab === "products") && (
                     <div className="admin-order-controls" aria-label="Ordine de afișare">
                       <button type="button" disabled={rowIndex === 0} onClick={() => moveRow(rowIndex, -1)}>↑ Mută mai sus</button>
                       <button type="button" disabled={rowIndex === rows.length - 1} onClick={() => moveRow(rowIndex, 1)}>↓ Mută mai jos</button>
@@ -491,6 +587,8 @@ export default function Admin() {
               ))}
             </section>
           )}
+            </div>
+          </div>
         </>
       )}
       <p role="status" className="admin-status">{msg}</p>
