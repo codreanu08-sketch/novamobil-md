@@ -2299,3 +2299,24 @@ a.category-tile,a.nav-category {text-decoration:none;cursor:pointer;text-align:c
  .details .buy {font-size:13px;padding:10px}
  .card .row b {font-size:15px}
 }
+
+.bed-kit {
+  background:#f5f8fa; border:1px solid var(--b); padding:20px;
+  border-radius:14px; display:grid; grid-template-columns:minmax(0,1fr); gap:12px;
+}
+.bed-kit h3 {font:750 20px/1.3 "Manrope Variable",sans-serif;color:var(--g)}
+.bed-kit p,.kit-total span {color:#526270;font-size:13px;line-height:1.55}
+.bed-kit label {display:grid;gap:6px;font-weight:600;font-size:14px;color:var(--g)}
+.bed-kit select {display:block;width:100%;min-width:0;max-width:100%;background:white;color:var(--g);min-height:44px}
+.kit-detail {display:flex;align-items:center;gap:14px}
+.details .kit-detail img {width:76px;height:76px;flex:none;object-fit:cover}
+.kit-detail b {display:block;margin-bottom:4px}
+.kit-total {border-top:1px solid #dce4e9;padding-top:12px;display:grid;gap:5px}
+.kit-total strong,.kit-quote {color:var(--a);font-weight:700}
+.kit-quote {font-size:14px;text-align:left;min-height:36px}
+.quote-summary {white-space:pre-line;background:#eaf8f2;color:var(--g);font-size:14px;line-height:1.65;padding:16px;border-radius:10px;overflow-wrap:anywhere}
+@media(max-width:760px){
+  .bed-kit {padding:14px}
+  .bed-kit select,.kit-quote {font-size:13px}
+  .bed-kit,.bed-kit select,.kit-quote {scroll-margin-bottom:145px}
+}

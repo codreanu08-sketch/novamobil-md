@@ -151,10 +151,62 @@ export default function Store({
     order("");
     limit(blank);
   }
+  const [extraId, setExtraId] = state("");
+  const [extraColor, setExtraColor] = state(0);
   const [quickSize, fit] = state(0);
   const [quickColor, tint] = state(0);
   const [magnified, enlarge] = state(false);
   const parentCategory = cats.find((c) => c.id === p?.category);
+  // Only a size match. The catalog has no certified bed/mattress relationships.
+  function dimension(value: string) {
+    const pair = value
+      .trim()
+      .match(/^(\d{2,3})\s*[xх×]\s*(\d{2,3})(?:\s*(?:cm|см))?$/i);
+    return pair ? pair[1] + "x" + pair[2] : null;
+  }
+  const isBed =
+    !!p && normalize(parentCategory?.title.split("|")[0] || "") === "paturi";
+  const target = isBed ? dimension(p!.sizes.split(";")[size] || "") : null;
+  const mattressCategories = new Set(
+    cats
+      .filter((c) => normalize(c.title.split("|")[0]) === "saltele")
+      .map((c) => c.id),
+  );
+  const matchesForBed = target
+    ? all.flatMap((item) => {
+        if (
+          !mattressCategories.has(item.category) ||
+          item.stockCount === 0 ||
+          !item.colors
+        )
+          return [];
+        const index = item.sizes
+          .split(";")
+          .findIndex((x) => dimension(x) === target);
+        return index < 0 ? [] : [{ item, index }];
+      })
+    : [];
+  const extra = matchesForBed.find((x) => String(x.item.id) === extraId);
+  const fabric = extra?.item.colors.split(";") || [];
+  const fabricIndex = fabric[extraColor] ? extraColor : 0;
+  const total = (p ? price(p) : 0) + (extra ? price(extra.item) : 0);
+  const extraFull = extra && atLimit(extra.item, extra.index, fabricIndex);
+  const bundleQuery = extra
+    ? "&mattress=" + extra.item.id + "&shade=" + fabricIndex
+    : "";
+  const selection = (item: P, s: number, c: number) =>
+    [
+      t(item.title) + " (#" + item.id + ")",
+      item.sizes.split(";")[s] + " cm",
+      t(item.colors.split(";")[c]),
+    ].join(" · ");
+  const summary = p
+    ? [
+        selection(p, size, color),
+        ...(extra ? [selection(extra.item, extra.index, fabricIndex)] : []),
+        t("Total fără livrare|Итого без доставки") + " · " + money(total),
+      ].join("\n")
+    : "";
   function openQuick(a: P, c = 0) {
     preview(a.id);
     fit(0);
@@ -188,7 +240,14 @@ export default function Store({
             <button
               key={j}
               aria-pressed={j === (i ? chosenSize : chosenColor)}
-              onClick={() => (i ? (quick ? fit : S)(j) : (quick ? tint : C)(j))}
+              onClick={() => {
+                if (i && !quick && size !== j) {
+                  setExtraId("");
+                  setExtraColor(0);
+                }
+                if (i) (quick ? fit : S)(j);
+                else (quick ? tint : C)(j);
+              }}
             >
               {!i && colors[x.split("|")[0]] && (
                 <i style={{ background: colors[x.split("|")[0]] }} />
@@ -251,11 +310,19 @@ export default function Store({
         current && n === null && l !== lang
           ? shopPath(l, "c", current)
           : link(n, l) +
-              (preserve ? "?size=" + nextSize + "&color=" + nextColor : ""),
+              (preserve
+                ? "?size=" +
+                  nextSize +
+                  "&color=" +
+                  nextColor +
+                  (fromQuick ? "" : bundleQuery)
+                : ""),
       );
       return;
     }
     if (push) history.pushState(null, "", link(n, l));
+    setExtraId("");
+    setExtraColor(0);
     language(l);
     select(n);
     clear();
@@ -286,6 +353,16 @@ export default function Store({
       };
       S(valid("size", p.sizes));
       C(valid("color", p.colors));
+      const mid = args.get("mattress");
+      if (mid && isBed) {
+        const mat = all.find(
+          (x) => String(x.id) === mid && mattressCategories.has(x.category),
+        );
+        if (mat) {
+          setExtraId(mid);
+          setExtraColor(valid("shade", mat.colors));
+        }
+      }
     }
     const recoveryId = !offline
       ? new URLSearchParams(location.search).get("recover")
@@ -363,34 +440,51 @@ export default function Store({
     if (!ready || offline || !p) return;
     const url = new URL(window.location.href);
     if (
+      !extra &&
+      !url.searchParams.has("mattress") &&
       !size &&
       !color &&
       !url.searchParams.has("size") &&
       !url.searchParams.has("color")
     )
       return;
+    if (extra) {
+      url.searchParams.set("mattress", String(extra.item.id));
+      url.searchParams.set("shade", String(fabricIndex));
+    } else {
+      url.searchParams.delete("mattress");
+      url.searchParams.delete("shade");
+    }
     url.searchParams.set("size", String(size));
     url.searchParams.set("color", String(color));
     if (url.href !== location.href)
       history.replaceState(history.state, "", url.href);
-  }, [size, color, p, ready, offline]);
-  function add(a: P, s = 0, c = 0) {
-    if (atLimit(a, s, c)) return;
-    const line = {
-        id: a.id,
-        size: a.sizes.split(";")[s],
-        color: a.colors.split(";")[c],
+  }, [size, color, p, ready, offline, bundleQuery]);
+  function add(a: P, s = 0, c = 0, withMattress = false) {
+    const parts = [{ item: a, index: s, tone: c }];
+    if (withMattress && extra) parts.push({ ...extra, tone: fabricIndex });
+    if (parts.some(({ item, index, tone }) => atLimit(item, index, tone)))
+      return;
+    const updated = [...bag];
+    for (const { item, index, tone } of parts) {
+      const line = {
+        id: item.id,
+        size: item.sizes.split(";")[index],
+        color: item.colors.split(";")[tone],
         n: 1,
-      },
-      old = bag.find(
-        (x) => x.id === a.id && x.size === line.size && x.color === line.color,
+      };
+      const at = updated.findIndex(
+        (x) =>
+          x.id === line.id && x.size === line.size && x.color === line.color,
       );
-    save({
-      ...prefs,
-      bag: old
-        ? bag.map((x) => (x === old ? { ...x, n: x.n + 1 } : x))
-        : [...bag, line],
-    });
+      if (at === -1) updated.push(line);
+      else updated[at] = { ...updated[at], n: updated[at].n + 1 };
+    }
+    if (updated.length > 30) {
+      show("bag");
+      return;
+    }
+    save({ ...prefs, bag: updated });
     N("");
     show("bag");
   }
@@ -896,6 +990,110 @@ export default function Store({
                     : t(p.stock)}
                 </p>
                 {choices(p)}
+                {isBed && (
+                  <section className="bed-kit" aria-labelledby="kit-heading">
+                    <h3 id="kit-heading">
+                      {t("Pat + saltea|Кровать и матрас")}
+                    </h3>
+                    {matchesForBed.length > 0 ? (
+                      <>
+                        <p>
+                          {t(
+                            "Dimensiunile declarate coincid. Confirmăm cu furnizorul dacă salteaua se potrivește și dacă patul o include deja.|Размеры совпадают. Уточним у поставщика совместимость и входит ли матрас в комплект.",
+                          )}
+                        </p>
+                        <label>
+                          {t("Saltea suplimentară|Дополнительный матрас")}
+                          <select
+                            className="kit-select"
+                            value={extra ? extraId : ""}
+                            onChange={(e) => {
+                              setExtraId(e.target.value);
+                              setExtraColor(0);
+                            }}
+                          >
+                            <option value="">
+                              {t(
+                                "Fără saltea suplimentară|Без дополнительного матраса",
+                              )}
+                            </option>
+                            {matchesForBed.map(({ item }) => (
+                              <option key={item.id} value={item.id}>
+                                {t(item.title)} · +{money(price(item))}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                        {extra && (
+                          <>
+                            <div className="kit-detail">
+                              <img
+                                alt=""
+                                src={extra.item.image}
+                                width="76"
+                                height="76"
+                              />
+                              <div>
+                                <b>{t(extra.item.title)}</b>
+                                <small>
+                                  {extra.item.sizes.split(";")[extra.index]} cm
+                                  · {t(extra.item.material)}
+                                </small>
+                                <small>
+                                  {extra.item.stockCount < 0
+                                    ? t(extra.item.stock)
+                                    : t("În stoc|В наличии")}
+                                </small>
+                              </div>
+                            </div>
+                            <label>
+                              {t("Culoarea saltelei|Цвет матраса")}
+                              <select
+                                className="kit-color"
+                                value={fabricIndex}
+                                onChange={(e) =>
+                                  setExtraColor(Number(e.target.value))
+                                }
+                              >
+                                {fabric.map((x, i) => (
+                                  <option key={i} value={i}>
+                                    {t(x)}
+                                  </option>
+                                ))}
+                              </select>
+                            </label>
+                            <div className="kit-total" aria-live="polite">
+                              <span>
+                                {money(price(p))} + {money(price(extra.item))}
+                              </span>
+                              <strong>
+                                {t("Total fără livrare|Итого без доставки")} ·{" "}
+                                {money(total)}
+                              </strong>
+                            </div>
+                            {extraFull && (
+                              <p role="status">
+                                {t(
+                                  "Ai atins limita pentru saltea. Verifică numărul de bucăți din coș.|Достигнут лимит для матраса. Проверьте количество в корзине.",
+                                )}
+                              </p>
+                            )}
+                          </>
+                        )}
+                      </>
+                    ) : (
+                      <p>
+                        {t(
+                          "Nu am găsit o saltea cu aceste dimensiuni. Cere o ofertă pentru mărimea selectată.|Нет матраса такого размера. Оставьте заявку на подбор.",
+                        )}
+                      </p>
+                    )}
+                    <button className="kit-quote" onClick={() => show("quote")}>
+                      {t("Cere o ofertă pentru set|Запросить цену комплекта")}
+                      <ArrowRight size={16} />
+                    </button>
+                  </section>
+                )}
                 {atLimit(p, size, color) && (
                   <p role="status">
                     {p.stockCount === 0
@@ -907,12 +1105,16 @@ export default function Store({
                 )}
                 <button
                   className="green buy"
-                  disabled={!ready || atLimit(p, size, color)}
-                  onClick={() => add(p, size, color)}
+                  disabled={!ready || extraFull || atLimit(p, size, color)}
+                  onClick={() => add(p, size, color, true)}
                 >
                   <ShoppingBag />
-                  <span>{t("Adaugă în coș|В корзину")}</span>
-                  <b>{money(price(p))}</b>
+                  <span>
+                    {extra
+                      ? t("Adaugă setul|Взять комплект")
+                      : t("Adaugă în coș|В корзину")}
+                  </span>
+                  <b>{money(total)}</b>
                 </button>
                 <div className="delivery-box">
                   <label>
@@ -942,13 +1144,19 @@ export default function Store({
                       {t(
                         "Total estimativ cu livrare|Примерная сумма с доставкой",
                       )}{" "}
-                      · {money(price(p) + 150 + 8 * Math.ceil(+km))}
+                      · {money(total + 150 + 8 * Math.ceil(+km))}
                     </strong>
                   )}
                 </div>
+                {!isBed && (
+                  <button className="kit-quote" onClick={() => show("quote")}>
+                    {t("Solicită o ofertă|Оставить заявку")}
+                    <ArrowRight size={16} />
+                  </button>
+                )}
                 <button className="call-link" onClick={() => show("contact")}>
                   <Phone />
-                  {t("Comandă telefonică|Заказ по телефону")}
+                  {t("Solicită consultanță|Получить консультацию")}
                 </button>
               </div>
             </div>
@@ -1223,7 +1431,7 @@ export default function Store({
                     )}
                   </p>
                 </div>
-                <button className="green" onClick={() => show("contact")}>
+                <button className="green" onClick={() => show("quote")}>
                   {t("Solicită o ofertă|Оставить заявку")}
                   <ArrowRight size={18} />
                 </button>
@@ -1397,7 +1605,7 @@ export default function Store({
             {contact.email && (
               <a href={"mailto:" + contact.email}>{contact.email}</a>
             )}
-            <button onClick={() => show("contact")}>
+            <button onClick={() => show("quote")}>
               {t("Solicită o ofertă|Оставить заявку")}
             </button>
             <button onClick={() => show("info")}>
@@ -1433,6 +1641,7 @@ export default function Store({
                 actions.find((a) => a[0] === panel)?.[1] ||
                   (
                     {
+                      quote: "Ofertă personalizată|Персональное предложение",
                       contact: "Contacte|Контакты",
                       info: "Livrare și montaj|Доставка и сборка",
                       privacy: "Confidențialitate|Конфиденциальность",
@@ -1488,6 +1697,34 @@ export default function Store({
             {panel === "contact" && contact.email && (
               <a href={"mailto:" + contact.email}>{contact.email}</a>
             )}
+            {panel === "quote" &&
+              (offline ? (
+                <p>
+                  {t(
+                    "Cererile sunt disponibile online.|Заявки доступны онлайн.",
+                  )}
+                </p>
+              ) : (
+                <ContactForm
+                  lang={lang}
+                  productId={id}
+                  quote={
+                    isBed
+                      ? [
+                          t("Solicit pat și saltea|Нужны кровать и матрас"),
+                          summary,
+                          !extra
+                            ? t(
+                                "Saltea de selectat. Totalul afișat include doar patul.|Матрас нужно подобрать. Указана только цена кровати.",
+                              )
+                            : "",
+                        ]
+                          .filter(Boolean)
+                          .join("\n")
+                      : summary
+                  }
+                />
+              ))}
             {panel === "contact" && !offline && (
               <ContactForm lang={lang} productId={id} />
             )}
@@ -1533,6 +1770,13 @@ export default function Store({
             {panel === "bag" && (
               <>
                 {!bag.length && t("Coșul este gol|Корзина пуста")}
+                {bag.length >= 30 && (
+                  <p role="status">
+                    {t(
+                      "Maximum 30 de variante pe comandă. Elimină o variantă înainte de a adăuga alta.|Максимум 30 вариантов в заказе. Удалите один, чтобы добавить другой.",
+                    )}
+                  </p>
+                )}
                 {bag.map((x, i) => (
                   <div className="line" key={i}>
                     <img width="80" src={get(x.id).image} alt="" />
