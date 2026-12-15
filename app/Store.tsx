@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 
 import { Catalog, items } from "./data";
+import RoomSets, {type Part} from "./RoomSets";
 import Analytics from "./Analytics";
 import ContactForm from "./ContactForm";
 import CheckoutForm from "./CheckoutForm";
@@ -470,27 +471,32 @@ export default function Store({
   function add(a: P, s = 0, c = 0, withMattress = false) {
     const parts = [{ item: a, index: s, tone: c }];
     if (withMattress && extra) parts.push({ ...extra, tone: fabricIndex });
-    if (parts.some(({ item, index, tone }) => atLimit(item, index, tone)))
-      return;
+    addParts(parts);
+  }
+  function buildBag(parts: Part[]) {
     const updated = [...bag];
-    for (const { item, index, tone } of parts) {
+    for (const { item, index, tone, qty = 1 } of parts) {
       const line = {
         id: item.id,
         size: item.sizes.split(";")[index],
         color: item.colors.split(";")[tone],
-        n: 1,
+        n: qty,
       };
+      const count = updated.reduce((n,x)=>n+(x.id===item.id?x.n:0),0);
+      if (!line.size || !line.color || qty<1 ||
+          (item.stockCount>=0 && count+qty>item.stockCount)) return null;
       const at = updated.findIndex(
-        (x) =>
-          x.id === line.id && x.size === line.size && x.color === line.color,
+        (x) => x.id === line.id && x.size === line.size && x.color === line.color,
       );
+      if ((updated[at]?.n ?? 0) + qty > 10) return null;
       if (at === -1) updated.push(line);
-      else updated[at] = { ...updated[at], n: updated[at].n + 1 };
+      else updated[at] = { ...updated[at], n: updated[at].n + qty };
     }
-    if (updated.length > 30) {
-      show("bag");
-      return;
-    }
+    return updated.length > 30 ? null : updated;
+  }
+  function addParts(parts: Part[]) {
+    const updated = buildBag(parts);
+    if (!updated) { show("bag"); return; }
     save({ ...prefs, bag: updated });
     N("");
     show("bag");
@@ -579,9 +585,10 @@ export default function Store({
                   go(a.id);
                 }}
               >
-                <img src={a.image} alt={t(a.title)} />
+                <img loading="lazy" src={a.image} alt={t(a.title)} />
                 <img loading="lazy" src={a.detail} alt="" />
               </a>
+              {price(a)<a.price && <span className="saving">−{money(a.price-price(a))}</span>}
               {tools(a)}
               <button
                 className="peek"
@@ -597,6 +604,7 @@ export default function Store({
             </button>
             <small>
               {a.sizes.split(";")[0]} cm · {t(a.material)}
+              {a.sizes.includes(";") && <span className="size-more">+{a.sizes.split(";").length-1} {t("dim.|разм.")}</span>}
             </small>
             {swatches(a)}
             {price(a) < a.price && <del>{money(a.price)}</del>}
@@ -1215,8 +1223,7 @@ export default function Store({
                           cats.find((c) => c.id === hero.category)?.title ||
                             "NovaMobil",
                         )}{" "}
-                        / {String(page + 1).padStart(2, "0")} —{" "}
-                        {String(banners.length).padStart(2, "0")}
+
                       </small>
                       <h1>{t(banner.title)}</h1>
                       <span>
@@ -1253,6 +1260,9 @@ export default function Store({
                       alt={t(hero.title)}
                     />
                     </a>
+                    {banners.length>1 && <div className="campaign-tabs">
+                      {banners.map((entry,i)=><button key={i} aria-label={t(entry.title)} aria-pressed={i===page} onClick={()=>slide(i)}><span/></button>)}
+                    </div>}
                     <div className="arrows">
                       {[-1, 1].map((d) => (
                         <button
@@ -1531,6 +1541,11 @@ export default function Store({
                 </button>
               ))}
             </div>
+            {!current && !filter.length && (
+              <RoomSets all={all} t={t} money={money} price={price} dimension={dimension}
+                category={a=>normalize(cats.find(c=>c.id===a.category)?.title.split("|")[0]||"")}
+                open={n=>go(n)} blocked={parts=>!buildBag(parts)} add={addParts}/>
+            )}
             <section id="inspire">
               <img
                 loading="lazy"
@@ -1563,6 +1578,11 @@ export default function Store({
             )}
           </>
         )}
+        {!p && !current && <div className="shop-help">
+          <button onClick={()=>show("cmp")}><ChartNoAxesColumn/><span><b>{t("Compară modelele|Сравните модели")}</b>{t("Dimensiuni, materiale și prețuri|Размеры, материалы и цены")}</span></button>
+          <button onClick={()=>show("fav")}><Heart/><span><b>{t("Revino la favorite|Вернитесь к избранному")}</b>{t("Produsele salvate pe acest dispozitiv|Сохранено на этом устройстве")}</span></button>
+          <button onClick={()=>show("quote")}><Phone/><span><b>{t("Cere o ofertă|Запросите предложение")}</b>{t("Spune-ne ce dimensiuni cauți|Укажите нужные размеры")}</span></button>
+        </div>}
         <button className="shipping" onClick={() => show("info")}>
           <Truck />
           {t(
@@ -1660,6 +1680,7 @@ export default function Store({
         </div>
         <div className="wrap legal">
           <small>© NovaMobil.md</small>
+          <button onClick={()=>window.scrollTo(0,0)}>{t("Sus în pagină|Наверх")} ↑</button>
           <small>{demo}</small>
           <div>
             <Analytics lang={lang} productId={id} enabled={!offline} />
