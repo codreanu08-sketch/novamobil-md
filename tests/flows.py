@@ -17,6 +17,7 @@ with sync_playwright() as a:
    assert t.evaluate('document.body.scrollWidth<=innerWidth'),(w,t.url)
    t.evaluate('Promise.all(Array.from(document.images).map(x=>{x.loading="eager";return x.decode()}))')
   check()
+  assert el("#nova-studio, .ns-view").count()==0 and "NovaStudio" not in el("body").inner_text()
   assert el(".home-editor-launch, #offers").count()==0
   el(".find input").fill("pat bej 160x200 pana la 9000 lei");el(".suggest button").first.wait_for();assert "Luna" in el(".suggest").inner_text();el(".find input").press("Escape")
   t.screenshot(path=f'/tmp/nova{w}.png',full_page=True)
