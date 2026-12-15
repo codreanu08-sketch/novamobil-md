@@ -2340,3 +2340,14 @@ a.category-tile,a.nav-category {text-decoration:none;cursor:pointer;text-align:c
 .procurement .pc-row a {color:var(--a);text-decoration:underline;padding:10px 0}
 .procurement [role=status]:not(:empty) {position:sticky;top:0;background:var(--s);z-index:3;padding:10px;font-weight:600}
 @media(max-width:600px){.procurement .pc-block{padding:14px;gap:12px}.procurement .pc-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.procurement .pc-metrics strong{font-size:15px}}
+
+.nm-orders .admin-lead {overflow-wrap:anywhere;flex-wrap:wrap}
+.nm-orders .admin-lead > div {flex:1 1 280px;min-width:0}
+.nm-orders .admin-lead select {width:fit-content;max-width:100%}
+.nm-orders summary {cursor:pointer;padding:10px 0}
+.nm-lines {display:grid;gap:8px;margin-top:12px}
+.nm-lines > div {border-top:1px solid var(--b);padding-top:8px}
+.nm-lines p {margin:0}
+.nm-tools {display:flex;flex-wrap:wrap;gap:12px;margin:16px 0}
+.nm-tools input {flex:3 1 260px;min-width:0}
+.nm-tools select {flex:1 1 160px}

@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import InlineHomeEditor from "../InlineHomeEditor";
+import Orders from "./Orders";
 import Procurement from "./Procurement";
 import { seed } from "../data";
 
@@ -489,24 +490,7 @@ export default function Admin() {
           )}
 
           {(tab === "orders" || tab === "clients") && (
-            <section className="admin-section">
-              <h2>{tab === "orders" ? "Comenzi" : "Clienți din comenzi"} · {data.orders?.length || 0}</h2>
-              {(data.orders || [])
-                .filter((row: any, index: number, all: any[]) => tab === "orders" || all.findIndex((other: any) => other.phone === row.phone) === index)
-                .map((row: any) => (
-                  <article className="admin-lead" key={row.id}>
-                    <div>
-                      <strong>{row.name}</strong><p>{row.city} · <a href={`tel:${row.phone}`}>{row.phone}</a></p>
-                      {tab === "orders" && <p>{JSON.stringify(row.items)}</p>}
-                    </div>
-                    {tab === "orders" && (
-                      <select value={row.status || "Nouă"} onChange={(event) => void send({ id: row.id, orderSource: row.orderSource, status: event.target.value })}>
-                        {["Nouă", "Confirmată", "Livrată", "Anulată"].map((status) => <option key={status}>{status}</option>)}
-                      </select>
-                    )}
-                  </article>
-                ))}
-            </section>
+            <Orders key={tab} clients={tab === "clients"} rows={data.orders || []} send={send} />
           )}
 
           {!(tab === "procurement" || tab === "analytics" || tab === "leads" || tab === "orders" || tab === "clients" || tab === "coupons" || tab === "abandonedCarts" || tab === "privacy") && (
