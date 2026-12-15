@@ -32,6 +32,7 @@ import Analytics from "./Analytics";
 import ContactForm from "./ContactForm";
 import Delivery from "./Delivery";
 import {initialDestination} from "./lib/delivery";
+import Comparison from "./Comparison";
 import CheckoutForm from "./CheckoutForm";
 import { shopPath } from "./paths";
 type P = (typeof items)[number];
@@ -103,6 +104,10 @@ export default function Store({
           100,
       );
   const { fav, cmp, recent, bag } = prefs;
+  const [sharedComparison, setSharedComparison]=state<number[]|null>(null);
+  useEffect(()=>{
+    if(panel!=="cmp" && sharedComparison!==null)setSharedComparison(null);
+  },[panel]);
   const ceiling = Math.max(1, ...all.map(price));
   const blank = { attributes:{} as Record<string,string>, max: ceiling, min: 0, sizes: "", material: "", colors: "" };
   const [limits, limit] = state(blank),
@@ -358,6 +363,7 @@ export default function Store({
       save({
         ...empty,
         ...obj,
+        cmp: Array.isArray(obj.cmp)?Array.from(new Set<number>(obj.cmp.filter((n:number)=>byId.has(n)))):[],
         bag: (obj.bag || []).filter((x: Line) => get(x.id)),
       });
     } catch {}
@@ -386,6 +392,13 @@ export default function Store({
     const recoveryId = !offline
       ? new URLSearchParams(location.search).get("recover")
       : null;
+    if(!offline&&!recoveryId&&!p&&!current){
+      const value=new URLSearchParams(location.search).get("compare")||"";
+      if(/^\d{1,16}(,\d{1,16}){0,29}$/.test(value)){
+        const ids=Array.from(new Set(value.split(",").map(Number).filter(n=>byId.has(n))));
+        if(ids.length){setSharedComparison(ids);show("cmp");history.replaceState(null,"",location.pathname)}
+      }
+    }
     if (recoveryId) {
       fetch(`/api/abandoned-cart?id=${encodeURIComponent(recoveryId)}`)
         .then((response) => (response.ok ? response.json() : null))
@@ -1688,6 +1701,8 @@ export default function Store({
       {panel && !["menu", "find"].includes(panel) && (
         <div className="overlay" onClick={clear}>
           <aside
+            className={panel==="cmp"?"compare-panel":undefined}
+            aria-labelledby="store-panel-title"
             role="dialog"
             aria-modal="true"
             onClick={(e) => e.stopPropagation()}
@@ -1699,7 +1714,7 @@ export default function Store({
             >
               <X />
             </button>
-            <h2>
+            <h2 id="store-panel-title">
               {t(
                 actions.find((a) => a[0] === panel)?.[1] ||
                   (
@@ -1799,7 +1814,15 @@ export default function Store({
               t(
                 "Alege localitatea, etajul și montajul pe pagina produsului sau în coș. Confirmăm telefonic tarifele și termenul de livrare.|Выберите населённый пункт, этаж и сборку в карточке товара или корзине. Тарифы и срок доставки уточним по телефону.",
               )}
-            {(panel === "fav" || panel === "cmp") && (
+            {panel==="cmp"&&<>
+              {sharedComparison!==null&&<p className="compare-shared">{t("Comparație primită prin link. Lista ta rămâne salvată separat.|Сравнение по ссылке. Ваш список сохранён отдельно.")} <button onClick={()=>setSharedComparison(null)}>{t("Lista mea|Мой список")}</button></p>}
+              <Comparison key={sharedComparison===null?"local":"shared"} all={all} products={(sharedComparison??cmp).map(get).filter(Boolean)}
+                fav={fav} t={t} money={money} price={price} clean={clean} lang={lang} offline={offline}
+                category={a=>cats.find(c=>c.id===a.category)?.title||"—"}
+                open={n=>go(n)} choose={a=>openQuick(a)} like={n=>toggle("fav",n)}
+                toggle={n=>sharedComparison===null?toggle("cmp",n):setSharedComparison(sharedComparison.includes(n)?sharedComparison.filter(x=>x!==n):[n,...sharedComparison])}/>
+            </>}
+            {panel === "fav" && (
               <>
                 {!prefs[panel].length && t("Lista este goală|Список пуст")}
                 {prefs[panel]
@@ -1821,7 +1844,7 @@ export default function Store({
                       </div>
                       <button
                         onClick={() =>
-                          toggle(panel === "fav" ? "fav" : "cmp", a.id)
+                          toggle("fav", a.id)
                         }
                       >
                         <X />
