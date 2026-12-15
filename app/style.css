@@ -1488,6 +1488,15 @@ footer {
   cursor: pointer;
   font-weight: 650;
 }
+.admin-order-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.admin-order-controls button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
 .admin-fields {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

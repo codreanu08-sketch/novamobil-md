@@ -78,6 +78,13 @@ export default function Admin() {
     setData({ ...data, content: { ...content, [tab]: next } });
     setMsg("Modificări nesalvate");
   };
+  const moveRow = (index: number, direction: -1 | 1) => {
+    const target = index + direction;
+    if (target < 0 || target >= rows.length) return;
+    const next = [...rows];
+    [next[index], next[target]] = [next[target], next[index]];
+    updateRows(next);
+  };
   const addRow = () => {
     const template =
       tab === "discounts"
@@ -437,12 +444,18 @@ export default function Admin() {
               </div>
               {rows.map((row: any, rowIndex: number) => (
                 <details className="admin-record" key={row.id} open={tab === "products" && rowIndex === 0}>
-                  <summary>#{row.id} {row.title?.split("|")[0] || row.phone || `Produs ${row.product ?? ""}`}</summary>
+                  <summary>
+                    {rowIndex + 1}. #{row.id} {row.title?.split("|")[0] || row.phone || `Produs ${row.product ?? ""}`}
+                  </summary>
                   <div className="admin-fields">
                     {Object.entries(row).map(([field, value]) => (
                       <label key={field}>
                         {field}
-                        {field === "category" && tab === "products" ? (
+                        {field === "product" && (tab === "banners" || tab === "discounts") ? (
+                          <select value={String(value)} onChange={(event) => updateRows(rows.map((item: any, index: number) => index === rowIndex ? { ...item, product: Number(event.target.value) } : item))}>
+                            {content.products.map((product: any) => <option key={product.id} value={product.id}>{product.title.split("|")[0]}</option>)}
+                          </select>
+                        ) : field === "category" && tab === "products" ? (
                           <select value={String(value)} onChange={(event) => updateRows(rows.map((item: any, index: number) => index === rowIndex ? { ...item, category: Number(event.target.value) } : item))}>
                             {content.categories.map((category: any) => <option key={category.id} value={category.id}>{category.title.split("|")[0]}</option>)}
                           </select>
@@ -467,6 +480,12 @@ export default function Admin() {
                       </label>
                     ))}
                   </div>
+                  {(tab === "categories" || tab === "banners") && (
+                    <div className="admin-order-controls" aria-label="Ordine de afișare">
+                      <button type="button" disabled={rowIndex === 0} onClick={() => moveRow(rowIndex, -1)}>↑ Mută mai sus</button>
+                      <button type="button" disabled={rowIndex === rows.length - 1} onClick={() => moveRow(rowIndex, 1)}>↓ Mută mai jos</button>
+                    </div>
+                  )}
                   {tab !== "settings" && <button className="admin-remove" onClick={() => updateRows(rows.filter((_: any, index: number) => index !== rowIndex))}>Elimină din schiță</button>}
                 </details>
               ))}
