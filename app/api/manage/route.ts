@@ -189,8 +189,11 @@ export async function POST(request: Request) {
     );
   } catch (error) {
     console.error("[admin] request failed", error);
+    const detail = error instanceof Error ? error.message : String(error);
     return Response.json(
-      { error: "Cererea admin nu a putut fi procesată. Verifică setările Supabase și logurile Render." },
+      {
+        error: `Cererea admin nu a putut fi procesată: ${detail.replace(/[\r\n]/g, " ").slice(0, 240)}`,
+      },
       { status: 500 },
     );
   }
