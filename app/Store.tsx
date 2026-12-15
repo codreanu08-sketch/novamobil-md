@@ -118,6 +118,11 @@ export default function Store({
     );
   }
   const every = all.map((x) => x.id);
+  const categoryActive = (categoryId: number) =>
+    filter.length > 0 &&
+    filter.every(
+      (productId) => all.find((item) => item.id === productId)?.category === categoryId,
+    );
   function group(ids: number[]) {
     list(all.filter((x) => ids.includes(x.category)).map((x) => x.id));
   }
@@ -395,6 +400,8 @@ export default function Store({
         {cats.map((c) => (
           <button
             key={c.id}
+            className={categoryActive(c.id) ? "category-tile is-selected" : "category-tile"}
+            aria-pressed={categoryActive(c.id)}
             onClick={() =>
               list(all.filter((a) => a.category === c.id).map((a) => a.id))
             }
@@ -529,6 +536,8 @@ export default function Store({
           {cats.slice(0, 6).map((c) => (
             <button
               key={c.id}
+              className={categoryActive(c.id) ? "nav-category is-selected" : "nav-category"}
+              aria-pressed={categoryActive(c.id)}
               onClick={() =>
                 list(all.filter((a) => a.category === c.id).map((a) => a.id))
               }
