@@ -25,6 +25,8 @@ import {
 } from "lucide-react";
 
 import { Catalog, items } from "./data";
+import Analytics from "./Analytics";
+import ContactForm from "./ContactForm";
 type P = (typeof items)[number];
 type Line = { id: number; size: string; color: string; n: number };
 const empty = {
@@ -53,6 +55,7 @@ export default function Store({
   const {
     products: all,
     categories: cats,
+    subcategories: subs,
     banners,
     discounts,
     settings: [contact],
@@ -97,18 +100,6 @@ export default function Store({
     Natural: "#c79b71",
     Nuc: "#72452f",
   };
-  const subcategories = [
-    "Canapele textile|Тканевые диваны",
-    "Paturi tapițate|Мягкие кровати",
-    "Saltele duble|Двуспальные матрасы",
-    "Dulapuri pentru haine|Платяные шкафы",
-    "Seturi pentru dormitor|Спальные гарнитуры",
-    "Mese rotunde|Круглые столы",
-    "Scaune tapițate|Мягкие стулья",
-    "Comode TV|Тумбы ТВ",
-    "Paturi pentru copii|Детские кровати",
-    "Birouri|Письменные столы",
-  ];
   const roomNames = [
     "Living|Гостиная",
     "Dormitor|Спальня",
@@ -378,9 +369,11 @@ export default function Store({
               list(all.filter((a) => a.category === c.id).map((a) => a.id))
             }
           >
-            <img src={all.find((a) => a.category === c.id)?.image} alt="" />
+            <img
+              src={c.menuImage || all.find((a) => a.category === c.id)?.image}
+              alt=""
+            />
             {t(c.title)}
-            {menu && <small>{t(subcategories[c.id] || c.title)}</small>}
           </button>
         ))}
       </div>
@@ -416,6 +409,7 @@ export default function Store({
   );
   return (
     <>
+      <Analytics lang={lang} productId={id} enabled={!offline} />
       <div className="strip">
         <div className="wrap row">
           <span>{demo}</span>
@@ -533,6 +527,27 @@ export default function Store({
               </button>
             </div>
             {categories(true)}
+            <div className="links subcats">
+              <strong>{t("Subcategorii|Подкатегории")}</strong>
+              {subs.map((subcategory) => (
+                <button
+                  key={subcategory.id}
+                  onClick={() =>
+                    list(
+                      all
+                        .filter(
+                          (item) =>
+                            item.category === subcategory.category &&
+                            item.subcategory === subcategory.id,
+                        )
+                        .map((item) => item.id),
+                    )
+                  }
+                >
+                  {t(subcategory.title)}
+                </button>
+              ))}
+            </div>
             <div className="links picks">
               <strong>{t("Recomandate|Рекомендуем")}</strong>
               {[0, 1, 3]
@@ -1069,20 +1084,18 @@ export default function Store({
             {panel === "zoom" && p && (
               <img src={pic ? p.detail : p.image} alt={t(p.title)} />
             )}
-            {panel === "contact" &&
-              (contact.phone ? (
-                <a href={"tel:" + contact.phone}>{contact.phone}</a>
-              ) : (
-                t(
-                  "Numărul pentru comenzi nu a fost configurat.|Телефон для заказов пока не указан.",
-                )
-              ))}
+            {panel === "contact" && contact.phone && (
+              <a href={"tel:" + contact.phone}>{contact.phone}</a>
+            )}
             {panel === "contact" && contact.email && (
               <a href={"mailto:" + contact.email}>{contact.email}</a>
             )}
+            {panel === "contact" && !offline && (
+              <ContactForm lang={lang} productId={id} />
+            )}
             {panel === "privacy" &&
               t(
-                "Coșul, favoritele și istoricul se păstrează în acest browser. Simularea nu transmite date personale.|Корзина, избранное и история сохраняются в браузере. Демо не передаёт личные данные.",
+                "Statistica anonimă se activează doar cu acordul tău. Datele din formular sunt folosite exclusiv pentru a răspunde solicitării.|Анонимная статистика включается только с вашего согласия. Данные формы используются только для ответа на запрос.",
               )}
             {panel === "info" &&
               t(

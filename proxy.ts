@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 export function proxy(request: NextRequest) {
   const expectedPassword = process.env.PREVIEW_PASSWORD;
   if (!expectedPassword) {
+    if (process.env.NODE_ENV !== "production") return NextResponse.next();
     return new NextResponse("Preview password is not configured.", {
       status: 503,
     });

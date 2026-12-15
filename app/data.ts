@@ -22,11 +22,16 @@ const products = [
   "Pat junior Pino|Детская кровать Pino",
   "Birou Forma|Письменный стол Forma",
 ];
-export const categories = titles.map((title, id) => ({ id, title }));
+export const categories = titles.map((title, id) => ({
+  id,
+  title,
+  menuImage: "/" + id + ".webp",
+}));
 export const items = products.map((title, id) => ({
   id,
   title,
   category: id,
+  subcategory: id,
   price: [11990, 8490, 3490, 9990, 18900, 4590, 1850, 6490, 5300, 3900][id],
   image: "/" + id + ".webp",
   detail: "/d" + id + ".webp",
@@ -54,6 +59,22 @@ export const items = products.map((title, id) => ({
 export const seed = {
   products: items,
   categories,
+  subcategories: titles.map((title, id) => ({
+    id,
+    category: id,
+    title: [
+      "Canapele textile|Тканевые диваны",
+      "Paturi tapițate|Мягкие кровати",
+      "Saltele duble|Двуспальные матрасы",
+      "Dulapuri pentru haine|Платяные шкафы",
+      "Seturi pentru dormitor|Спальные гарнитуры",
+      "Mese rotunde|Круглые столы",
+      "Scaune tapițate|Мягкие стулья",
+      "Comode TV|Тумбы ТВ",
+      "Paturi pentru copii|Детские кровати",
+      "Birouri|Письменные столы",
+    ][id],
+  })),
   banners: [
     { id: 0, title: "Confortul de acasă|Уют вашего дома", product: 0 },
     { id: 1, title: "Dimineți liniștite|Спокойное утро", product: 1 },
