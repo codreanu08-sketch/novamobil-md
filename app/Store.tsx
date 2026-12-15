@@ -431,7 +431,7 @@ export default function Store({
                 onClick={() => add(a)}
               >
                 <ShoppingBag size={18} />
-                <Plus size={14} />
+                <span className="basket-caption">{t("În coș|В корзину")}</span>
               </button>
             </div>
             <small className="stock">
@@ -444,34 +444,101 @@ export default function Store({
       </div>
     );
   }
+  const [filtersOpen, toggleFilters] = state(false);
+  const [rail, setRail] = state({ left: false, right: false });
+  function measureRail() {
+    const el = document.getElementById("popular-rail");
+    if (el)
+      setRail({
+        left: el.scrollLeft > 1,
+        right: el.scrollLeft + el.clientWidth < el.scrollWidth - 1,
+      });
+  }
+  useEffect(() => {
+    const el = document.getElementById("popular-rail");
+    if (!el) return;
+    const observer = new ResizeObserver(measureRail);
+    observer.observe(el);
+    measureRail();
+    return () => observer.disconnect();
+  }, [current, p, lang, cats.length]);
+  function scrollCategories(direction: number) {
+    const el = document.getElementById("popular-rail");
+    if (el)
+      el.scrollBy({
+        left: direction * el.clientWidth * 0.82,
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "instant"
+          : "smooth",
+      });
+  }
   function categories(menu = false) {
     return (
-      <div className={menu ? "tiles mega" : "tiles"}>
+      <div
+        id={menu ? undefined : "popular-rail"}
+        onScroll={menu ? undefined : measureRail}
+        className={menu ? "tiles mega" : "tiles"}
+      >
         {cats
           .filter((c) => offline || all.some((a) => a.category === c.id))
           .map((c) => (
-            <a
-              href={offline ? "#" : shopPath(lang, "c", c)}
-              key={c.id}
-              className={
-                categoryActive(c.id)
-                  ? "category-tile is-selected"
-                  : "category-tile"
-              }
-              aria-current={current?.id === c.id ? "page" : undefined}
-              onClick={(event) => {
-                if (offline) {
-                  event.preventDefault();
-                  list(all.filter((a) => a.category === c.id).map((a) => a.id));
+            <div className="category-entry" key={c.id}>
+              <a
+                href={offline ? "#" : shopPath(lang, "c", c)}
+                key={c.id}
+                className={
+                  categoryActive(c.id)
+                    ? "category-tile is-selected"
+                    : "category-tile"
                 }
-              }}
-            >
-              <img
-                src={c.menuImage || all.find((a) => a.category === c.id)?.image}
-                alt=""
-              />
-              {t(c.title)}
-            </a>
+                aria-current={current?.id === c.id ? "page" : undefined}
+                onClick={(event) => {
+                  if (offline) {
+                    event.preventDefault();
+                    list(
+                      all.filter((a) => a.category === c.id).map((a) => a.id),
+                    );
+                  }
+                }}
+              >
+                <img
+                  width={160}
+                  height={160}
+                  src={
+                    c.menuImage || all.find((a) => a.category === c.id)?.image
+                  }
+                  alt=""
+                />
+                <span>{t(c.title)}</span>
+              </a>
+              {menu &&
+                subs
+                  .filter(
+                    (sub) =>
+                      sub.category === c.id &&
+                      all.some(
+                        (x) => x.category === c.id && x.subcategory === sub.id,
+                      ),
+                  )
+                  .map((sub) => (
+                    <button
+                      className="sub-link"
+                      key={sub.id}
+                      onClick={() =>
+                        list(
+                          all
+                            .filter(
+                              (x) =>
+                                x.category === c.id && x.subcategory === sub.id,
+                            )
+                            .map((x) => x.id),
+                        )
+                      }
+                    >
+                      {t(sub.title)}
+                    </button>
+                  ))}
+            </div>
           ))}
       </div>
     );
@@ -637,27 +704,6 @@ export default function Store({
               </button>
             </div>
             {categories(true)}
-            <div className="links subcats">
-              <strong>{t("Subcategorii|Подкатегории")}</strong>
-              {subs.map((subcategory) => (
-                <button
-                  key={subcategory.id}
-                  onClick={() =>
-                    list(
-                      all
-                        .filter(
-                          (item) =>
-                            item.category === subcategory.category &&
-                            item.subcategory === subcategory.id,
-                        )
-                        .map((item) => item.id),
-                    )
-                  }
-                >
-                  {t(subcategory.title)}
-                </button>
-              ))}
-            </div>
             <div className="links picks">
               <strong>{t("Recomandate|Рекомендуем")}</strong>
               {[0, 1, 3]
@@ -835,7 +881,10 @@ export default function Store({
                         )}
                       </span>
                       <p>
-                        {t(hero.title)} <b>{money(price(hero))}</b>
+                        <span className="hero-name">
+                          {t(hero.title)} · {hero.sizes.split(";")[0]} cm
+                        </span>{" "}
+                        <b>{money(price(hero))}</b>
                       </p>
                       <button className="green" onClick={() => go(hero.id)}>
                         {t("Descoperă produsul|Подробнее")}
@@ -865,9 +914,47 @@ export default function Store({
                     </div>
                   </section>
                 )}
-                <div className="row">
+                <div className="service-strip">
+                  <button onClick={() => show("info")}>
+                    <Truck />
+                    {t("Livrare și montaj|Доставка и сборка")}
+                  </button>
+                  <button onClick={() => show("cmp")}>
+                    <ChartNoAxesColumn />
+                    {t("Compară produse|Сравнить товары")}
+                  </button>
+                  <button onClick={() => show("contact")}>
+                    <Phone />
+                    {t("Cere o consultație|Получить консультацию")}
+                  </button>
+                </div>
+                <div className="row category-title">
                   <h2>{t("Categorii populare|Популярные категории")}</h2>
-                  <button onClick={() => show("menu")}>
+                  {(rail.left || rail.right) && (
+                    <div className="rail-controls">
+                      {[-1, 1].map((d) => (
+                        <button
+                          key={d}
+                          aria-controls="popular-rail"
+                          aria-label={
+                            d < 0
+                              ? t("Categorii anterioare|Предыдущие категории")
+                              : t("Categorii următoare|Следующие категории")
+                          }
+                          disabled={d < 0 ? !rail.left : !rail.right}
+                          onClick={() => scrollCategories(d)}
+                        >
+                          {d < 0 ? <ChevronLeft /> : <ChevronRight />}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  <button
+                    onClick={() => {
+                      window.scrollTo(0, 0);
+                      show("menu");
+                    }}
+                  >
                     {t("Toate|Все")}
                     <ArrowRight />
                   </button>
@@ -888,6 +975,17 @@ export default function Store({
                   ? t("Selecția ta|Ваш выбор")
                   : t("Recomandările noastre|Рекомендуем")}
               </h2>
+              {!filter.length && (
+                <button
+                  className="filter-toggle"
+                  aria-controls="shop-filters"
+                  aria-expanded={filtersOpen}
+                  onClick={() => toggleFilters(!filtersOpen)}
+                >
+                  <SlidersHorizontal size={18} />
+                  {t("Filtre|Фильтры")}
+                </button>
+              )}
               {filter.length > 0 && (
                 <button onClick={reset}>
                   <X />
@@ -895,7 +993,11 @@ export default function Store({
                 </button>
               )}
             </div>
-            <div className="filters">
+            <div
+              id="shop-filters"
+              className="filters"
+              hidden={!filter.length && !filtersOpen}
+            >
               <label>
                 <span>
                   {t("Preț|Цена")} · {limits.min} – {money(limits.max)}
@@ -976,6 +1078,22 @@ export default function Store({
               {t("Toate produsele|Все товары")}
               <ArrowRight />
             </button>
+            {!current && !filter.length && (
+              <section className="advice">
+                <div>
+                  <h2>{t("Ce mobilă cauți?|Какую мебель вы ищете?")}</h2>
+                  <p>
+                    {t(
+                      "Spune-ne ce dimensiuni, culori și buget ai în minte.|Расскажите о нужных размерах, цветах и бюджете.",
+                    )}
+                  </p>
+                </div>
+                <button className="green" onClick={() => show("contact")}>
+                  {t("Solicită o ofertă|Оставить заявку")}
+                  <ArrowRight size={18} />
+                </button>
+              </section>
+            )}
             {offers.length > 0 && (
               <div id="offers">
                 <h2>{t("Oferte speciale|Специальные предложения")}</h2>
@@ -1057,20 +1175,6 @@ export default function Store({
             )}
           </>
         )}
-        <div className="benefits">
-          <span>
-            <SlidersHorizontal />
-            {t("Compară dimensiuni|Сравнение размеров")}
-          </span>
-          <span>
-            <Heart />
-            {t("Favorite salvate local|Избранное на устройстве")}
-          </span>
-          <span>
-            <Languages />
-            {t("Catalog bilingv|Каталог на двух языках")}
-          </span>
-        </div>
         <button className="shipping" onClick={() => show("info")}>
           <Truck />
           {t(

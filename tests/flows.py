@@ -21,6 +21,7 @@ with sync_playwright() as a:
   el(".find input").fill("pat bej 160x200 pana la 9000 lei");el(".suggest button").first.wait_for();assert "Luna" in el(".suggest").inner_text();el(".find input").press("Escape")
   t.screenshot(path=f'/tmp/nova{w}.png',full_page=True)
   click('.peek');assert 'Oliva' in el('aside').inner_text();click('.close')
+  click('.filter-toggle')
   el('.filters select').nth(2).select_option(index=1)
   assert el('.cards').first.locator('.card').count()==1
   click('#results button')
