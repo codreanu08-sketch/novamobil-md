@@ -1,6 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 
 export function proxy(request: NextRequest) {
+  const isAdminArea =
+    request.nextUrl.pathname === "/admin" ||
+    request.nextUrl.pathname.startsWith("/api/manage");
+  if (process.env.PUBLIC_SITE === "true" && !isAdminArea)
+    return NextResponse.next();
   const expectedPassword = process.env.PREVIEW_PASSWORD;
   if (!expectedPassword) {
     if (process.env.NODE_ENV !== "production") return NextResponse.next();
@@ -36,5 +41,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|api/health).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|api/health|api/cron/recover-carts|api/webhooks/twilio).*)"],
 };

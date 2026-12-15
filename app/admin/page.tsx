@@ -10,8 +10,11 @@ const tabs = [
   ["orders", "Comenzi"],
   ["leads", "Mesaje"],
   ["discounts", "Reduceri"],
+  ["coupons", "Cupoane"],
+  ["abandonedCarts", "Coșuri abandonate"],
   ["banners", "Bannere"],
   ["clients", "Clienți"],
+  ["privacy", "Export și retenție"],
   ["settings", "Contacte magazin"],
 ] as const;
 const imageFields = new Set(["image", "detail", "menuImage"]);
@@ -19,12 +22,28 @@ const time = (seconds: number) => {
   const n = Math.max(0, Math.round(seconds || 0));
   return n < 60 ? `${n} sec` : `${Math.floor(n / 60)} min ${n % 60} sec`;
 };
+const localDateTime = (value: string) => {
+  if (!value) return "";
+  const date = new Date(value);
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60000)
+    .toISOString()
+    .slice(0, 16);
+};
 
 export default function Admin() {
   const [token, setToken] = useState(""),
     [tab, setTab] = useState("analytics"),
     [data, setData] = useState<any>(),
-    [msg, setMsg] = useState("");
+    [msg, setMsg] = useState(""),
+    [couponDraft, setCouponDraft] = useState({
+      code: "",
+      discount_percent: 10,
+      min_total: 0,
+      max_uses: "",
+      expires_at: "",
+      active: true,
+    }),
+    [retention, setRetention] = useState({ analyticsDays: 180, resolvedLeadDays: 365, cartDays: 90 });
 
   async function send(body = {}) {
     setMsg("Se încarcă…");
@@ -60,7 +79,10 @@ export default function Admin() {
     setMsg("Modificări nesalvate");
   };
   const addRow = () => {
-    const template = (seed as any)[tab]?.[0];
+    const template =
+      tab === "discounts"
+        ? { id: 0, product: content.products[0]?.id ?? 0, percent: 10 }
+        : (seed as any)[tab]?.[0];
     if (!template) return;
     const next = {
       ...template,
@@ -98,6 +120,52 @@ export default function Admin() {
       setMsg("Imagine încărcată. Salvează catalogul pentru publicare.");
     } catch {
       setMsg("Conexiune indisponibilă la încărcarea imaginii.");
+    }
+  }
+
+  const updateCoupon = (index: number, key: string, value: any) => {
+    setData({
+      ...data,
+      coupons: data.coupons.map((coupon: any, i: number) =>
+        i === index ? { ...coupon, [key]: value } : coupon,
+      ),
+    });
+    setMsg("Modificări nesalvate");
+  };
+
+  async function exportData() {
+    setMsg("Se pregătește exportul…");
+    try {
+      const response = await fetch("/api/manage/export", { headers: { Authorization: token } });
+      if (!response.ok) throw new Error("Export indisponibil. Verifică migrarea Supabase.");
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `novamobil-export-${new Date().toISOString().slice(0, 10)}.json`;
+      link.click();
+      URL.revokeObjectURL(url);
+      setMsg("Export descărcat. Fișierul conține date personale; păstrează-l securizat.");
+    } catch (error) {
+      setMsg(error instanceof Error ? error.message : "Export indisponibil.");
+    }
+  }
+
+  async function purgeOldData() {
+    if (!window.confirm("Ștergem statisticile vechi, coșurile expirate și mesajele rezolvate conform perioadelor afișate? Comenzile nu se șterg.")) return;
+    setMsg("Se aplică retenția…");
+    try {
+      const response = await fetch("/api/manage/retention", {
+        method: "POST",
+        headers: { Authorization: token, "Content-Type": "application/json" },
+        body: JSON.stringify({ ...retention, confirm: "PURGE_OLD_DATA" }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "Ștergerea nu a reușit.");
+      setMsg(`Șterse: ${JSON.stringify(result.deleted)}. Comenzile au fost păstrate.`);
+      await send();
+    } catch (error) {
+      setMsg(error instanceof Error ? error.message : "Ștergerea nu a reușit.");
     }
   }
 
@@ -248,6 +316,95 @@ export default function Admin() {
             </section>
           )}
 
+          {tab === "coupons" && (
+            <section className="admin-section">
+              <h2>Cupoane promoționale</h2>
+              <form
+                className="admin-record admin-fields"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  void send({
+                    coupon: {
+                      ...couponDraft,
+                      max_uses: couponDraft.max_uses === "" ? null : Number(couponDraft.max_uses),
+                      expires_at: couponDraft.expires_at
+                        ? new Date(couponDraft.expires_at).toISOString()
+                        : null,
+                    },
+                  });
+                  setCouponDraft({ code: "", discount_percent: 10, min_total: 0, max_uses: "", expires_at: "", active: true });
+                }}
+              >
+                <label>Cod<input required minLength={3} maxLength={32} pattern="[A-Za-z0-9_-]+" value={couponDraft.code} onChange={(event) => setCouponDraft({ ...couponDraft, code: event.target.value.toUpperCase() })} /></label>
+                <label>Reducere (%)<input type="number" min="1" max="80" required value={couponDraft.discount_percent} onChange={(event) => setCouponDraft({ ...couponDraft, discount_percent: Number(event.target.value) })} /></label>
+                <label>Comandă minimă (MDL)<input type="number" min="0" required value={couponDraft.min_total} onChange={(event) => setCouponDraft({ ...couponDraft, min_total: Number(event.target.value) })} /></label>
+                <label>Utilizări maxime<input type="number" min="1" placeholder="Nelimitat" value={couponDraft.max_uses} onChange={(event) => setCouponDraft({ ...couponDraft, max_uses: event.target.value })} /></label>
+                <label>Expiră la<input type="datetime-local" value={couponDraft.expires_at} onChange={(event) => setCouponDraft({ ...couponDraft, expires_at: event.target.value })} /></label>
+                <label className="checkout-consent"><input type="checkbox" checked={couponDraft.active} onChange={(event) => setCouponDraft({ ...couponDraft, active: event.target.checked })} /> Activ</label>
+                <button className="green">Creează cupon</button>
+              </form>
+              {(data.coupons || []).map((coupon: any, index: number) => (
+                <details className="admin-record" key={coupon.id}>
+                  <summary>{coupon.code} · {coupon.discount_percent}% · folosit {coupon.used_count}/{coupon.max_uses ?? "∞"}</summary>
+                  <div className="admin-fields">
+                    {([
+                      ["code", "Cod"],
+                      ["discount_percent", "Reducere %"],
+                      ["min_total", "Comandă minimă MDL"],
+                      ["max_uses", "Utilizări maxime"],
+                    ] as const).map(([field, label]) => (
+                      <label key={field}>{label}<input type={field === "code" ? "text" : "number"} value={coupon[field] ?? ""} onChange={(event) => updateCoupon(index, field, field === "code" ? event.target.value.toUpperCase() : event.target.value === "" ? null : Number(event.target.value))} /></label>
+                    ))}
+                    <label>Expiră la<input type="datetime-local" value={localDateTime(coupon.expires_at)} onChange={(event) => updateCoupon(index, "expires_at", event.target.value ? new Date(event.target.value).toISOString() : null)} /></label>
+                    <label className="checkout-consent"><input type="checkbox" checked={coupon.active} onChange={(event) => updateCoupon(index, "active", event.target.checked)} /> Activ</label>
+                  </div>
+                  <button className="green" onClick={() => void send({ coupon: { ...coupon, expires_at: coupon.expires_at ? new Date(coupon.expires_at).toISOString() : null } })}>Salvează</button>
+                  <button className="admin-remove" onClick={() => { if (window.confirm(`Ștergi cuponul ${coupon.code}?`)) void send({ couponDeleteId: coupon.id }); }}>Șterge cuponul</button>
+                </details>
+              ))}
+              {!data.coupons?.length && <p>Nu sunt cupoane create.</p>}
+            </section>
+          )}
+
+          {tab === "abandonedCarts" && (
+            <section className="admin-section">
+              <h2>Coșuri abandonate · {data.abandonedCarts?.filter((cart: any) => !cart.converted_at).length || 0}</h2>
+              <p>Contactele sunt salvate numai cu acord separat pentru email sau SMS.</p>
+              {(data.abandonedCarts || []).filter((cart: any) => !cart.converted_at).map((cart: any) => (
+                <article className="admin-lead" key={cart.id}>
+                  <div>
+                    <strong>{cart.name || "Vizitator"}</strong>
+                    {cart.email_consent && <p>{cart.email} · email acceptat {cart.email_sent_at ? "· trimis" : "· în așteptare"}</p>}
+                    {cart.sms_consent && <p>{cart.phone} · SMS acceptat {cart.sms_sent_at ? "· trimis" : "· în așteptare"}</p>}
+                    <p>{cart.items.length} poziții · ultima activitate {new Date(cart.updated_at).toLocaleString("ro-MD")}</p>
+                  </div>
+                </article>
+              ))}
+              {!data.abandonedCarts?.some((cart: any) => !cart.converted_at) && <p>Nu sunt coșuri abandonate.</p>}
+              <p className="admin-note">Mesajele automate necesită provider și un cron securizat configurat separat.</p>
+            </section>
+          )}
+
+          {tab === "privacy" && (
+            <section className="admin-section">
+              <h2>Export și retenție</h2>
+              <p>Exportul include catalog, comenzi, contacte, coșuri, cupoane și statistici. Păstrează fișierul exportat în siguranță.</p>
+              <button className="green" onClick={() => void exportData()}>Descarcă export JSON</button>
+              <h3>Ștergere date vechi</h3>
+              <p>Comenzile sunt păstrate; ștergerea afectează doar statisticile, mesajele rezolvate/spam și coșurile expirate.</p>
+              <div className="admin-fields">
+                {([
+                  ["analyticsDays", "Retenție statistici (zile)"],
+                  ["resolvedLeadDays", "Retenție mesaje rezolvate (zile)"],
+                  ["cartDays", "Retenție coșuri (zile)"],
+                ] as const).map(([key, label]) => (
+                  <label key={key}>{label}<input type="number" value={retention[key]} onChange={(event) => setRetention({ ...retention, [key]: Number(event.target.value) })} /></label>
+                ))}
+              </div>
+              <button className="admin-remove" onClick={() => void purgeOldData()}>Aplică retenția și șterge datele vechi</button>
+            </section>
+          )}
+
           {(tab === "orders" || tab === "clients") && (
             <section className="admin-section">
               <h2>{tab === "orders" ? "Comenzi" : "Clienți din comenzi"} · {data.orders?.length || 0}</h2>
@@ -260,7 +417,7 @@ export default function Admin() {
                       {tab === "orders" && <p>{JSON.stringify(row.items)}</p>}
                     </div>
                     {tab === "orders" && (
-                      <select value={row.status || "Nouă"} onChange={(event) => void send({ id: row.id, status: event.target.value })}>
+                      <select value={row.status || "Nouă"} onChange={(event) => void send({ id: row.id, orderSource: row.orderSource, status: event.target.value })}>
                         {["Nouă", "Confirmată", "Livrată", "Anulată"].map((status) => <option key={status}>{status}</option>)}
                       </select>
                     )}
@@ -269,7 +426,7 @@ export default function Admin() {
             </section>
           )}
 
-          {!(tab === "analytics" || tab === "leads" || tab === "orders" || tab === "clients") && (
+          {!(tab === "analytics" || tab === "leads" || tab === "orders" || tab === "clients" || tab === "coupons" || tab === "abandonedCarts" || tab === "privacy") && (
             <section className="admin-section">
               <div className="admin-heading">
                 <div><h2>{tabs.find(([key]) => key === tab)?.[1]}</h2><p>Texte bilingve: Română|Русский.</p></div>

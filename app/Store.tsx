@@ -27,6 +27,7 @@ import {
 import { Catalog, items } from "./data";
 import Analytics from "./Analytics";
 import ContactForm from "./ContactForm";
+import CheckoutForm from "./CheckoutForm";
 type P = (typeof items)[number];
 type Line = { id: number; size: string; color: string; n: number };
 const empty = {
@@ -195,6 +196,29 @@ export default function Store({
       });
     } catch {}
     start(true);
+    const recoveryId = !offline
+      ? new URLSearchParams(location.search).get("recover")
+      : null;
+    if (recoveryId) {
+      fetch(`/api/abandoned-cart?id=${encodeURIComponent(recoveryId)}`)
+        .then((response) => (response.ok ? response.json() : null))
+        .then((result) => {
+          if (!result?.items?.length) return;
+          localStorage.setItem("nova-cart-id", recoveryId);
+          save((current) => ({
+            ...current,
+            bag: result.items.map((line: any) => ({
+              id: line.id,
+              size: line.size,
+              color: line.color,
+              n: line.quantity,
+            })),
+          }));
+          show("bag");
+          history.replaceState(null, "", location.pathname);
+        })
+        .catch(() => {});
+    }
     function back() {
       const [, l, , n] = (
         offline ? "/" + location.hash.slice(1) : location.pathname
@@ -347,13 +371,18 @@ export default function Store({
               <button
                 className="green"
                 aria-label={t("Adaugă|Добавить")}
+                disabled={a.stockCount === 0}
                 onClick={() => add(a)}
               >
                 <ShoppingBag size={18} />
                 <Plus size={14} />
               </button>
             </div>
-            <small className="stock">{t(a.stock)}</small>
+            <small className="stock">
+              {a.stockCount >= 0
+                ? `${a.stockCount} ${t("buc. în stoc|шт. в наличии")}`
+                : t(a.stock)}
+            </small>
           </div>
         ))}
       </div>
@@ -625,7 +654,9 @@ export default function Store({
                 {tools(p)}
                 <h2>{money(price(p))}</h2>
                 <p>
-                  {t(p.stock)} · {t(p.material)}
+                  {p.stockCount >= 0
+                    ? `${p.stockCount} ${t("buc. în stoc|шт. в наличии")}`
+                    : t(p.stock)} · {t(p.material)}
                 </p>
                 {[p.colors, p.sizes].map((v, i) => (
                   <div key={i}>
@@ -649,6 +680,7 @@ export default function Store({
                 ))}
                 <button
                   className="green buy"
+                  disabled={p.stockCount === 0}
                   onClick={() => add(p, size, color)}
                 >
                   <ShoppingBag />
@@ -1072,7 +1104,11 @@ export default function Store({
                 </p>
                 {swatches(sample)}
                 <h3>{money(price(sample))}</h3>
-                <button className="green" onClick={() => add(sample)}>
+                <button
+                  className="green"
+                  disabled={sample.stockCount === 0}
+                  onClick={() => add(sample)}
+                >
                   {t("Adaugă în coș|В корзину")}
                 </button>
                 <button onClick={() => go(sample.id)}>
@@ -1178,17 +1214,15 @@ export default function Store({
                         bag.reduce((s, x) => s + price(get(x.id)) * x.n, 0),
                       )}
                     </h3>
-                    <button
-                      className="green"
-                      onClick={() =>
-                        N(
-                          "Simulare încheiată. Nu s-a trimis nicio comandă.|Демо завершено. Заказ не отправлен.",
-                        )
-                      }
-                    >
-                      {t("Simulează comanda|Пробный заказ")}
-                    </button>
-                    <p role="status">{t(note)}</p>
+                    <CheckoutForm
+                      cart={bag}
+                      estimatedTotal={bag.reduce(
+                        (total, line) => total + price(get(line.id)) * line.n,
+                        0,
+                      )}
+                      lang={lang}
+                      onComplete={() => save((current) => ({ ...current, bag: [] }))}
+                    />
                   </>
                 )}
               </>

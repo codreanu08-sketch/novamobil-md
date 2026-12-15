@@ -37,6 +37,8 @@ function validCatalog(value: Catalog) {
     value.products.every(
       (product) =>
         product.price > 0 &&
+        Number.isSafeInteger(product.stockCount) &&
+        product.stockCount >= -1 &&
         value.categories.some((category) => category.id === product.category) &&
         value.subcategories.some(
           (subcategory) =>
@@ -69,7 +71,16 @@ export async function POST(request: Request) {
     return new Response(null, { status: 503 });
 
   try {
-    const { content, id, status, leadId, leadStatus } = await request.json();
+    const {
+      content,
+      id,
+      orderSource,
+      status,
+      leadId,
+      leadStatus,
+      coupon,
+      couponDeleteId,
+    } = await request.json();
     const client = db();
     if (content) {
       if (!validCatalog(content)) return new Response(null, { status: 400 });
@@ -79,7 +90,9 @@ export async function POST(request: Request) {
       if (error) return new Response(null, { status: 500 });
     }
     if (id && ["Nouă", "Confirmată", "Livrată", "Anulată"].includes(status)) {
-      const { error } = await client.from("orders").update({ status }).eq("id", id);
+      const { error } = orderSource === "nova_orders"
+        ? await client.rpc("nova_update_order_status", { p_order_id: id, p_status: status })
+        : await client.from("orders").update({ status }).eq("id", id);
       if (error) return new Response(null, { status: 500 });
     }
     if (
@@ -92,14 +105,50 @@ export async function POST(request: Request) {
         .eq("id", leadId);
       if (error) return new Response(null, { status: 500 });
     }
+    if (couponDeleteId) {
+      const { error } = await client.from("nova_coupons").delete().eq("id", couponDeleteId);
+      if (error) return new Response(null, { status: 500 });
+    }
+    if (coupon) {
+      const code = String(coupon.code || "").trim().toUpperCase();
+      const percent = Number(coupon.discount_percent);
+      const minTotal = Number(coupon.min_total || 0);
+      const maxUses = coupon.max_uses === "" || coupon.max_uses == null
+        ? null
+        : Number(coupon.max_uses);
+      const expiresAt = coupon.expires_at || null;
+      if (
+        !/^[A-Z0-9_-]{3,32}$/.test(code) ||
+        !Number.isInteger(percent) || percent < 1 || percent > 80 ||
+        !Number.isFinite(minTotal) || minTotal < 0 ||
+        (maxUses !== null && (!Number.isInteger(maxUses) || maxUses < 1)) ||
+        (expiresAt !== null && !Number.isFinite(Date.parse(expiresAt)))
+      ) return Response.json({ error: "Verifică codul și limitele cuponului." }, { status: 400 });
+      const values = {
+        code,
+        discount_percent: percent,
+        min_total: minTotal,
+        max_uses: maxUses,
+        expires_at: expiresAt,
+        active: coupon.active === true,
+      };
+      const query = coupon.id
+        ? client.from("nova_coupons").update(values).eq("id", coupon.id)
+        : client.from("nova_coupons").insert(values);
+      const { error } = await query;
+      if (error) return Response.json({ error: "Codul există deja sau nu a putut fi salvat." }, { status: 400 });
+    }
 
-    const [orders, leads, analytics, currentCatalog] = await Promise.all([
+    const [newOrders, legacyOrders, leads, analytics, coupons, abandonedCarts, currentCatalog] = await Promise.all([
+      client.from("nova_orders").select("*").order("created_at", { ascending: false }).limit(500),
       client.from("orders").select("*").order("created_at", { ascending: false }).limit(500),
       client.from("nova_leads").select("*").order("created_at", { ascending: false }).limit(500),
       client.rpc("nova_analytics_summary", { p_days: 30 }),
+      client.from("nova_coupons").select("*").order("created_at", { ascending: false }),
+      client.from("nova_abandoned_carts").select("id,name,email,phone,items,updated_at,email_consent,sms_consent,email_sent_at,sms_sent_at,converted_at").order("updated_at", { ascending: false }).limit(500),
       catalog(),
     ]);
-    if (orders.error || leads.error || analytics.error)
+    if (newOrders.error || legacyOrders.error || leads.error || analytics.error || coupons.error || abandonedCarts.error)
       return Response.json(
         { error: "Rulează schema.sql în Supabase și verifică tabelele necesare." },
         { status: 503 },
@@ -108,9 +157,14 @@ export async function POST(request: Request) {
     return Response.json(
       {
         content: currentCatalog,
-        orders: orders.data,
+        orders: [
+          ...(newOrders.data || []).map((row) => ({ ...row, orderSource: "nova_orders" })),
+          ...(legacyOrders.data || []).map((row) => ({ ...row, orderSource: "orders" })),
+        ].sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at)).slice(0, 500),
         leads: leads.data,
         analytics: analytics.data,
+        coupons: coupons.data,
+        abandonedCarts: abandonedCarts.data,
       },
       { headers: { "Cache-Control": "no-store" } },
     );

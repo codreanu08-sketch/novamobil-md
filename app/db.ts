@@ -9,6 +9,9 @@ function normalizeCatalog(value: any): Catalog {
     ? value.products.map((product: any) => ({
         ...(seed.products.find((row) => row.id === product.id) || {}),
         ...product,
+        stockCount: Number.isSafeInteger(product.stockCount)
+          ? product.stockCount
+          : -1,
         subcategory: Number.isSafeInteger(product.subcategory)
           ? product.subcategory
           : product.category,
@@ -49,5 +52,12 @@ export async function catalog(): Promise<Catalog> {
     .eq("id", 1)
     .maybeSingle();
   if (error) throw error;
-  return normalizeCatalog(data?.content || seed);
+  if (!data?.content) {
+    const { error: seedError } = await db()
+      .from("nova_catalog")
+      .upsert({ id: 1, content: seed });
+    if (seedError) throw seedError;
+    return seed;
+  }
+  return normalizeCatalog(data.content);
 }

@@ -50,10 +50,26 @@ export default function Analytics({
     };
 
     record(productId === null ? "page_view" : "product_view");
-    const heartbeat = window.setInterval(() => {
-      if (document.visibilityState === "visible") record("heartbeat", 20);
-    }, 20000);
-    return () => window.clearInterval(heartbeat);
+    let lastCounted = Date.now();
+    const heartbeat = () => {
+      const now = Date.now();
+      const seconds = Math.floor((now - lastCounted) / 1000);
+      if (document.visibilityState === "visible" && seconds >= 15)
+        record("heartbeat", Math.min(seconds, 30));
+      lastCounted = now;
+    };
+    const timer = window.setInterval(heartbeat, 15000);
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "hidden") heartbeat();
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    window.addEventListener("pagehide", heartbeat);
+    return () => {
+      heartbeat();
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      window.removeEventListener("pagehide", heartbeat);
+    };
   }, [consent, enabled, lang, productId]);
 
   if (!enabled) return null;

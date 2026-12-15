@@ -55,6 +55,7 @@ export const items = products.map((title, id) => ({
         ? "Bej|Бежевый;Ivoriu|Слоновая кость"
         : "Natural|Натуральный;Nuc|Орех",
   stock: "De confirmat|Уточняется",
+  stockCount: -1,
 }));
 export const seed = {
   products: items,
