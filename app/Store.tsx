@@ -28,6 +28,7 @@ import { Catalog, items } from "./data";
 import Analytics from "./Analytics";
 import ContactForm from "./ContactForm";
 import CheckoutForm from "./CheckoutForm";
+import InlineHomeEditor from "./InlineHomeEditor";
 type P = (typeof items)[number];
 type Line = { id: number; size: string; color: string; n: number };
 const empty = {
@@ -439,6 +440,7 @@ export default function Store({
   return (
     <>
       <Analytics lang={lang} productId={id} enabled={!offline} />
+      {!offline && !p && <InlineHomeEditor initial={data} />}
       <div className="strip">
         <div className="wrap row">
           <span>{demo}</span>
