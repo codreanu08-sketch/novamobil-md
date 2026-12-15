@@ -2373,3 +2373,62 @@ a.category-tile,a.nav-category {text-decoration:none;cursor:pointer;text-align:c
  .budget-picker {grid-template-columns:minmax(0,1fr);padding:16px;gap:12px}
  .budget-picker .green {width:100%}
 }
+
+/* Campaign, product details and buildable room sets */
+.hero {background:#f4f1eb}
+.hero .arrows {gap:6px;z-index:1}
+.hero article p {display:flex;align-items:flex-start;flex-direction:column}
+.hero article p b {font-size:clamp(22px,2vw,30px);letter-spacing:-.035em}
+.campaign-tabs {position:absolute;right:130px;bottom:20px;display:flex;background:white;padding:0 10px;border-radius:22px;max-width:46%;overflow:auto}
+.campaign-tabs button {height:40px;padding:0 4px}
+.campaign-tabs span {height:4px;width:16px;background:#cdd8db;border-radius:5px;transition:width .2s}
+.campaign-tabs [aria-pressed=true] span {width:34px;background:#007a53}
+.card .photo a {aspect-ratio:1.04;background:#f5f8fa}
+.card .photo img {transition:opacity .2s,transform .22s}
+.card .photo a:hover img+img {transform:scale(1.035)}
+.card .saving {position:absolute;top:12px;left:10px;background:#007a53;color:white;font-size:12px;font-weight:700;padding:5px 8px;border-radius:8px;pointer-events:none}
+.card .size-more {display:inline-block;color:#007a53;font-weight:600;margin-left:6px}
+.card .name {text-align:left}
+.room-shop {margin:44px 0}
+.room-tabs,.set-variants,.set-buy,.shop-help {display:flex;gap:12px;flex-wrap:wrap}
+.room-tabs {margin-bottom:18px;gap:6px}
+.room-tabs button {padding:10px 15px;border-radius:8px;font-weight:600}
+.room-tabs [aria-pressed=true] {background:#102e50;color:white}
+.set-layout {display:grid;grid-template-columns:1fr 1.15fr;overflow:hidden;border-radius:16px;background:#f5f8fa}
+.set-scene {width:100%;height:100%;min-height:0;object-fit:cover;max-height:590px}
+.set-options {min-width:0;padding:clamp(18px,2.5vw,38px);align-self:center}
+.set-item {display:grid;grid-template-columns:80px minmax(0,1fr);gap:16px;align-items:start;margin-bottom:16px}
+.set-item img {width:80px;height:86px;object-fit:cover;border-radius:9px}
+.set-options select {max-width:100%;background:white;color:#102e50;padding:7px;border:1px solid #d8e0e6;border-radius:8px;font-size:14px;min-height:38px}
+.set-options small,.shop-help span {font-size:14px;color:#526270}
+.set-variants {margin:8px 0 4px;gap:6px}
+.set-buy {justify-content:space-between;align-items:center;border-top:1px solid #d8e0e6;margin-top:16px;padding-top:16px}
+.set-buy strong {display:block;font-size:23px}
+.set-buy button:disabled {background:#596875;cursor:default}
+.shop-help {margin:40px 0 22px;justify-content:space-between;border-top:1px solid var(--b);padding-top:24px}
+.shop-help button {text-align:left;gap:14px;padding:6px 0}
+.shop-help b {display:block;color:#102e50;font-size:16px;margin-bottom:3px}
+.shop-help svg {color:#007a53;flex-shrink:0}
+.shop-footer .legal {background:#102e50;color:white;padding:18px 20px;border-radius:12px 12px 0 0}
+.shop-footer .legal>button,.shop-footer .legal>div>button {color:white}
+@media(max-width:960px) {
+ .set-layout {grid-template-columns:minmax(0,1fr)}
+ .set-scene {height:clamp(160px,50vw,320px)}
+ .shop-help {flex-direction:column}
+}
+@media(max-width:650px) {
+ .campaign-tabs {bottom:12px;left:12px;right:auto;width:fit-content}
+ .campaign-tabs button {height:34px}
+ .room-tabs button {padding:10px 7px;font-size:13px}
+ .set-item {grid-template-columns:54px minmax(0,1fr);gap:10px}
+ .set-item img {width:54px;height:64px}
+ .set-options {padding:14px}
+ .set-options select {font-size:16px}
+ .set-buy button {width:100%}
+ .card .saving {font-size:10px;left:4px;padding:4px}
+}
+@media(prefers-reduced-motion:reduce){.campaign-tabs span,.card .photo img {transition:none}}
+.hero .campaign-tabs button[aria-pressed] {background:transparent;color:#102e50}
+.shop-footer .legal small {color:#e5eaf0}
+.shop-footer .legal .analytics-settings {color:#102e50;background:white}
+.set-buy button {scroll-margin-bottom:96px}
