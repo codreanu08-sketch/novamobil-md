@@ -102,6 +102,7 @@ export async function POST(request: Request) {
     const current = await catalog();
     const byId = new Map(current.products.map((product) => [product.id, product]));
     const usedIds = new Set<number>();
+    const reserved=new Set(sourceRows.map(row=>readField(row,["id","product_id","sku_id"])).filter(Boolean).map(Number));
     let nextId = Math.max(-1, ...current.products.map((product) => product.id)) + 1;
     const rows: any[] = [];
     let rejected = 0;
@@ -131,7 +132,7 @@ export async function POST(request: Request) {
       let subcategory = rawSubcategory.trim() ? Number(rawSubcategory) : Number.NaN;
       if (!Number.isSafeInteger(subcategory) || !categorySubcategories.some((item) => item.id === subcategory)) {
         const matched = categorySubcategories.find((item) => localizedMatch(rawSubcategory, item.title));
-        subcategory = matched?.id ?? categorySubcategories[0]?.id ?? -1;
+        subcategory = matched?.id ?? (!rawSubcategory && categorySubcategories.length===1 ? categorySubcategories[0].id : -1);
       }
       if (subcategory < 0) errors.push("Categoria nu are o subcategorie validă.");
 
@@ -141,15 +142,17 @@ export async function POST(request: Request) {
       const suppliedId = rawId ? Number(rawId) : null;
       if (suppliedId !== null && (!Number.isSafeInteger(suppliedId) || suppliedId < 0))
         errors.push("ID-ul trebuie să fie un număr întreg pozitiv.");
+      while(reserved.has(nextId))nextId++;
       const id = suppliedId !== null && Number.isSafeInteger(suppliedId) ? suppliedId : nextId++;
       const existing = byId.get(id);
       if (usedIds.has(id)) errors.push(`ID-ul ${id} apare de mai multe ori în fișier.`);
       usedIds.add(id);
 
-      const sample = existing || current.products.find((product) => product.category === category) || current.products[0];
-      const sizes = readField(source, ["sizes", "size", "dimensions", "dimensiuni"]) || sample.sizes;
-      const colors = readField(source, ["colors", "color", "culori"]) || sample.colors;
-      const material = readField(source, ["material", "fabric", "materiale"]) || sample.material;
+      const sample = existing;
+      const sizes = readField(source, ["sizes", "size", "dimensions", "dimensiuni"]) || sample?.sizes || "";
+      const colors = readField(source, ["colors", "color", "culori"]) || sample?.colors || "";
+      const material = readField(source, ["material", "fabric", "materiale"]) || sample?.material || "";
+      if(!sizes||!colors||!material)errors.push("Completează dimensiunile, culorile și materialul.");
       const rawStock = readField(source, ["stock_count", "stockcount", "quantity", "stock_qty", "inventory"]);
       const stockCount = rawStock ? Number(rawStock) : (existing?.stockCount ?? -1);
       if (!Number.isSafeInteger(stockCount) || stockCount < -1)
@@ -161,10 +164,9 @@ export async function POST(request: Request) {
       const validImage = (value: string) =>
         /^\/(?!\.\.)[\w./-]+\.(webp|png|jpe?g)$/i.test(value) ||
         value.startsWith(storagePrefix);
-      if (rawImage && !validImage(rawImage))
-        warnings.push("Imaginea externă nu a fost copiată; încarc-o după import.");
-      if (rawDetail && !validImage(rawDetail))
-        warnings.push("Imaginea detaliată externă nu a fost copiată; încarc-o după import.");
+      if((rawImage&&!validImage(rawImage))||(!rawImage&&!existing))errors.push("Imaginea principală lipsește sau nu este autorizată.");
+      if(rawDetail&&!validImage(rawDetail))errors.push("Imaginea de detaliu nu este autorizată.");
+      if(!existing&&!rawDetail)warnings.push("Se folosește fotografia principală și pentru detaliu.");
       const product = {
         ...(sample || {}),
         id,
@@ -172,12 +174,12 @@ export async function POST(request: Request) {
         category,
         subcategory,
         price: priceValue,
-        image: validImage(rawImage) ? rawImage : sample.image,
-        detail: validImage(rawDetail) ? rawDetail : sample.detail,
+        image: rawImage || sample?.image || "",
+        detail: rawDetail || sample?.detail || rawImage,
         sizes,
         material,
         colors,
-        stock: readField(source, ["availability", "stock_text", "stock"]) || sample.stock,
+        stock: readField(source, ["availability", "stock_text", "stock"]) || sample?.stock || "De confirmat|Уточняется",
         stockCount: Number.isSafeInteger(stockCount) ? stockCount : -1,
       };
       if (errors.length) rejected += 1;

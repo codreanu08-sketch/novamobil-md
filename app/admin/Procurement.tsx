@@ -1,0 +1,580 @@
+"use client";
+import { useState, useEffect } from "react";
+import Papa from "papaparse";
+import type { Catalog } from "../data";
+
+type Supplier = {
+  id: string;
+  name: string;
+  contact: string;
+  lead_days: number | null;
+};
+type Cost = {
+  product_id: number;
+  product_title: string;
+  purchase_bani: number;
+  extra_bani: number;
+};
+type Price = Cost & { supplier_id: string };
+type Snapshot = { suppliers: Supplier[]; costs: Price[] };
+const url = "/api/manage/procurement";
+const ron = (v: number) =>
+  (v / 100).toLocaleString("ro-MD", { maximumFractionDigits: 2 }) + " MDL";
+function cents(s: string) {
+  const value = s.trim().replace(",", ".");
+  if (!/^\d{1,8}(\.\d{1,2})?$/.test(value)) return NaN;
+  return Math.round(Number(value) * 100);
+}
+export default function Procurement({
+  content,
+  token,
+}: {
+  content: Catalog;
+  token: string;
+}) {
+  const [data, setData] = useState<Snapshot>({ suppliers: [], costs: [] });
+  const [selected, choose] = useState(""),
+    [edit, setEdit] = useState(false),
+    [busy, setBusy] = useState(!!token),
+    [msg, status] = useState("");
+  const [pid, pick] = useState(content.products[0]?.id);
+  const [search, filter] = useState(""),
+    [price, input] = useState(""),
+    [extra, expenses] = useState("0");
+  const [batch, preview] = useState<Cost[]>([]),
+    [errors, issues] = useState<string[]>([]);
+  const [page, move] = useState(0);
+  const supplier = data.suppliers.find((x) => x.id === selected);
+  const products = new Map(content.products.map((p) => [p.id, p]));
+  const current = products.get(pid);
+  const discounts = new Map(
+    content.discounts.map((d) => [d.product, d.percent]),
+  );
+  const sale = (id: number) =>
+    Math.round(
+      ((products.get(id)?.price || 0) * (100 - (discounts.get(id) || 0))) / 100,
+    ) * 100;
+  const costs = data.costs.filter((x) => x.supplier_id === selected);
+  const saved = new Map(costs.map((x) => [x.product_id, x]));
+  const filtered = content.products.filter((p) =>
+    (p.id + " " + p.title).toLowerCase().includes(search.trim().toLowerCase()),
+  );
+  const total = cents(price) + cents(extra);
+  const valid = Number.isFinite(total) && cents(price) > 0;
+  const margin = (v: number, c: number) =>
+    v ? (((v - c) * 100) / v).toFixed(1) + "%" : "—";
+  async function api(body?: object) {
+    const response = await fetch(url, {
+      method: body ? "POST" : "GET",
+      headers: { Authorization: token, "Content-Type": "application/json" },
+      cache: "no-store",
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    const result = await response.json();
+    if (!response.ok) throw Error(result.error || "Cererea a eșuat.");
+    return result;
+  }
+  function selectProduct(
+    id: number,
+    rows: Price[] = data.costs,
+    sid = selected,
+  ) {
+    pick(id);
+    const c = rows.find(
+      (x) =>
+        x.product_id === id &&
+        x.supplier_id === sid &&
+        x.product_title === products.get(id)?.title,
+    );
+    input(c ? String(c.purchase_bani / 100) : "");
+    expenses(c ? String(c.extra_bani / 100) : "0");
+  }
+  function change(id: string, rows: Price[] = data.costs) {
+    choose(id);
+    setEdit(false);
+    preview([]);
+    issues([]);
+    move(0);
+    selectProduct(pid, rows, id);
+  }
+  useEffect(() => {
+    if (!token) return;
+    let live = true;
+    api()
+      .then((r) => {
+        if (live) {
+          setData(r);
+          change(r.suppliers[0]?.id || "", r.costs);
+        }
+      })
+      .catch((e) => {
+        if (live) status(e.message);
+      })
+      .finally(() => {
+        if (live) setBusy(false);
+      });
+    return () => {
+      live = false;
+    };
+  }, [token]);
+  async function saveSupplier(form: HTMLFormElement) {
+    const f = new FormData(form);
+    const fields = {
+      name: String(f.get("name")).trim(),
+      contact: String(f.get("contact")).trim(),
+      lead_days: f.get("days") ? Number(f.get("days")) : null,
+    };
+    if (!fields.name) return;
+    setBusy(true);
+    try {
+      const id = edit ? selected : undefined;
+      const result = token
+        ? await api({ action: "supplier", id, ...fields })
+        : { id: id || crypto.randomUUID() };
+      setData({
+        ...data,
+        suppliers: [
+          ...data.suppliers.filter((x) => x.id !== result.id),
+          { ...fields, id: result.id },
+        ],
+      });
+      change(result.id);
+      form.reset();
+      status("Furnizor salvat.");
+    } catch (e) {
+      status((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function saveCosts(rows: Cost[]) {
+    if (!supplier || !rows.length) return;
+    setBusy(true);
+    try {
+      if (token) await api({ action: "costs", supplier_id: selected, rows });
+      const ids = new Set(rows.map((x) => x.product_id));
+      const updated = [
+        ...data.costs.filter(
+          (x) => x.supplier_id !== selected || !ids.has(x.product_id),
+        ),
+        ...rows.map((r) => ({ ...r, supplier_id: selected })),
+      ];
+      setData({ ...data, costs: updated });
+      selectProduct(pid, updated);
+      preview([]);
+      issues([]);
+      status("Costuri salvate pentru " + rows.length + " produse.");
+    } catch (e) {
+      status((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function read(file: File) {
+    preview([]);
+    issues([]);
+    status("");
+    setBusy(true);
+    try {
+      if (file.size > 5 * 1024 * 1024) throw Error("Limita este de 5 MB.");
+      const csv = Papa.parse<Record<string, string>>(await file.text(), {
+        header: true,
+        skipEmptyLines: "greedy",
+        transformHeader: (h) => h.trim().toLowerCase(),
+      });
+      if (
+        csv.errors.length ||
+        !csv.data.length ||
+        csv.data.length > 5000 ||
+        csv.meta.fields?.join(",") !== "product_id,cost_mdl,extra_mdl"
+      )
+        throw Error(
+          "Verifică antetul, separatorul și limita de 5.000 de rânduri.",
+        );
+      const seen = new Set<number>(),
+        bad: string[] = [],
+        rows: Cost[] = [];
+      csv.data.forEach((r, i) => {
+        const id = Number(r.product_id),
+          p = products.get(id),
+          a = cents(r.cost_mdl),
+          b = cents(r.extra_mdl);
+        if (
+          !/^\d+$/.test(r.product_id.trim()) ||
+          !p ||
+          seen.has(id) ||
+          !(a > 0) ||
+          !Number.isFinite(b)
+        )
+          bad.push(
+            "Rând " +
+              (i + 2) +
+              " · " +
+              (!p || !r.product_id.trim()
+                ? "ID necunoscut"
+                : seen.has(id)
+                  ? "ID repetat"
+                  : "Verifică ID-ul și costurile."),
+          );
+        else
+          rows.push({
+            product_id: id,
+            product_title: p.title,
+            purchase_bani: a,
+            extra_bani: b,
+          });
+        seen.add(id);
+      });
+      issues(bad);
+      if (!bad.length) preview(rows);
+    } catch (e) {
+      issues([(e as Error).message]);
+    } finally {
+      setBusy(false);
+    }
+  }
+  const alternatives = data.costs
+    .filter((x) => x.product_id === pid && x.product_title === current?.title)
+    .sort(
+      (a, b) => a.purchase_bani + a.extra_bani - b.purchase_bani - b.extra_bani,
+    );
+  return (
+    <section className="admin-section procurement">
+      <div className="admin-heading">
+        <div>
+          <h2>Furnizori și marje</h2>
+          <p>Costuri interne în MDL. Prețurile de vânzare rămân neschimbate.</p>
+        </div>
+      </div>
+      {!token && (
+        <p className="pc-note">
+          Demo local · datele se pierd la ieșirea din acest modul.
+        </p>
+      )}
+      <p role="status">{busy ? "Se procesează…" : msg}</p>
+      <fieldset disabled={busy}>
+        <div className="pc-block">
+          <h3>Furnizor</h3>
+          <div className="pc-row">
+            <select
+              aria-label="Furnizor activ"
+              value={selected}
+              onChange={(e) => {
+                change(e.target.value);
+                status("");
+              }}
+            >
+              <option value="">Adaugă furnizor</option>
+              {data.suppliers.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name}
+                </option>
+              ))}
+            </select>
+            {supplier && (
+              <button onClick={() => setEdit(!edit)}>
+                {edit ? "Anulează" : "Editează"}
+              </button>
+            )}
+          </div>
+          {supplier && !edit ? (
+            <p>
+              {[
+                supplier.contact,
+                supplier.lead_days !== null
+                  ? supplier.lead_days + " zile până la livrare"
+                  : "",
+              ]
+                .filter(Boolean)
+                .join(" · ")}{" "}
+              · {costs.length} produse cu preț de achiziție
+            </p>
+          ) : (
+            <form
+              key={selected}
+              onSubmit={(e) => {
+                e.preventDefault();
+                void saveSupplier(e.currentTarget);
+              }}
+            >
+              <label>
+                Denumire
+                <input
+                  required
+                  name="name"
+                  maxLength={150}
+                  defaultValue={supplier?.name}
+                />
+              </label>
+              <label>
+                Telefon sau email
+                <input
+                  name="contact"
+                  maxLength={250}
+                  defaultValue={supplier?.contact}
+                />
+              </label>
+              <label>
+                Termen în zile
+                <input
+                  name="days"
+                  type="number"
+                  min="0"
+                  max="3650"
+                  defaultValue={supplier?.lead_days ?? ""}
+                />
+              </label>
+              <button className="green">Salvează furnizorul</button>
+            </form>
+          )}
+        </div>
+        {supplier && !edit && current && (
+          <>
+            <div className="pc-block">
+              <h3>Calcul pe produs</h3>
+              <div className="pc-row">
+                <input
+                  type="search"
+                  aria-label="Caută în catalog"
+                  placeholder="Nume sau ID"
+                  value={search}
+                  onChange={(e) => {
+                    filter(e.target.value);
+                    move(0);
+                  }}
+                />
+                <select
+                  aria-label="Produs"
+                  value={pid}
+                  onChange={(e) => selectProduct(Number(e.target.value))}
+                >
+                  {!filtered.includes(current) && (
+                    <option value={pid}>{current.title.split("|")[0]}</option>
+                  )}
+                  {filtered.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      #{p.id} · {p.title.split("|")[0]}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (valid)
+                    void saveCosts([
+                      {
+                        product_id: pid,
+                        product_title: current.title,
+                        purchase_bani: cents(price),
+                        extra_bani: cents(extra),
+                      },
+                    ]);
+                }}
+              >
+                <label>
+                  Achiziție, MDL
+                  <input
+                    name="purchase"
+                    required
+                    inputMode="decimal"
+                    value={price}
+                    onChange={(e) => input(e.target.value)}
+                  />
+                </label>
+                <label>
+                  Alte costuri pe unitate
+                  <input
+                    name="extras"
+                    required
+                    inputMode="decimal"
+                    value={extra}
+                    onChange={(e) => expenses(e.target.value)}
+                  />
+                </label>
+                <button className="green" disabled={!valid}>
+                  Salvează costul
+                </button>
+              </form>
+              <div className="pc-metrics">
+                {[
+                  ["Vânzare după reducere", ron(sale(pid))],
+                  ["Cost total", valid ? ron(total) : "—"],
+                  ["Câștig estimat", valid ? ron(sale(pid) - total) : "—"],
+                  ["Marjă", valid ? margin(sale(pid), total) : "—"],
+                  [
+                    "Adaos",
+                    valid
+                      ? (((sale(pid) - total) * 100) / total).toFixed(1) + "%"
+                      : "—",
+                  ],
+                ].map(([title, value]) => (
+                  <div key={title}>
+                    <small>{title}</small>
+                    <strong>{value}</strong>
+                  </div>
+                ))}
+              </div>
+              {valid && total >= sale(pid) && (
+                <p className="pc-alert">
+                  Prețul de vânzare nu lasă profit la costurile introduse.
+                </p>
+              )}
+              <small>
+                Estimare pe baza catalogului deschis și a costurilor introduse.
+                Nu include automat cupoane, taxe sau cheltuieli generale.
+              </small>
+              {alternatives.length > 0 && (
+                <>
+                  <h4>Oferte salvate pentru acest produs</h4>
+                  {alternatives.map((c) => (
+                    <button
+                      className="pc-alt"
+                      key={c.supplier_id}
+                      onClick={() => change(c.supplier_id)}
+                    >
+                      {data.suppliers.find((s) => s.id === c.supplier_id)?.name}
+                      <b>{ron(c.purchase_bani + c.extra_bani)}</b>
+                    </button>
+                  ))}
+                </>
+              )}
+            </div>
+            <div className="pc-block">
+              <h3>Import costuri · {supplier.name}</h3>
+              <p>
+                CSV cu product_id, cost_mdl, extra_mdl. Completează 0 pentru
+                costuri suplimentare inexistente. Salvează produsele în catalog
+                înainte de import.
+              </p>
+              <div className="pc-row">
+                <a
+                  download="costuri.csv"
+                  href={
+                    "data:text/csv;charset=utf-8," +
+                    encodeURIComponent(
+                      "product_id,cost_mdl,extra_mdl\n" +
+                        content.products
+                          .map((p) =>
+                            [
+                              p.id,
+                              saved.has(p.id)
+                                ? saved.get(p.id)!.purchase_bani / 100
+                                : "",
+                              saved.has(p.id)
+                                ? saved.get(p.id)!.extra_bani / 100
+                                : 0,
+                            ].join(","),
+                          )
+                          .join("\n"),
+                    )
+                  }
+                >
+                  Descarcă model cu ID-uri
+                </a>
+                <input
+                  aria-label="Fișier de costuri"
+                  type="file"
+                  accept=".csv"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) void read(f);
+                    e.target.value = "";
+                  }}
+                />
+              </div>
+              {errors.length > 0 && (
+                <div className="pc-alert">
+                  {errors.length} erori. Import blocat.
+                  {errors.slice(0, 15).map((x) => (
+                    <div key={x}>{x}</div>
+                  ))}
+                </div>
+              )}
+              {batch.length > 0 && (
+                <>
+                  <p>
+                    {batch.length} rânduri ·{" "}
+                    {batch.filter((x) => saved.has(x.product_id)).length}{" "}
+                    actualizări ·{" "}
+                    {
+                      batch.filter(
+                        (x) =>
+                          sale(x.product_id) <= x.purchase_bani + x.extra_bani,
+                      ).length
+                    }{" "}
+                    fără profit
+                  </p>
+                  <div className="pc-preview">
+                    {batch.map((x) => (
+                      <p key={x.product_id}>
+                        #{x.product_id} · {x.product_title.split("|")[0]} ·{" "}
+                        {saved.has(x.product_id)
+                          ? ron(
+                              saved.get(x.product_id)!.purchase_bani +
+                                saved.get(x.product_id)!.extra_bani,
+                            )
+                          : "Nou"}{" "}
+                        → {ron(x.purchase_bani + x.extra_bani)}
+                      </p>
+                    ))}
+                  </div>
+                  <div className="pc-row">
+                    <button className="green" onClick={() => saveCosts(batch)}>
+                      Aplică importul
+                    </button>
+                    <button onClick={() => preview([])}>
+                      Anulează importul
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
+            <div className="pc-block">
+              <h3>Catalog · {filtered.length} produse</h3>
+              {filtered.slice(page * 20, page * 20 + 20).map((p) => {
+                const row = saved.get(p.id),
+                  v =
+                    row && row.product_title === p.title
+                      ? row.purchase_bani + row.extra_bani
+                      : null;
+                return (
+                  <button
+                    className="pc-alt"
+                    key={p.id}
+                    onClick={() => {
+                      selectProduct(p.id);
+                      document.querySelector(".procurement")?.scrollIntoView();
+                    }}
+                  >
+                    <span>
+                      #{p.id} · {p.title.split("|")[0]}
+                    </span>
+                    <small>
+                      {v
+                        ? ron(v) + " · " + margin(sale(p.id), v)
+                        : row
+                          ? "Reconfirmă produsul"
+                          : "Fără cost"}
+                    </small>
+                  </button>
+                );
+              })}
+              <div className="pc-row">
+                <button disabled={!page} onClick={() => move(page - 1)}>
+                  Înapoi
+                </button>
+                <button
+                  disabled={(page + 1) * 20 >= filtered.length}
+                  onClick={() => move(page + 1)}
+                >
+                  Înainte
+                </button>
+              </div>
+            </div>
+          </>
+        )}
+      </fieldset>
+    </section>
+  );
+}
