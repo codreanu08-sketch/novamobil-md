@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import InlineHomeEditor from "../InlineHomeEditor";
 import { seed } from "../data";
 
 const tabs = [
@@ -31,6 +32,19 @@ const localDateTime = (value: string) => {
 };
 
 export default function Admin() {
+  const [email,setEmail]=useState(""),[password,setPassword]=useState("");
+  const [individual,setIndividual]=useState(true);
+  async function login(){
+    if(!individual)return send();
+    try{
+      const response=await fetch("/api/manage/session",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,password})});
+      setPassword("");
+      if(!response.ok){setMsg("Autentificare indisponibilă sau date incorecte. Verifică metoda de acces.");return}
+      const credential="Bearer "+(await response.json()).access;
+      setToken(credential);
+      await send({},credential);
+    }catch{setMsg("Conexiune indisponibilă.")}
+  }
   const [token, setToken] = useState(""),
     [tab, setTab] = useState("analytics"),
     [productSearch, setProductSearch] = useState(""),
@@ -49,19 +63,19 @@ export default function Admin() {
     }),
     [retention, setRetention] = useState({ analyticsDays: 180, resolvedLeadDays: 365, cartDays: 90 });
 
-  async function send(body = {}) {
+  async function send(body = {}, credential=token) {
     setMsg("Se încarcă…");
     try {
       const response = await fetch("/api/manage", {
         method: "POST",
-        headers: { Authorization: token, "Content-Type": "application/json" },
+        headers: { Authorization: credential, "Content-Type": "application/json" },
         body: JSON.stringify(body),
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) {
         setMsg(
           response.status === 401
-            ? "ADMIN_TOKEN incorect sau neconfigurat."
+            ? "Acces refuzat sau sesiune expirată. Autentifică-te din nou."
             : result.error ||
               (response.status === 503
                 ? "Configurează Supabase și rulează schema.sql."
@@ -232,9 +246,11 @@ export default function Admin() {
           className="admin-login"
           onSubmit={(event) => {
             event.preventDefault();
-            void send();
+            void login();
           }}
         >
+          {individual?<><label>Email<input type="email" autoComplete="username" required value={email} onChange={e=>setEmail(e.target.value)}/></label>
+          <label>Parolă<input type="password" autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)}/></label></>:
           <label>
             Token administrator
             <input
@@ -245,6 +261,8 @@ export default function Admin() {
               onChange={(event) => setToken(event.target.value)}
             />
           </label>
+}
+          <button type="button" onClick={()=>{setIndividual(!individual);setPassword("");setToken("");setMsg("")}}>{individual?"Acces cu token existent":"Acces cu email"}</button>
           <button className="green">Intră în panou</button>
           <button
             type="button"
@@ -261,6 +279,7 @@ export default function Admin() {
       ) : (
         <>
           <div className="admin-shell">
+            {token && <InlineHomeEditor initial={content} token={token} onSaved={setData}/>}
             <nav className="admin-sidebar" role="tablist" aria-label="Administrare">
               <div className="admin-sidebar-brand">
                 <strong>NovaMobil</strong>

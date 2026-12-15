@@ -123,7 +123,7 @@ export default function CheckoutForm({
               onChange={(event) => setValues({ ...values, [field]: event.target.value })}
             />
           ) : (
-            <input
+            <input name={field}
               type={field === "email" ? "email" : field === "phone" ? "tel" : "text"}
               required={["name", "phone", "city"].includes(field)}
               maxLength={field === "address" ? 300 : field === "email" ? 254 : 100}

@@ -28,7 +28,7 @@ import { Catalog, items } from "./data";
 import Analytics from "./Analytics";
 import ContactForm from "./ContactForm";
 import CheckoutForm from "./CheckoutForm";
-import InlineHomeEditor from "./InlineHomeEditor";
+import { shopPath } from "./paths";
 type P = (typeof items)[number];
 type Line = { id: number; size: string; color: string; n: number };
 const empty = {
@@ -47,11 +47,13 @@ export default function Store({
   data,
   initial,
   product,
+  category,
   offline = false,
 }: {
   data: Catalog;
   initial: string;
   product: number | null;
+  category?: number;
   offline?: boolean;
 }) {
   const {
@@ -62,11 +64,17 @@ export default function Store({
     discounts,
     settings: [contact],
   } = data;
+  const byId = new Map(all.map((a) => [a.id, a]));
+  const [selectedCategory, changeCategory] = state(category);
+  const current = cats.find((c) => c.id === selectedCategory);
+  const categoryIds = current
+    ? all.filter((a) => a.category === current.id).map((a) => a.id)
+    : [];
   const [lang, language] = state(initial),
     [id, select] = state(product),
     [panel, show] = state(""),
     [search, query] = state(""),
-    [filter, set] = state<number[]>([]),
+    [filter, set] = state<number[]>(categoryIds),
     [page, slide] = state(0),
     [prefs, save] = state(empty),
     [ready, start] = state(false),
@@ -79,9 +87,9 @@ export default function Store({
   const ru = lang === "ru",
     t = (v: string) => v.split("|")[+ru] || v.split("|")[0],
     p = all.find((a) => a.id === id),
-    get = (n: number) => all.find((a) => a.id === n)!,
+    get = (n: number) => byId.get(n)!,
     banner = banners[page],
-    hero = get(banner.product),
+    hero = banner && get(banner.product),
     money = (n: number) => n.toLocaleString("fr-FR") + " MDL",
     price = (a: P) =>
       Math.round(
@@ -110,8 +118,15 @@ export default function Store({
     "Oficiu|Кабинет",
   ];
   const rooms = [[0, 7], [4, 1, 2, 3], [5, 6], [8], [9]];
+  function leaveDetail() {
+    if (!p && !current) return;
+    if (!offline) history.pushState(null, "", "/" + lang);
+    changeCategory(undefined);
+    go(null, lang, false);
+    set([]);
+  }
   function jump(anchor: string) {
-    if (p) go(null);
+    leaveDetail();
     clear();
     requestAnimationFrame(() =>
       document.getElementById(anchor)?.scrollIntoView(),
@@ -120,9 +135,7 @@ export default function Store({
   const every = all.map((x) => x.id);
   const categoryActive = (categoryId: number) =>
     filter.length > 0 &&
-    filter.every(
-      (productId) => all.find((item) => item.id === productId)?.category === categoryId,
-    );
+    filter.every((productId) => byId.get(productId)?.category === categoryId);
   function group(ids: number[]) {
     list(all.filter((x) => ids.includes(x.category)).map((x) => x.id));
   }
@@ -134,7 +147,7 @@ export default function Store({
     if (!filter.length) set(every);
   }
   function reset() {
-    set([]);
+    set(categoryIds);
     order("");
     limit(blank);
   }
@@ -174,13 +187,23 @@ export default function Store({
   const link = (n: number | null, l = lang) =>
     offline
       ? "#" + l + (n === null ? "" : "/p/" + n)
-      : "/" + l + (n === null ? "" : "/p/" + n);
+      : n === null
+        ? "/" + l
+        : shopPath(l, "p", get(n));
   function clear() {
     show("");
     query("");
     N("");
   }
   function go(n: number | null, l = lang, push = true) {
+    if (push && !offline) {
+      window.location.assign(
+        current && n === null && l !== lang
+          ? shopPath(l, "c", current)
+          : link(n, l),
+      );
+      return;
+    }
     if (push) history.pushState(null, "", link(n, l));
     language(l);
     select(n);
@@ -226,6 +249,10 @@ export default function Store({
         .catch(() => {});
     }
     function back() {
+      if (!offline) {
+        window.location.reload();
+        return;
+      }
       const [, l, , n] = (
         offline ? "/" + location.hash.slice(1) : location.pathname
       ).split("/");
@@ -251,14 +278,17 @@ export default function Store({
   useEffect(() => {
     document.documentElement.lang = lang;
     document.title =
-      (p ? t(p.title) : t("Mobilă în Moldova|Мебель в Молдове")) +
-      " · NovaMobil.md";
+      (p
+        ? t(p.title)
+        : current
+          ? t(current.title)
+          : t("Mobilă în Moldova|Мебель в Молдове")) + " · NovaMobil.md";
     if (p && ready)
       save((v) => ({
         ...v,
         recent: [p.id, ...v.recent.filter((n) => n !== p.id)].slice(0, 8),
       }));
-  }, [id, lang, ready]);
+  }, [id, lang, ready, current]);
   function toggle(k: "fav" | "cmp", n: number) {
     const a = prefs[k];
     save({
@@ -285,23 +315,43 @@ export default function Store({
     N("");
     show("bag");
   }
-  const matches = all.filter((a) =>
-    normalize(
-      a.title +
-        " " +
-        cats.find((c) => c.id === a.category)?.title +
-        " " +
-        a.material +
-        " " +
-        a.colors +
-        " " +
-        a.sizes,
-    )
+  const offers = all.filter((a) => price(a) < a.price);
+  const clean = (v: string) =>
+    normalize(v)
       .replace(/(\d)\s*[x×х]\s*/g, "$1x")
-      .includes(normalize(search).replace(/(\d)\s*[x×х]\s*/g, "$1x")),
-  );
+      .replace(/\b(divan|sofa)\b/g, "canapea")
+      .replace(/canapele/g, "canapea")
+      .replace(/paturi/g, "pat")
+      .replace(/dulapuri/g, "dulap")
+      .replace(/saltele/g, "saltea");
+  const term = clean(search);
+  const budget =
+    /(?:pana la|до|sub|max(?:im)?)\s*(\d[\d ]*)\s*(?:mdl|lei|леи|лей)?/i.exec(
+      term,
+    );
+  const words = term
+    .replace(budget?.[0] || "", "")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  const matches = term
+    ? all.filter((a) => {
+        if (budget && price(a) > Number(budget[1].replace(/ /g, "")))
+          return false;
+        const haystack = clean(
+          [
+            a.title,
+            cats.find((c) => c.id === a.category)?.title,
+            a.material,
+            a.colors,
+            a.sizes,
+          ].join(" "),
+        );
+        return words.every((w) => haystack.includes(w));
+      })
+    : [];
   function list(ids: number[]) {
-    if (p) go(null);
+    leaveDetail();
     clear();
     limit(blank);
     order("");
@@ -397,22 +447,32 @@ export default function Store({
   function categories(menu = false) {
     return (
       <div className={menu ? "tiles mega" : "tiles"}>
-        {cats.map((c) => (
-          <button
-            key={c.id}
-            className={categoryActive(c.id) ? "category-tile is-selected" : "category-tile"}
-            aria-pressed={categoryActive(c.id)}
-            onClick={() =>
-              list(all.filter((a) => a.category === c.id).map((a) => a.id))
-            }
-          >
-            <img
-              src={c.menuImage || all.find((a) => a.category === c.id)?.image}
-              alt=""
-            />
-            {t(c.title)}
-          </button>
-        ))}
+        {cats
+          .filter((c) => offline || all.some((a) => a.category === c.id))
+          .map((c) => (
+            <a
+              href={offline ? "#" : shopPath(lang, "c", c)}
+              key={c.id}
+              className={
+                categoryActive(c.id)
+                  ? "category-tile is-selected"
+                  : "category-tile"
+              }
+              aria-current={current?.id === c.id ? "page" : undefined}
+              onClick={(event) => {
+                if (offline) {
+                  event.preventDefault();
+                  list(all.filter((a) => a.category === c.id).map((a) => a.id));
+                }
+              }}
+            >
+              <img
+                src={c.menuImage || all.find((a) => a.category === c.id)?.image}
+                alt=""
+              />
+              {t(c.title)}
+            </a>
+          ))}
       </div>
     );
   }
@@ -446,18 +506,12 @@ export default function Store({
   );
   return (
     <>
-      <Analytics lang={lang} productId={id} enabled={!offline} />
-      {!offline && !p && <InlineHomeEditor initial={data} />}
       <div className="strip">
         <div className="wrap row">
           <span>{demo}</span>
           <button onClick={() => show("info")}>
             <Truck />
             {t("Livrare și montaj|Доставка и сборка")}
-          </button>
-          <button onClick={() => show("contact")}>
-            <Phone />
-            {t("Contacte|Контакты")}
           </button>
           <button
             aria-label={ru ? "Română" : "Русский"}
@@ -479,6 +533,7 @@ export default function Store({
             onSubmit={(e) => {
               e.preventDefault();
               if (matches.length) list(matches.map((a) => a.id));
+              else show("find");
             }}
           >
             <input
@@ -533,30 +588,45 @@ export default function Store({
             <Menu />
             {t("Catalog|Каталог")}
           </button>
-          {cats.slice(0, 6).map((c) => (
+          {cats
+            .filter((c) => offline || all.some((a) => a.category === c.id))
+            .slice(0, 6)
+            .map((c) => (
+              <a
+                href={offline ? "#" : shopPath(lang, "c", c)}
+                key={c.id}
+                className={
+                  categoryActive(c.id)
+                    ? "nav-category is-selected"
+                    : "nav-category"
+                }
+                aria-current={current?.id === c.id ? "page" : undefined}
+                onClick={(event) => {
+                  if (offline) {
+                    event.preventDefault();
+                    list(
+                      all.filter((a) => a.category === c.id).map((a) => a.id),
+                    );
+                  }
+                }}
+              >
+                {t(c.title)}
+              </a>
+            ))}
+          {offers.length > 0 && (
             <button
-              key={c.id}
-              className={categoryActive(c.id) ? "nav-category is-selected" : "nav-category"}
-              aria-pressed={categoryActive(c.id)}
-              onClick={() =>
-                list(all.filter((a) => a.category === c.id).map((a) => a.id))
-              }
+              style={{ color: "#007A53" }}
+              onClick={() => {
+                leaveDetail();
+                requestAnimationFrame(() =>
+                  document.getElementById("offers")?.scrollIntoView(),
+                );
+              }}
             >
-              {t(c.title)}
+              <BadgePercent size={20} />
+              {t("Oferte|Акции")}
             </button>
-          ))}
-          <button
-            style={{ color: "#007A53" }}
-            onClick={() => {
-              if (p) go(null);
-              requestAnimationFrame(() =>
-                document.getElementById("offers")?.scrollIntoView(),
-              );
-            }}
-          >
-            <BadgePercent size={20} />
-            {t("Oferte|Акции")}
-          </button>
+          )}
         </nav>
         {panel === "menu" && (
           <div className="catalog">
@@ -611,7 +681,7 @@ export default function Store({
                 ["results", "Recomandate|Рекомендуем"],
                 ["collections", "Colecții|Коллекции"],
                 ["inspire", "Idei|Идеи"],
-                ["offers", "Oferte|Акции"],
+                ...(offers.length ? [["offers", "Oferte|Акции"]] : []),
               ].map(([a, l]) => (
                 <button
                   key={a}
@@ -667,7 +737,8 @@ export default function Store({
                 <p>
                   {p.stockCount >= 0
                     ? `${p.stockCount} ${t("buc. în stoc|шт. в наличии")}`
-                    : t(p.stock)} · {t(p.material)}
+                    : t(p.stock)}{" "}
+                  · {t(p.material)}
                 </p>
                 {[p.colors, p.sizes].map((v, i) => (
                   <div key={i}>
@@ -738,70 +809,79 @@ export default function Store({
           </>
         ) : (
           <>
-            <section className="hero">
-              <article>
-                <small>
-                  {t(
-                    cats.find((c) => c.id === hero.category)?.title ||
-                      "NovaMobil",
-                  )}{" "}
-                  / {String(page + 1).padStart(2, "0")} —{" "}
-                  {String(banners.length).padStart(2, "0")}
-                </small>
-                <h1>{t(banner.title)}</h1>
-                <span>
-                  {t(
-                    (
-                      {
-                        0: "Linii rotunjite și texturi moi pentru seri în familie.|Мягкие линии и фактуры для семейных вечеров.",
-                        1: "Un pat tapițat în tonuri calde, pentru un dormitor liniștit.|Мягкое изголовье и тёплые оттенки для спокойного сна.",
-                        5: "O masă rotundă aduce pe toată lumea mai aproape.|Круглый стол сближает всю семью.",
-                      } as Record<number, string>
-                    )[hero.id] || hero.material,
-                  )}
-                </span>
-                <p>
-                  {t(hero.title)} <b>{money(price(hero))}</b>
-                </p>
-                <button className="green" onClick={() => go(hero.id)}>
-                  {t("Descoperă produsul|Подробнее")}
-                  <ArrowRight />
-                </button>
-              </article>
-              <img
-                key={hero.id}
-                fetchPriority="high"
-                src={hero.image}
-                alt={t(hero.title)}
-              />
-              <div className="arrows">
-                {[-1, 1].map((d) => (
-                  <button
-                    key={d}
-                    aria-label={
-                      d < 0 ? t("Anterior|Назад") : t("Următor|Далее")
-                    }
-                    onClick={() =>
-                      slide((page + d + banners.length) % banners.length)
-                    }
-                  >
-                    {d < 0 ? <ChevronLeft /> : <ChevronRight />}
+            {!current && (
+              <>
+                {hero && (
+                  <section className="hero">
+                    <article>
+                      <small>
+                        {t(
+                          cats.find((c) => c.id === hero.category)?.title ||
+                            "NovaMobil",
+                        )}{" "}
+                        / {String(page + 1).padStart(2, "0")} —{" "}
+                        {String(banners.length).padStart(2, "0")}
+                      </small>
+                      <h1>{t(banner.title)}</h1>
+                      <span>
+                        {t(
+                          (
+                            {
+                              0: "Linii rotunjite și texturi moi pentru seri în familie.|Мягкие линии и фактуры для семейных вечеров.",
+                              1: "Un pat tapițat în tonuri calde, pentru un dormitor liniștit.|Мягкое изголовье и тёплые оттенки для спокойного сна.",
+                              5: "O masă rotundă aduce pe toată lumea mai aproape.|Круглый стол сближает всю семью.",
+                            } as Record<number, string>
+                          )[hero.id] || hero.material,
+                        )}
+                      </span>
+                      <p>
+                        {t(hero.title)} <b>{money(price(hero))}</b>
+                      </p>
+                      <button className="green" onClick={() => go(hero.id)}>
+                        {t("Descoperă produsul|Подробнее")}
+                        <ArrowRight />
+                      </button>
+                    </article>
+                    <img
+                      key={hero.id}
+                      fetchPriority="high"
+                      src={hero.image}
+                      alt={t(hero.title)}
+                    />
+                    <div className="arrows">
+                      {[-1, 1].map((d) => (
+                        <button
+                          key={d}
+                          aria-label={
+                            d < 0 ? t("Anterior|Назад") : t("Următor|Далее")
+                          }
+                          onClick={() =>
+                            slide((page + d + banners.length) % banners.length)
+                          }
+                        >
+                          {d < 0 ? <ChevronLeft /> : <ChevronRight />}
+                        </button>
+                      ))}
+                    </div>
+                  </section>
+                )}
+                <div className="row">
+                  <h2>{t("Categorii populare|Популярные категории")}</h2>
+                  <button onClick={() => show("menu")}>
+                    {t("Toate|Все")}
+                    <ArrowRight />
                   </button>
-                ))}
-              </div>
-            </section>
-            <div className="row">
-              <h2>{t("Categorii populare|Популярные категории")}</h2>
-              <button onClick={() => show("menu")}>
-                {t("Toate|Все")}
-                <ArrowRight />
-              </button>
-            </div>
-            {categories()}
-            <div className="promos">
-              {promo(1, "Pentru dormitor|Для спальни")}
-              {promo(5, "Pentru sufragerie|Для столовой")}
-            </div>
+                </div>
+                {categories()}
+                <div className="promos">
+                  {promo(1, "Pentru dormitor|Для спальни")}
+                  {promo(5, "Pentru sufragerie|Для столовой")}
+                </div>
+              </>
+            )}
+            {current && (
+              <h1 className="category-heading">{t(current.title)}</h1>
+            )}
             <div id="results" className="row">
               <h2>
                 {filter.length
@@ -891,25 +971,17 @@ export default function Store({
                 )}
               </p>
             )}
-            {cards(
-              filter.length ? selected : [0, 1, 3, 5].map(get).filter(Boolean),
-            )}
+            {cards(filter.length ? selected : all.slice(0, 4))}
             <button className="more" onClick={() => list(all.map((a) => a.id))}>
               {t("Toate produsele|Все товары")}
               <ArrowRight />
             </button>
-            <div id="offers">
-              <h2>{t("Oferte speciale|Специальные предложения")}</h2>
-              {discounts.length ? (
-                cards(all.filter((a) => price(a) < a.price))
-              ) : (
-                <p>
-                  {t(
-                    "Momentan nu sunt promoții active.|Сейчас нет активных акций.",
-                  )}
-                </p>
-              )}
-            </div>
+            {offers.length > 0 && (
+              <div id="offers">
+                <h2>{t("Oferte speciale|Специальные предложения")}</h2>
+                {cards(offers)}
+              </div>
+            )}
             <h2>{t("Colecții pe camere|Коллекции по комнатам")}</h2>
             <div className="rooms">
               {[
@@ -1074,6 +1146,7 @@ export default function Store({
           <div>
             <strong>NovaMobil.md</strong>
             <p>{demo}</p>
+            <Analytics lang={lang} productId={id} enabled={!offline} />
             <button onClick={() => go(id, ru ? "ro" : "ru")}>RO / RU</button>
           </div>
         </div>
@@ -1232,7 +1305,9 @@ export default function Store({
                         0,
                       )}
                       lang={lang}
-                      onComplete={() => save((current) => ({ ...current, bag: [] }))}
+                      onComplete={() =>
+                        save((current) => ({ ...current, bag: [] }))
+                      }
                     />
                   </>
                 )}

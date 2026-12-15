@@ -4,11 +4,9 @@ import type { Catalog } from "./data";
 
 type EditorData = Catalog;
 
-export default function InlineHomeEditor({ initial }: { initial: EditorData }) {
+export default function InlineHomeEditor({ initial,token,onSaved }: { initial: EditorData;token:string;onSaved:(result:any)=>void }) {
   const [open, setOpen] = useState(false);
-  const [token, setToken] = useState("");
   const [content, setContent] = useState<EditorData>(initial);
-  const [authorized, setAuthorized] = useState(false);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -21,22 +19,6 @@ export default function InlineHomeEditor({ initial }: { initial: EditorData }) {
     const result = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(result.error || `Cerere respinsă (${response.status}).`);
     return result;
-  }
-
-  async function enter(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setBusy(true);
-    setMessage("Se verifică accesul…");
-    try {
-      const result = await send({});
-      setContent(result.content);
-      setAuthorized(true);
-      setMessage("");
-    } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Accesul nu a reușit.");
-    } finally {
-      setBusy(false);
-    }
   }
 
   function updateBanner(index: number, patch: Record<string, unknown>) {
@@ -100,8 +82,8 @@ export default function InlineHomeEditor({ initial }: { initial: EditorData }) {
     try {
       const result = await send({ content });
       setContent(result.content);
-      setMessage("Salvat. Pagina se reîncarcă…");
-      window.location.reload();
+      setMessage("Salvat.");
+      onSaved(result);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Salvarea nu a reușit.");
     } finally {
@@ -111,7 +93,7 @@ export default function InlineHomeEditor({ initial }: { initial: EditorData }) {
 
   return (
     <>
-      <button className="home-editor-launch" onClick={() => setOpen(true)}>
+      <button className="home-editor-launch" onClick={() => {setContent(initial);setOpen(true)}}>
         Editează prima pagină
       </button>
       {open && (
@@ -130,21 +112,6 @@ export default function InlineHomeEditor({ initial }: { initial: EditorData }) {
               </div>
               <button aria-label="Închide" onClick={() => setOpen(false)}>×</button>
             </header>
-            {!authorized ? (
-              <form className="home-editor-login" onSubmit={enter}>
-                <p>Introdu tokenul de administrator pentru a modifica pagina.</p>
-                <input
-                  type="password"
-                  autoComplete="current-password"
-                  placeholder="ADMIN_TOKEN"
-                  required
-                  value={token}
-                  onChange={(event) => setToken(event.target.value)}
-                />
-                <button className="green" disabled={busy}>Intră în editor</button>
-                <p role="status">{message}</p>
-              </form>
-            ) : (
               <>
                 <p className="home-editor-help">Modifică și reordonează; nimic nu se publică până nu apeși Salvează.</p>
                 <details open>
@@ -228,7 +195,6 @@ export default function InlineHomeEditor({ initial }: { initial: EditorData }) {
                   </button>
                 </footer>
               </>
-            )}
           </section>
         </div>
       )}

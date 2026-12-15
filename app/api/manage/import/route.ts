@@ -1,7 +1,7 @@
 import { XMLParser, XMLValidator } from "fast-xml-parser";
 import Papa from "papaparse";
 import { catalog, supabaseUrl } from "../../../db";
-import { isAdminRequest } from "../../../lib/admin";
+import { adminActor } from "../../../lib/admin";
 
 const parser = new XMLParser({
   ignoreAttributes: true,
@@ -60,7 +60,8 @@ const localizedMatch = (candidate: string, value: string) => {
 };
 
 export async function POST(request: Request) {
-  if (!isAdminRequest(request)) return new Response(null, { status: 401 });
+  const actor=await adminActor(request);
+  if (!actor) return new Response(null, { status: 401 });
   if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SECRET_KEY)
     return Response.json({ error: "Configurează Supabase înainte de import." }, { status: 503 });
 
