@@ -1,27 +1,16 @@
 import { db } from "../../db";
+import { contactRequestSchema } from "../../lib/schemas";
 
 export async function POST(request: Request) {
   if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SECRET_KEY)
     return Response.json({ error: "Contactele nu sunt configurate." }, { status: 503 });
 
   try {
-    const body = await request.json();
-    const name = typeof body.name === "string" ? body.name.trim() : "";
-    const phone = typeof body.phone === "string" ? body.phone.trim() : "";
-    const email = typeof body.email === "string" ? body.email.trim() : "";
-    const message = typeof body.message === "string" ? body.message.trim() : "";
-    const productId = Number.isSafeInteger(body.productId) ? body.productId : null;
-
-    if (body.website) return Response.json({ ok: true });
-    if (
-      !body.consent ||
-      name.length < 2 || name.length > 100 ||
-      phone.length > 40 || email.length > 254 ||
-      message.length < 5 || message.length > 3000 ||
-      (!phone && !email) ||
-      (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
-    )
+    const parsed = contactRequestSchema.safeParse(await request.json());
+    if (!parsed.success)
       return Response.json({ error: "Verifică datele și acordul de contact." }, { status: 400 });
+    const { name, phone, email, message, productId } = parsed.data;
+    if (parsed.data.website) return Response.json({ ok: true });
 
     const { error } = await db().from("nova_leads").insert({
       name,
@@ -33,7 +22,8 @@ export async function POST(request: Request) {
     });
     if (error) return Response.json({ error: "Mesajul nu a putut fi salvat." }, { status: 503 });
     return Response.json({ ok: true }, { status: 201 });
-  } catch {
-    return Response.json({ error: "Cerere invalidă." }, { status: 400 });
+  } catch (error) {
+    console.error("[contact] request failed", error);
+    return Response.json({ error: "Mesajul nu a putut fi salvat. Încearcă mai târziu." }, { status: 503 });
   }
 }

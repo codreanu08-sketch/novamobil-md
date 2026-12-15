@@ -118,7 +118,7 @@ export async function POST(request: Request) {
       if (!title) errors.push("Lipsește titlul produsului.");
 
       const rawCategory = readField(source, ["category_id", "category", "category_name", "categorie"]);
-      let category = Number(rawCategory);
+      let category = rawCategory.trim() ? Number(rawCategory) : Number.NaN;
       if (!Number.isSafeInteger(category) || !current.categories.some((item) => item.id === category)) {
         const matched = current.categories.find((item) => localizedMatch(rawCategory, item.title));
         category = matched?.id ?? -1;
@@ -127,7 +127,7 @@ export async function POST(request: Request) {
 
       const categorySubcategories = current.subcategories.filter((item) => item.category === category);
       const rawSubcategory = readField(source, ["subcategory_id", "subcategory", "subcategory_name", "subcategorie"]);
-      let subcategory = Number(rawSubcategory);
+      let subcategory = rawSubcategory.trim() ? Number(rawSubcategory) : Number.NaN;
       if (!Number.isSafeInteger(subcategory) || !categorySubcategories.some((item) => item.id === subcategory)) {
         const matched = categorySubcategories.find((item) => localizedMatch(rawSubcategory, item.title));
         subcategory = matched?.id ?? categorySubcategories[0]?.id ?? -1;
