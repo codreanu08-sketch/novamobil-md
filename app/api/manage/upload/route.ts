@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { db } from "../../../db";
-import { isAdminRequest } from "../../../lib/admin";
+import { adminActor } from "../../../lib/admin";
 
 const signatures: Record<string, (bytes: Uint8Array) => boolean> = {
   "image/webp": (b) =>
@@ -14,7 +14,8 @@ const signatures: Record<string, (bytes: Uint8Array) => boolean> = {
 };
 
 export async function POST(request: Request) {
-  if (!isAdminRequest(request)) return new Response(null, { status: 401 });
+  const actor=await adminActor(request);
+  if (!actor) return new Response(null, { status: 401 });
   if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SECRET_KEY)
     return new Response(null, { status: 503 });
 

@@ -1,6 +1,6 @@
 import { catalog, db, supabaseUrl } from "../../db";
 import { seed, Catalog } from "../../data";
-import { isAdminRequest, recordAdminAudit } from "../../lib/admin";
+import { adminActor, recordAdminAudit } from "../../lib/admin";
 
 const validMedia = (src: string) => {
   if (/^\/(?!\.\.)[\w./-]+\.(webp|png|jpe?g)$/i.test(src)) return true;
@@ -75,7 +75,8 @@ function dbFailure(label: string, error: { code?: string; message?: string }) {
 }
 
 export async function POST(request: Request) {
-  if (!isAdminRequest(request)) return new Response(null, { status: 401 });
+  const actor=await adminActor(request);
+  if (!actor) return new Response(null, { status: 401 });
   if (!process.env.SUPABASE_SECRET_KEY || !process.env.SUPABASE_URL)
     return new Response(null, { status: 503 });
 
@@ -97,7 +98,7 @@ export async function POST(request: Request) {
         .from("nova_catalog")
         .upsert({ id: 1, content });
       if (error) return dbFailure("Salvarea catalogului", error);
-      await recordAdminAudit("catalog.update", "catalog", "1", {
+      await recordAdminAudit(actor, "catalog.update", "catalog", "1", {
         products: content.products.length,
         categories: content.categories.length,
         subcategories: content.subcategories.length,
@@ -108,7 +109,7 @@ export async function POST(request: Request) {
         ? await client.rpc("nova_update_order_status", { p_order_id: id, p_status: status })
         : await client.from("orders").update({ status }).eq("id", id);
       if (error) return dbFailure("Actualizarea comenzii", error);
-      await recordAdminAudit("order.status.update", "order", String(id), {
+      await recordAdminAudit(actor, "order.status.update", "order", String(id), {
         status,
         source: orderSource === "nova_orders" ? "nova_orders" : "orders",
       });
@@ -122,12 +123,12 @@ export async function POST(request: Request) {
         .update({ status: leadStatus })
         .eq("id", leadId);
       if (error) return dbFailure("Actualizarea mesajului", error);
-      await recordAdminAudit("lead.status.update", "lead", String(leadId), { status: leadStatus });
+      await recordAdminAudit(actor, "lead.status.update", "lead", String(leadId), { status: leadStatus });
     }
     if (couponDeleteId) {
       const { error } = await client.from("nova_coupons").delete().eq("id", couponDeleteId);
       if (error) return dbFailure("Ștergerea cuponului", error);
-      await recordAdminAudit("coupon.delete", "coupon", String(couponDeleteId));
+      await recordAdminAudit(actor, "coupon.delete", "coupon", String(couponDeleteId));
     }
     if (coupon) {
       const code = String(coupon.code || "").trim().toUpperCase();
@@ -157,7 +158,7 @@ export async function POST(request: Request) {
         : client.from("nova_coupons").insert(values);
       const { error } = await query;
       if (error) return dbFailure("Salvarea cuponului", error);
-      await recordAdminAudit(coupon.id ? "coupon.update" : "coupon.create", "coupon", String(coupon.id || code), {
+      await recordAdminAudit(actor, coupon.id ? "coupon.update" : "coupon.create", "coupon", String(coupon.id || code), {
         discountPercent: percent,
         maxUses,
       });

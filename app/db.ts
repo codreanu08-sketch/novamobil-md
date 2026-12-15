@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { createClient } from "@supabase/supabase-js";
 import { seed, Catalog } from "./data";
 export function supabaseUrl() {
@@ -30,18 +31,20 @@ function normalizeCatalog(value: any): Catalog {
         ...category,
         menuImage:
           category.menuImage ||
-          products.find((product: any) => product.category === category.id)?.image ||
+          products.find((product: any) => product.category === category.id)
+            ?.image ||
           "/0.webp",
       }))
     : seed.categories;
   const subcategories = Array.isArray(value?.subcategories)
     ? value.subcategories
-    : categories.map((category: any) =>
-        seed.subcategories.find((row) => row.category === category.id) || {
-          id: category.id,
-          category: category.id,
-          title: category.title,
-        },
+    : categories.map(
+        (category: any) =>
+          seed.subcategories.find((row) => row.category === category.id) || {
+            id: category.id,
+            category: category.id,
+            title: category.title,
+          },
       );
   return {
     ...seed,
@@ -51,8 +54,12 @@ function normalizeCatalog(value: any): Catalog {
     subcategories,
   } as Catalog;
 }
-export async function catalog(): Promise<Catalog> {
-  if (!process.env.SUPABASE_SECRET_KEY) return seed;
+export const catalog = cache(async function catalog(): Promise<Catalog> {
+  if (!process.env.SUPABASE_SECRET_KEY || !process.env.SUPABASE_URL) {
+    if (process.env.PUBLIC_SITE === "true")
+      throw new Error("Catalog database not configured");
+    return seed;
+  }
   const { data, error } = await db()
     .from("nova_catalog")
     .select("content")
@@ -60,11 +67,42 @@ export async function catalog(): Promise<Catalog> {
     .maybeSingle();
   if (error) throw error;
   if (!data?.content) {
-    const { error: seedError } = await db()
-      .from("nova_catalog")
-      .upsert({ id: 1, content: seed });
-    if (seedError) throw seedError;
+    if (process.env.PUBLIC_SITE === "true")
+      throw new Error("Catalog unavailable");
     return seed;
   }
   return normalizeCatalog(data.content);
+});
+
+// Paginated, lightweight source for the sitemap after the additive migration.
+export async function sitemapCatalog() {
+  if (process.env.CATALOG_INDEX_ENABLED !== "true") return catalog();
+  async function rows(table: "nova_products" | "nova_categories") {
+    const result: { id: number; title: string; category: number }[] = [];
+    for (let start = 0; ;) {
+      const { data, error } = await db()
+        .from(table)
+        .select(table === "nova_products" ? "id,title,category_id" : "id,title")
+        .order("id")
+        .range(start, start + 499);
+      if (error) throw error;
+      if (!data?.length) return result;
+      for (const row of data as unknown as {
+        id: number;
+        title: string;
+        category_id: number;
+      }[])
+        result.push({
+          id: row.id,
+          title: row.title,
+          category: row.category_id,
+        });
+      start += data.length;
+    }
+  }
+  const [products, categories] = await Promise.all([
+    rows("nova_products"),
+    rows("nova_categories"),
+  ]);
+  return { products, categories };
 }

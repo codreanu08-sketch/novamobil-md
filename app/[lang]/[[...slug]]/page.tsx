@@ -1,44 +1,73 @@
 import Store from "../../Store";
 import { catalog } from "../../db";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
+import { shopPath, siteOrigin, titleOf } from "../../paths";
 export const dynamic = "force-dynamic";
 const canIndex =
   process.env.PUBLIC_SITE === "true" && process.env.SITE_INDEXING === "true";
 type Args = { params: Promise<{ lang: string; slug?: string[] }> };
-export async function generateMetadata({ params }: Args) {
+async function resolve({ params }: Args) {
   const { lang, slug } = await params;
-  const path = slug ? "/" + slug.join("/") : "";
-  const name = slug
-    ? (await catalog()).products
-        .find((p) => String(p.id) === slug[1])
-        ?.title.split("|")[+(lang === "ru")]
-    : null;
-  const title =
-    (name || (lang === "ru" ? "Мебель в Молдове" : "Mobilă în Moldova")) +
-    " · NovaMobil.md";
+  if (!["ro", "ru"].includes(lang)) notFound();
+  const data = await catalog();
+  const kind = slug?.[0];
+  const key = slug?.[1]?.split("-")[0];
+  const product =
+    kind === "p" ? data.products.find((x) => String(x.id) === key) : undefined;
+  const category =
+    kind === "c"
+      ? data.categories.find(
+          (x) =>
+            String(x.id) === key &&
+            data.products.some((a) => a.category === x.id),
+        )
+      : undefined;
+  const path = (l: string) =>
+    product
+      ? shopPath(l, "p", product)
+      : category
+        ? shopPath(l, "c", category)
+        : "/" + l;
+  if (slug) {
+    if (slug.length !== 2 || (!product && !category)) notFound();
+    const requested="/"+lang+"/"+slug.join("/");
+    if (requested !== path(lang) && requested !== decodeURI(path(lang)))
+      permanentRedirect(path(lang));
+  }
+  return { lang, product, category, path, data };
+}
+export async function generateMetadata(args: Args) {
+  const { lang, product, category, path } = await resolve(args);
+  const ru = lang === "ru",
+    item = product || category;
+  const name = item
+    ? titleOf(item, lang)
+    : ru
+      ? "Мебель в Молдове"
+      : "Mobilă în Moldova";
   return {
-    title,
-    description: title,
+    title: name + " · NovaMobil.md",
+    description: product
+      ? [
+          name,
+          product.sizes,
+          titleOf({ ...product, title: product.material }, lang),
+        ].join(" · ")
+      : ru
+        ? name +
+          " — сравните цены, размеры и материалы в каталоге NovaMobil.md."
+        : name +
+          " — compară prețurile, dimensiunile și materialele în catalogul NovaMobil.md.",
     robots: { index: canIndex, follow: canIndex },
     alternates: {
-      canonical: "/" + lang + path,
-      languages: { ro: "/ro" + path, ru: "/ru" + path },
+      canonical: path(lang),
+      languages: { ro: path("ro"), ru: path("ru") },
     },
-    metadataBase: new URL(process.env.SITE_URL || "http://localhost:3000"),
+    metadataBase: siteOrigin(),
   };
 }
-export default async function Page({ params }: Args) {
-  const { lang, slug } = await params,
-    data = await catalog();
-  if (
-    !["ro", "ru"].includes(lang) ||
-    (slug &&
-      (slug.length !== 2 ||
-        slug[0] !== "p" ||
-        !data.products.some((p) => String(p.id) === slug[1])))
-  )
-    notFound();
-  const product = slug ? data.products.find((item) => item.id === +slug[1]) : null;
+export default async function Page(args: Args) {
+  const { lang, product, category, path, data } = await resolve(args);
   const productDiscount = product
     ? data.discounts.find((item) => item.product === product.id)?.percent || 0
     : 0;
@@ -49,15 +78,19 @@ export default async function Page({ params }: Args) {
     ? {
         "@context": "https://schema.org",
         "@type": "Product",
-        name: product.title.split("|")[+(lang === "ru")] || product.title.split("|")[0],
-        image: [product.image, product.detail],
+        name:
+          product.title.split("|")[+(lang === "ru")] ||
+          product.title.split("|")[0],
+        image: [product.image, product.detail].map(
+          (src) => new URL(src, siteOrigin()).href,
+        ),
         sku: String(product.id),
-        brand: { "@type": "Brand", name: "NovaMobil" },
+
         offers: {
           "@type": "Offer",
           priceCurrency: "MDL",
           price: String(productPrice),
-          url: `${process.env.SITE_URL || "https://novamobil-md.onrender.com"}/${lang}/p/${product.id}`,
+          url: new URL(path(lang), siteOrigin()).href,
           ...(product.stockCount >= 0
             ? {
                 availability:
@@ -79,7 +112,12 @@ export default async function Page({ params }: Args) {
           }}
         />
       )}
-      <Store data={data} initial={lang} product={slug ? +slug[1] : null} />
+      <Store
+        data={data}
+        initial={lang}
+        product={product?.id ?? null}
+        category={category?.id}
+      />
     </>
   );
 }
