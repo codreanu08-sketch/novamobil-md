@@ -84,4 +84,4 @@ export const seed = {
   discounts: [] as { id: number; product: number; percent: number }[],
   settings: [{ id: 0, phone: "", email: "" }],
 };
-export type Catalog = typeof seed;
+export type Catalog = typeof seed & {deliveryZones?:import("./lib/delivery").Zone[]};

@@ -1,3 +1,4 @@
+import {validZones} from "../../lib/delivery";
 import {validSales} from "../../lib/sales";
 import { catalog, db, supabaseUrl } from "../../db";
 import { seed, Catalog } from "../../data";
@@ -33,7 +34,7 @@ function validCatalog(value: Catalog) {
     );
   });
   return (
-    shapes &&
+    shapes && validZones(value.deliveryZones) &&
     value.products.length > 0 &&
     value.products.every(
       (product) =>
