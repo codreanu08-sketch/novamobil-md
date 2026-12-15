@@ -57,7 +57,7 @@ with sync_playwright() as a:
   click('.back');t.wait_for_url("**/ru");el(".hero").wait_for();check()
   click('.action:last-child' if w>760 else '.mobileNav button:last-child');assert 'Nord' in el('aside').inner_text();click('.close')
   click('.rooms button');click('.more');assert el('.card').count()>=10
-  t.goto(base+'/admin',wait_until='networkidle');t.get_by_text("Explorează demo local").click();assert el('details').count()==10
+  t.goto(base+'/admin',wait_until='networkidle');t.get_by_text("Explorează demo local").click();assert el('details.admin-record').count()==10 and el('.sale-editor').count()==10
   assert t.request.post(base+'/api/manage',data={}).status==401
   assert not errors,errors
   print(w,'OK',errors,flush=True)

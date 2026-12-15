@@ -1,3 +1,4 @@
+import {validSales} from "../../lib/sales";
 import { catalog, db, supabaseUrl } from "../../db";
 import { seed, Catalog } from "../../data";
 import { adminActor, recordAdminAudit } from "../../lib/admin";
@@ -36,6 +37,7 @@ function validCatalog(value: Catalog) {
     value.products.length > 0 &&
     value.products.every(
       (product) =>
+        validSales(product,value.products) &&
         product.price > 0 &&
         Number.isSafeInteger(product.stockCount) &&
         product.stockCount >= -1 &&

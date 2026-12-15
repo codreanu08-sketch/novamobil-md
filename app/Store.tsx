@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 
 import { Catalog, items } from "./data";
+import {Sales,CallRequest} from "./Sales";
 import RoomSets, {type Part} from "./RoomSets";
 import Analytics from "./Analytics";
 import ContactForm from "./ContactForm";
@@ -473,8 +474,8 @@ export default function Store({
     if (withMattress && extra) parts.push({ ...extra, tone: fabricIndex });
     addParts(parts);
   }
-  function buildBag(parts: Part[]) {
-    const updated = [...bag];
+  function buildBag(parts: Part[], base = bag) {
+    const updated = [...base];
     for (const { item, index, tone, qty = 1 } of parts) {
       const line = {
         id: item.id,
@@ -501,6 +502,12 @@ export default function Store({
     N("");
     show("bag");
   }
+  const salesProps = {
+    all,bag,price,money,t,dim:dimension,build:buildBag,
+    category:(a:P)=>normalize(cats.find(c=>c.id===a.category)?.title.split("|")[0]||""),
+    go:(id:number)=>go(id),
+    commit:(next:Line[])=>{ save({...prefs,bag:next});N("");show("bag"); }
+  };
   const offers = all.filter((a) => price(a) < a.price);
   const clean = (v: string) =>
     normalize(v)
@@ -1131,6 +1138,7 @@ export default function Store({
                   </span>
                   <b>{money(total)}</b>
                 </button>
+                {!offline&&ready&&p.stockCount!==0&&<CallRequest key={summary} summary={summary} id={p.id} t={t}/>}
                 <div className="delivery-box">
                   <label>
                     <Truck size={19} />
@@ -1175,6 +1183,7 @@ export default function Store({
                 </button>
               </div>
             </div>
+            {ready&&<Sales {...salesProps} primary={[{item:p,index:size,tone:color},...(extra?[{...extra,tone:fabricIndex}]:[])]}/>}
             <section className="specifications">
               <h2>{t("Caracteristici|Характеристики")}</h2>
               <dl>
@@ -1904,6 +1913,7 @@ export default function Store({
                         bag.reduce((s, x) => s + price(get(x.id)) * x.n, 0),
                       )}
                     </h3>
+                    <Sales {...salesProps}/>
                     <CheckoutForm
                       cart={bag}
                       estimatedTotal={bag.reduce(
