@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 
 import { Catalog, items } from "./data";
+import {featureOptions,features} from "./lib/features";
 import {Sales,CallRequest} from "./Sales";
 import RoomSets, {type Part} from "./RoomSets";
 import Analytics from "./Analytics";
@@ -103,7 +104,7 @@ export default function Store({
       );
   const { fav, cmp, recent, bag } = prefs;
   const ceiling = Math.max(1, ...all.map(price));
-  const blank = { max: ceiling, min: 0, sizes: "", material: "", colors: "" };
+  const blank = { attributes:{} as Record<string,string>, max: ceiling, min: 0, sizes: "", material: "", colors: "" };
   const [limits, limit] = state(blank),
     [peek, preview] = state(0);
   const sample = get(peek);
@@ -145,7 +146,7 @@ export default function Store({
   }
   const facets = ["sizes", "material", "colors"] as const;
   const active =
-    limits.min > 0 || limits.max < ceiling || facets.some((k) => limits[k]);
+    Object.values(limits.attributes).some(Boolean) || limits.min > 0 || limits.max < ceiling || facets.some((k) => limits[k]);
   function apply(change: Partial<typeof blank>) {
     limit({ ...limits, ...change });
     if (!filter.length) set(every);
@@ -760,11 +761,12 @@ export default function Store({
       <img src={asset("nova")} alt="NovaMobil.md" />
     </button>
   );
-  const selected = filter
-    .map(get)
-    .filter(Boolean)
+  const scope=filter.length?filter.map(get).filter(Boolean):all;
+  const attributes=scope.length&&scope.every(x=>x.category===scope[0].category)?featureOptions(scope):new Map<string,Set<string>>();
+  const selected = scope
     .filter(
       (a) =>
+        Object.entries(limits.attributes).every(([name,value])=>!value||features(a).some(f=>f.name===name&&f.value===value)) &&
         price(a) >= limits.min &&
         price(a) <= limits.max &&
         facets.every((k) => !limits[k] || a[k].split(";").includes(limits[k])),
@@ -1175,6 +1177,7 @@ export default function Store({
                     t("Culoare selectată|Выбранный цвет"),
                     t(p.colors.split(";")[color]),
                   ],
+                  ...features(p).map(f=>[t(f.name),t(f.value)]),
                   [t("Cod produs|Код товара"), String(p.id)],
                 ].map(([label, value]) => (
                   <div key={label}>
@@ -1419,7 +1422,7 @@ export default function Store({
                   >
                     <option value="">{title}</option>
                     {Array.from(
-                      new Set(all.flatMap((x) => x[k].split(";"))),
+                      new Set(scope.flatMap((x) => x[k].split(";"))),
                     ).map((v) => (
                       <option value={v} key={v}>
                         {t(v)}
@@ -1429,6 +1432,13 @@ export default function Store({
                   </select>
                 );
               })}
+              {Array.from(attributes,([key,values])=>(
+                <select key={key} className="feature-filter" aria-label={t(key)} value={limits.attributes[key]||""}
+                  onChange={e=>apply({attributes:{...limits.attributes,[key]:e.target.value}})}>
+                  <option value="">{t(key)}</option>
+                  {Array.from(values,v=><option key={v} value={v}>{t(key)} · {t(v)}</option>)}
+                </select>
+              ))}
               <select
                 aria-label="Sort"
                 value={sort}

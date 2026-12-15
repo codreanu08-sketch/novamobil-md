@@ -85,6 +85,7 @@ export function Sales(props: Props) {
 }
 function Suggestion({
   rec,
+  category,
   source,
   line,
   t,
@@ -104,11 +105,36 @@ function Suggestion({
   const [index, resize] = useState(rec.index),
     [tone, tint] = useState(0);
   const [count, setCount] = useState(1);
-  const max = Math.min(item.stockCount < 0 ? 10 : item.stockCount, 10);
-  const qty = upgrade && line ? line.n : count;
+  const reverse =
+    !!primary &&
+    !upgrade &&
+    category(source) === "scaune" &&
+    category(item) === "mese";
+  const counted = reverse ? source : item;
+  const chairs = category(counted) === "scaune";
+  const selectedSize = reverse ? primary![0].index : index;
+  const selectedTone = reverse ? primary![0].tone : tone;
+  const available = bag.filter((x) => x.id === counted.id);
+  const inStock =
+    counted.stockCount < 0
+      ? 10
+      : counted.stockCount - available.reduce((n, x) => n + x.n, 0);
+  const already =
+    available.find(
+      (x) =>
+        x.size === counted.sizes.split(";")[selectedSize] &&
+        x.color === counted.colors.split(";")[selectedTone],
+    )?.n ?? 0;
+  const max = Math.max(0, Math.min(10 - already, inStock));
+  const amount = Math.min(count, Math.max(1, max));
+  const qty = upgrade && line ? line.n : reverse ? 1 : amount;
   const base = upgrade && line ? bag.filter((x) => x !== line) : bag;
   const parts = [
-    ...(primary && !upgrade ? primary : []),
+    ...(primary && !upgrade
+      ? reverse
+        ? [{ ...primary[0], qty: amount }]
+        : primary
+      : []),
     { item, index, tone, qty },
   ];
   const updated = build(parts, base);
@@ -178,21 +204,55 @@ function Suggestion({
                 </option>
               ))}
             </select>
-            {!upgrade && max > 1 && (
-              <select
-                className="sale-count"
-                aria-label={name + " · " + t("Cantitate|Количество")}
-                value={count}
-                onChange={(e) => setCount(Number(e.target.value))}
-              >
-                {Array.from({ length: max }, (_, i) => (
-                  <option key={i} value={i + 1}>
-                    {i + 1} {t("buc.|шт.")}
-                  </option>
-                ))}
-              </select>
-            )}
           </div>
+          {!upgrade && max > 0 && (
+            <div className="sale-quantity">
+              <b>
+                {chairs
+                  ? t("Număr de scaune|Количество стульев")
+                  : t("Cantitate|Количество")}
+              </b>
+              <div className="sale-step">
+                <button
+                  type="button"
+                  disabled={amount <= 1}
+                  aria-label={t("Scade cantitatea|Уменьшить количество")}
+                  onClick={() => setCount(amount - 1)}
+                >
+                  −
+                </button>
+                <output aria-live="polite">{amount}</output>
+                <button
+                  type="button"
+                  disabled={amount >= max}
+                  aria-label={t("Crește cantitatea|Увеличить количество")}
+                  onClick={() => setCount(amount + 1)}
+                >
+                  +
+                </button>
+              </div>
+              {chairs && max >= 2 && (
+                <div className="sale-presets">
+                  {[2, 4, 6, 8]
+                    .filter((n) => n <= max)
+                    .map((n) => (
+                      <button
+                        type="button"
+                        aria-pressed={amount === n}
+                        key={n}
+                        onClick={() => setCount(n)}
+                      >
+                        {n}
+                      </button>
+                    ))}
+                </div>
+              )}
+              <span>
+                {amount} × {money(price(counted))} ={" "}
+                <b>{money(amount * price(counted))}</b>
+              </span>
+            </div>
+          )}
           {locked && (
             <small>
               {t(

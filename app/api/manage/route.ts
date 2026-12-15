@@ -1,3 +1,4 @@
+import {validFeatures} from "../../lib/features";
 import {validZones} from "../../lib/delivery";
 import {validSales} from "../../lib/sales";
 import { catalog, db, supabaseUrl } from "../../db";
@@ -38,7 +39,7 @@ function validCatalog(value: Catalog) {
     value.products.length > 0 &&
     value.products.every(
       (product) =>
-        validSales(product,value.products) &&
+        validFeatures(product) && validSales(product,value.products) &&
         product.price > 0 &&
         Number.isSafeInteger(product.stockCount) &&
         product.stockCount >= -1 &&

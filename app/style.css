@@ -2464,7 +2464,6 @@ a.category-tile,a.nav-category {text-decoration:none;cursor:pointer;text-align:c
  .sale-fields {grid-template-columns:minmax(0,1fr)}
  .call-request .green {width:100%}
 }
-.sale-count {grid-column:1/-1}
 .sales button,.sales select,.call-request input,.call-request button {scroll-margin-block:100px 165px}
 @media(min-width:900px) {
  main .sale-item:only-child {display:grid;grid-template-columns:1fr 1.1fr;gap:12px 30px;background:#f5f8fa;padding:22px}
@@ -2473,13 +2472,9 @@ a.category-tile,a.nav-category {text-decoration:none;cursor:pointer;text-align:c
  main .sale-item:only-child .sale-info b {font-size:20px}
  main .sale-item:only-child > :not(:first-child):not(.sale-info) {grid-column:2}
  main .sale-item:only-child .sale-action {background:#007a53;color:white}
- main .sale-item:only-child .sale-fields {grid-template-columns:1.3fr 1fr 1fr}
- main .sale-item:only-child .sale-count {grid-column:auto}
+ main .sale-item:only-child .sale-fields {grid-template-columns:1.3fr 1fr}
 }
 @media(max-width:500px){
- .sale-fields:has(.sale-count) {grid-template-columns:1.25fr 1fr}
- .sale-fields:has(.sale-count) select:nth-child(2) {grid-column:1/-1;grid-row:2}
- .sale-fields .sale-count {grid-column:auto}
 }
 .nm-delivery {min-width:0;margin:18px 0;border:1px solid #e5eaf0}
 .nm-delivery legend {padding:0 6px;font-weight:700;color:#102e50}
@@ -2500,3 +2495,26 @@ a.category-tile,a.nav-category {text-decoration:none;cursor:pointer;text-align:c
 .zone-preview {margin-top:14px;max-width:520px;min-width:0}
 .zone-preview summary {cursor:pointer;color:#007a53;font-weight:700}
 .zone-preview .nm-check input {padding:0}
+.sale-quantity {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;font-size:14px}
+.sale-quantity>span {width:100%;color:#425969}
+.sale-quantity>b {flex:1 1 110px}
+.sale-presets,.sale-step {display:flex;gap:5px;align-items:center}
+.sale-quantity button,.sale-step output {width:40px;height:40px;display:grid;place-items:center;line-height:1;font-weight:650;border-radius:8px}
+.sale-quantity button {background:white;color:#102e50;border:1px solid #ccd8df}
+.sale-quantity button[aria-pressed=true] {color:white;background:#007a53;border-color:#007a53}
+.sale-quantity button:disabled {opacity:.45;cursor:default}
+.sale-step {gap:0;background:#eaf8f2;border-radius:8px}
+.sale-step button {font-size:20px}
+.sale-step output {width:34px}
+.sale-presets {flex:1 0 100%;gap:8px}
+.sale-presets button {flex:1;max-width:76px}
+.sale-quantity button:hover:not(:disabled) {border-color:#007a53}
+.feature-editor {padding:15px;margin:15px 0;border:1px solid #dce5ec;border-radius:10px}
+.feature-editor summary {cursor:pointer;font-weight:700;color:#007a53}
+.feature-editor p {font-size:14px;color:#526270;margin:12px 0}
+.feature-editor p[role=alert] {color:#94381b}
+.feature-editor input,.feature-editor select {width:100%;min-width:0;max-width:100%;border:1px solid #d1dee3;background:white;border-radius:8px;padding:9px;font-size:16px}
+.feature-pair {margin:14px 0;padding-top:12px;border-top:1px solid #dde6ec;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));gap:10px}
+.feature-pair label {font-size:14px}
+.filters .feature-filter {min-width:min(180px,100%);max-width:100%}
+@media(max-width:700px){.filters .feature-filter {grid-column:1/-1;min-width:0}}

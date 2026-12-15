@@ -3,6 +3,8 @@ import { useState } from "react";
 import InlineHomeEditor from "../InlineHomeEditor";
 import DeliveryEditor from "./DeliveryEditor";
 import Orders from "./Orders";
+import FeatureEditor from "./FeatureEditor";
+import {validFeatures} from "../lib/features";
 import SalesEditor from "./SalesEditor";
 import Procurement from "./Procurement";
 import { seed } from "../data";
@@ -70,6 +72,8 @@ export default function Admin() {
     [retention, setRetention] = useState({ analyticsDays: 180, resolvedLeadDays: 365, cartDays: 90 });
 
   async function send(body = {}, credential=token) {
+    const draft=(body as any).content?.products?.find((x:any)=>!validFeatures(x));
+    if(draft){setMsg("Verifică filtrele produsului #"+draft.id+" în ambele limbi.");return}
     setMsg("Se încarcă…");
     try {
       const response = await fetch("/api/manage", {
@@ -560,7 +564,7 @@ export default function Admin() {
                     {rowIndex + 1}. #{row.id} {row.title?.split("|")[0] || row.phone || `Produs ${row.product ?? ""}`}
                   </summary>
                   <div className="admin-fields">
-                    {Object.entries(row).filter(([field])=>field!=="sales").map(([field, value]) => (
+                    {Object.entries(row).filter(([field])=>field!=="sales"&&field!=="features").map(([field, value]) => (
                       <label key={field}>
                         {field}
                         {field === "product" && (tab === "banners" || tab === "discounts") ? (
@@ -592,6 +596,7 @@ export default function Admin() {
                       </label>
                     ))}
                   </div>
+                  {tab==="products"&&<FeatureEditor product={row} products={rows} title={content.categories.find((c:any)=>c.id===row.category)?.title||""} change={features=>updateRows(rows.map((r:any,i:number)=>i===rowIndex?{...r,features}:r))}/>}
                   {tab==="products"&&<SalesEditor product={row} products={rows} change={sales=>updateRows(rows.map((r:any,i:number)=>i===rowIndex?{...r,sales}:r))}/>}
                   {(tab === "categories" || tab === "banners" || tab === "products") && (
                     <div className="admin-order-controls" aria-label="Ordine de afișare">
