@@ -1,3 +1,4 @@
+import {estimate,serviceNote} from "../../lib/delivery";
 import { db, catalog } from "../../db";
 import { checkoutRequestSchema } from "../../lib/schemas";
 
@@ -30,14 +31,20 @@ export async function POST(request: Request) {
     const { name, phone, email, city, address, notes, items } = body;
     const couponCode = body.couponCode.toUpperCase();
 
-    await catalog();
+    const config=await catalog();
+    const choice=body.delivery;
+    const destination={city,floor:choice?.floor??0,lift:!!choice?.floor&&choice.lift,assembly:choice?.assembly??false};
+    const fees=estimate(config.deliveryZones??[],destination);
+    if(choice&&choice.expected!==fees.total)return Response.json({error:"Tarif modificat. Reîncarcă pagina. / Тариф изменился. Обновите страницу."},{status:409});
+    const orderNotes=choice?[serviceNote(destination,fees),notes].filter(Boolean).join("\n"):notes;
+    if(orderNotes.length>1000)return Response.json({error:"Scurtează observațiile. / Сократите комментарий."},{status:400});
     const { data, error } = await db().rpc("nova_place_order", {
       p_name: name,
       p_phone: phone,
       p_email: email,
       p_city: city,
       p_address: address,
-      p_notes: notes,
+      p_notes: orderNotes,
       p_items: items,
       p_privacy_notice: true,
       p_coupon_code: couponCode || null,
@@ -53,7 +60,7 @@ export async function POST(request: Request) {
         return Response.json({ error: "Un produs sau o variantă din coș nu mai este disponibilă." }, { status: 409 });
       return Response.json({ error: "Comanda nu a putut fi salvată. Încearcă din nou." }, { status: 503 });
     }
-    return Response.json(data, { status: 201, headers: { "Cache-Control": "no-store" } });
+    return Response.json({...data,services:choice?fees:null,estimatedTotal:choice&&fees.total!==null?Number(data.total)+fees.total:null}, { status: 201, headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("[checkout] request failed", error);
     return Response.json({ error: "Checkout indisponibil. Verifică configurația Supabase și încearcă din nou." }, { status: 503 });

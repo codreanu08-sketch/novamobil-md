@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import InlineHomeEditor from "../InlineHomeEditor";
+import DeliveryEditor from "./DeliveryEditor";
 import Orders from "./Orders";
 import SalesEditor from "./SalesEditor";
 import Procurement from "./Procurement";
@@ -12,6 +13,7 @@ const tabs = [
   ["procurement","Furnizori și marje"],
   ["categories", "Categorii"],
   ["subcategories", "Subcategorii"],
+  ["delivery","Livrare și montaj"],
   ["orders", "Comenzi"],
   ["leads", "Mesaje"],
   ["discounts", "Reduceri"],
@@ -317,6 +319,9 @@ export default function Admin() {
             </nav>
             <div className="admin-main">
 
+          {tab === "delivery" && <DeliveryEditor zones={content.deliveryZones||[]} enabled={!!token}
+            change={deliveryZones=>{setData({...data,content:{...content,deliveryZones}});setMsg("Tarife nesalvate")}}
+            publish={()=>void send({content})}/>}
           {tab === "procurement" && <Procurement token={token} content={content}/>}
           {tab === "analytics" && (
             <section className="admin-section">
@@ -498,7 +503,7 @@ export default function Admin() {
             <Orders key={tab} clients={tab === "clients"} rows={data.orders || []} send={send} />
           )}
 
-          {!(tab === "procurement" || tab === "analytics" || tab === "leads" || tab === "orders" || tab === "clients" || tab === "coupons" || tab === "abandonedCarts" || tab === "privacy") && (
+          {!(tab === "delivery" || tab === "procurement" || tab === "analytics" || tab === "leads" || tab === "orders" || tab === "clients" || tab === "coupons" || tab === "abandonedCarts" || tab === "privacy") && (
             <section className="admin-section">
               <div className="admin-heading">
                 <div><h2>{tabs.find(([key]) => key === tab)?.[1]}</h2><p>Texte bilingve: Română|Русский.</p></div>

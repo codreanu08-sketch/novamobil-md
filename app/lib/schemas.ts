@@ -13,6 +13,7 @@ export const checkoutRequestSchema = z.object({
   city: z.string().trim().min(2).max(100),
   address: z.string().trim().max(300).default(""),
   notes: z.string().trim().max(1000).default(""),
+  delivery: z.object({floor:z.number().int().min(0).max(50),lift:z.boolean(),assembly:z.boolean(),expected:z.number().int().nonnegative().nullable()}).strict().optional(),
   privacyNoticeAck: z.literal(true),
   couponCode: z.string().trim().max(32).default(""),
   cartId: z.string().uuid().nullable().optional(),

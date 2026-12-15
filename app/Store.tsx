@@ -29,6 +29,8 @@ import {Sales,CallRequest} from "./Sales";
 import RoomSets, {type Part} from "./RoomSets";
 import Analytics from "./Analytics";
 import ContactForm from "./ContactForm";
+import Delivery from "./Delivery";
+import {initialDestination} from "./lib/delivery";
 import CheckoutForm from "./CheckoutForm";
 import { shopPath } from "./paths";
 type P = (typeof items)[number];
@@ -83,7 +85,7 @@ export default function Store({
     [size, S] = state(0),
     [color, C] = state(0),
     [pic, I] = state(0),
-    [km, K] = state(""),
+    [destination,setDestination]=state(initialDestination),
     [sort, order] = state(""),
     [note, N] = state("");
   const ru = lang === "ru",
@@ -148,6 +150,13 @@ export default function Store({
     limit({ ...limits, ...change });
     if (!filter.length) set(every);
   }
+  useEffect(()=>{
+    try{
+      const cached=JSON.parse(sessionStorage.getItem("nova-delivery")||"null");
+      if(cached&&typeof cached.city==="string"&&Number.isInteger(cached.floor)&&cached.floor>=0&&cached.floor<=50&&typeof cached.assembly==="boolean"&&typeof cached.lift==="boolean")setDestination(cached);
+    }catch{}
+  },[]);
+  useEffect(()=>{if(ready)try{sessionStorage.setItem("nova-delivery",JSON.stringify(destination))}catch{}},[destination,ready]);
   const [pick, pickCategory] = state("");
   const [pickerBudget, setBudget] = state("");
   const pool = pick === "" ? all : all.filter(a => String(a.category) === pick);
@@ -338,7 +347,7 @@ export default function Store({
     S(preserve ? nextSize : 0);
     C(preserve ? nextColor : 0);
     I(0);
-    K("");
+
     reset();
     window.scrollTo(0, 0);
   }
@@ -1139,38 +1148,7 @@ export default function Store({
                   <b>{money(total)}</b>
                 </button>
                 {!offline&&ready&&p.stockCount!==0&&<CallRequest key={summary} summary={summary} id={p.id} t={t}/>}
-                <div className="delivery-box">
-                  <label>
-                    <Truck size={19} />
-                    {t(
-                      "Livrare demo · distanța din Orhei (km)|Демо доставки · расстояние от Оргеева (км)",
-                    )}
-                    <input
-                      type="number"
-                      min="0"
-                      max="500"
-                      placeholder="km"
-                      value={km}
-                      onChange={(e) => K(e.target.value)}
-                    />
-                  </label>
-                  <p>
-                    {km && +km >= 0 && +km <= 500
-                      ? money(150 + 8 * Math.ceil(+km)) + " · "
-                      : ""}
-                    {t(
-                      "Simulare: 150 MDL + 8 MDL/km. Montajul se confirmă separat.|Пример: 150 MDL + 8 MDL/км. Сборка согласуется отдельно.",
-                    )}
-                  </p>
-                  {km && +km >= 0 && +km <= 500 && (
-                    <strong aria-live="polite">
-                      {t(
-                        "Total estimativ cu livrare|Примерная сумма с доставкой",
-                      )}{" "}
-                      · {money(total + 150 + 8 * Math.ceil(+km))}
-                    </strong>
-                  )}
-                </div>
+                <Delivery zones={data.deliveryZones??[]} value={destination} change={setDestination} total={total} ru={ru}/>
                 {!isBed && (
                   <button className="kit-quote" onClick={() => show("quote")}>
                     {t("Solicită o ofertă|Оставить заявку")}
@@ -1809,7 +1787,7 @@ export default function Store({
               )}
             {panel === "info" &&
               t(
-                "Pe pagina fiecărui produs poți simula livrarea din Orhei. Costul real, termenul și montajul se stabilesc înainte de comandă.|На странице товара можно рассчитать примерную доставку из Оргеева. Стоимость, сроки и сборка уточняются до заказа.",
+                "Alege localitatea, etajul și montajul pe pagina produsului sau în coș. Confirmăm telefonic tarifele și termenul de livrare.|Выберите населённый пункт, этаж и сборку в карточке товара или корзине. Тарифы и срок доставки уточним по телефону.",
               )}
             {(panel === "fav" || panel === "cmp") && (
               <>
@@ -1844,7 +1822,7 @@ export default function Store({
             )}
             {panel === "bag" && (
               <>
-                {!bag.length && t("Coșul este gol|Корзина пуста")}
+                {!bag.length && (note?<p className="checkout-result" role="status">{note}</p>:t("Coșul este gol|Корзина пуста"))}
                 {bag.length >= 30 && (
                   <p role="status">
                     {t(
@@ -1914,16 +1892,17 @@ export default function Store({
                       )}
                     </h3>
                     <Sales {...salesProps}/>
-                    <CheckoutForm
+                    <CheckoutForm zones={data.deliveryZones??[]} destination={destination} change={setDestination}
                       cart={bag}
                       estimatedTotal={bag.reduce(
                         (total, line) => total + price(get(line.id)) * line.n,
                         0,
                       )}
                       lang={lang}
-                      onComplete={() =>
+                      onComplete={receipt=>{
+                        N(receipt);setDestination(initialDestination);
                         save((current) => ({ ...current, bag: [] }))
-                      }
+                      }}
                     />
                   </>
                 )}

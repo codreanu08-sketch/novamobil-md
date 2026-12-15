@@ -1,4 +1,6 @@
 "use client";
+import Delivery from "./Delivery";
+import {estimate,type Destination,type Zone} from "./lib/delivery";
 import { useEffect, useState } from "react";
 
 type CartLine = { id: number; size: string; color: string; n: number };
@@ -7,15 +9,15 @@ export default function CheckoutForm({
   cart,
   estimatedTotal,
   lang,
-  onComplete,
+  onComplete,zones,destination,change,
 }: {
   cart: CartLine[];
   estimatedTotal: number;
   lang: string;
-  onComplete: () => void;
+  onComplete: (text:string) => void; zones:Zone[];destination:Destination;change:(d:Destination)=>void;
 }) {
   const ru = lang === "ru";
-  const [values, setValues] = useState({ name: "", phone: "", email: "", city: "", address: "", notes: "" });
+  const [values, setValues] = useState({ name: "", phone: "", email: "", address: "", notes: "" });
   const [couponCode, setCouponCode] = useState("");
   const [privacyNoticeAck, setPrivacyNoticeAck] = useState(false);
   const [emailConsent, setEmailConsent] = useState(false);
@@ -65,7 +67,8 @@ export default function CheckoutForm({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          ...values,
+          ...values,city:destination.city,
+          delivery:{floor:destination.floor,lift:destination.lift,assembly:destination.assembly,expected:estimate(zones,destination).total},
           privacyNoticeAck,
           couponCode,
           items: cart.map((line) => ({ id: line.id, size: line.size, color: line.color, quantity: line.n })),
@@ -75,13 +78,10 @@ export default function CheckoutForm({
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error);
-      setMessage(
-        ru
-          ? `Заказ ${result.orderNumber} принят. Мы подтвердим его по телефону. Итого: ${result.total} MDL.`
-          : `Comanda ${result.orderNumber} a fost înregistrată. O confirmăm telefonic. Total: ${result.total} MDL.`,
-      );
-      localStorage.removeItem("nova-cart-id");
-      onComplete();
+      const final=result.estimatedTotal;
+      const amount=final==null?(ru?`Товары: ${result.total} MDL. Стоимость услуг уточняется.`:`Produse: ${result.total} MDL. Costul serviciilor se confirmă telefonic.`):(ru?`Итого с услугами: ${final} MDL.`:`Total estimat cu servicii: ${final} MDL.`);
+      try{localStorage.removeItem("nova-cart-id")}catch{}
+      onComplete((ru?`Заказ ${result.orderNumber} принят. Подтвердим по телефону. `:`Comanda ${result.orderNumber} a fost înregistrată. O confirmăm telefonic. `)+amount);
     } catch (error) {
       setMessage(
         error instanceof Error && error.message
@@ -95,9 +95,6 @@ export default function CheckoutForm({
     }
   }
 
-  if (message.includes("a fost înregistrată") || message.includes("принят"))
-    return <p className="checkout-result" role="status">{message}</p>;
-
   return (
     <form className="checkout-form" onSubmit={submit}>
       <h3>{ru ? "Оформление заказа" : "Date pentru comandă"}</h3>
@@ -105,7 +102,8 @@ export default function CheckoutForm({
       <p className="checkout-estimate">
         {ru ? "Ориентировочная сумма без промокода:" : "Subtotal estimat, înainte de cupon:"} <strong>{estimatedTotal.toLocaleString("fr-FR")} MDL</strong>
       </p>
-      {(["name", "phone", "email", "city", "address", "notes"] as const).map((field) => (
+      <Delivery zones={zones} value={destination} change={change} total={estimatedTotal} ru={ru} checkout/>
+      {(["name", "phone", "email", "address", "notes"] as const).map((field) => (
         <label key={field}>
           {({
             name: ru ? "Имя" : "Nume",
@@ -117,7 +115,7 @@ export default function CheckoutForm({
           })[field]}
           {field === "notes" ? (
             <textarea
-              maxLength={1000}
+              maxLength={820}
               rows={2}
               value={values[field]}
               onChange={(event) => setValues({ ...values, [field]: event.target.value })}

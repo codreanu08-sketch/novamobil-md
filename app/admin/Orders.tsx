@@ -62,9 +62,10 @@ function details(r: Row) {
           {money(r.discount)}
         </span>
       )}
-      <strong>Total {money(r.total)}</strong>
+      <strong>Total produse {money(r.total)}</strong>
+      {typeof r.notes==="string"&&r.notes.startsWith("[Livrare] ")&&<strong>{/^\[Livrare\] (\d+) MDL/.test(r.notes)?"Total estimat cu servicii "+money(Number(r.total)+Number(r.notes.split(" ")[1])):"Servicii de confirmat"}</strong>}
       {[r.city, r.address, r.email].filter(Boolean).join(" · ")}
-      {r.notes && <p>Observații · {r.notes}</p>}
+      {r.notes && <p style={{whiteSpace:"pre-line"}}>{r.notes}</p>}
     </div>
   );
 }
