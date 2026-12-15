@@ -1,10 +1,10 @@
-import { catalog, db } from "../../db";
+import { catalog, db, supabaseUrl } from "../../db";
 import { seed, Catalog } from "../../data";
 import { isAdminRequest } from "../../lib/admin";
 
 const validMedia = (src: string) => {
   if (/^\/(?!\.\.)[\w./-]+\.(webp|png|jpe?g)$/i.test(src)) return true;
-  const base = `${process.env.SUPABASE_URL?.replace(/\/$/, "")}/storage/v1/object/public/novamobil-media/`;
+  const base = `${supabaseUrl()}/storage/v1/object/public/novamobil-media/`;
   return !!process.env.SUPABASE_URL && src.startsWith(base);
 };
 

@@ -1,7 +1,14 @@
 import { createClient } from "@supabase/supabase-js";
 import { seed, Catalog } from "./data";
+export function supabaseUrl() {
+  const raw = process.env.SUPABASE_URL?.trim();
+  if (!raw) throw new Error("SUPABASE_URL is not configured");
+  return raw
+    .replace(/\/+$/, "")
+    .replace(/\/(?:rest\/v1|auth\/v1|storage\/v1)$/i, "");
+}
 export const db = () =>
-  createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!, {
+  createClient(supabaseUrl(), process.env.SUPABASE_SECRET_KEY!, {
     auth: { persistSession: false },
   });
 function normalizeCatalog(value: any): Catalog {
