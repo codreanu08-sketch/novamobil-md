@@ -2,6 +2,7 @@
 import { useState } from "react";
 import InlineHomeEditor from "../InlineHomeEditor";
 import DeliveryEditor from "./DeliveryEditor";
+import Seo from "./Seo";
 import Reports from "./Reports";
 import Campaign from "./Campaign";
 import Integrations from "./Integrations";
@@ -19,7 +20,7 @@ import Procurement from "./Procurement";
 import { seed } from "../data";
 
 const tabs = [
-  ["analytics", "Statistici"],["reports","Rapoarte"],
+  ["analytics", "Statistici"],["reports","Rapoarte"],["seo","SEO"],
   ["products", "Produse"],
   ["procurement","Furnizori și marje"],
   ["categories", "Categorii"],
@@ -117,6 +118,7 @@ export default function Admin() {
     .filter(({ row }: any) => {
       if (tab !== "products" || !productSearch.trim()) return true;
       const query = productSearch.trim().toLocaleLowerCase();
+      if(/^#\d+$/.test(query))return "#"+row.id===query;
       const category = content.categories.find((item: any) => item.id === row.category)?.title || "";
       return `${row.id} ${row.title} ${category}`.toLocaleLowerCase().includes(query);
     });
@@ -400,6 +402,7 @@ export default function Admin() {
           )}
 
           {tab==="settings"&&<Integrations token={token}/>}
+          {tab==="seo"&&<Seo items={content.products} edit={id=>{setProductSearch("#"+id);setTab("products")}}/>}
           {tab==="reports"&&<Reports token={token} content={content}/>}
           {tab==="operations"&&<Operations token={token} orders={data.orders||[]}/>}
           {tab==="leads"&&<Crm leads={data.leads||[]} token={token} change={lead=>setData((d:any)=>({...d,leads:[lead,...(d.leads||[]).filter((x:any)=>x.id!==lead.id)]}))} quote={x=>{chooseClient(x);setTab("quote")}}/>}
@@ -497,7 +500,7 @@ export default function Admin() {
             <Orders key={tab} clients={tab === "clients"} rows={data.orders || []} send={send} />
           )}
 
-          {!(tab==="reports" || tab==="operations" || tab === "quote" || tab === "delivery" || tab === "procurement" || tab === "analytics" || tab === "leads" || tab === "orders" || tab === "clients" || tab === "coupons" || tab === "abandonedCarts" || tab === "privacy") && (
+          {!(tab==="seo" || tab==="reports" || tab==="operations" || tab === "quote" || tab === "delivery" || tab === "procurement" || tab === "analytics" || tab === "leads" || tab === "orders" || tab === "clients" || tab === "coupons" || tab === "abandonedCarts" || tab === "privacy") && (
             <section className="admin-section">
               <div className="admin-heading">
                 <div><h2>{tabs.find(([key]) => key === tab)?.[1]}</h2><p>Texte bilingve: Română|Русский.</p></div>
@@ -550,7 +553,7 @@ export default function Admin() {
                 </label>
               )}
               {visibleRows.map(({ row, rowIndex }: any) => (
-                <details className="admin-record" key={row.id} open={tab === "products" && rowIndex === 0}>
+                <details className="admin-record" key={row.id} open={tab === "products" && (productSearch==="#"+row.id || rowIndex===0)}>
                   <summary>
                     {rowIndex + 1}. #{row.id} {row.title?.split("|")[0] || row.phone || `Produs ${row.product ?? ""}`}
                   </summary>
