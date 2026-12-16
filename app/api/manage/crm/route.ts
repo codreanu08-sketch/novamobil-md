@@ -17,6 +17,17 @@ const input = z.object({
     "Rezolvată",
   ]),
   follow_up: z.iso.date().nullable(),
+  sales_plan: z
+    .object({
+      channel: z.string().max(80),
+      action: z.string().max(200),
+      supplier: z.string().max(150),
+      rival: z.string().max(150),
+      cost: z.number().int().min(0).max(99999999).nullable(),
+      extra: z.number().int().min(0).max(99999999).nullable(),
+      benchmark: z.number().int().min(0).max(99999999).nullable(),
+    })
+    .optional(),
   crm_notes: z.string().max(4000),
   value_mdl: z.number().int().min(0).max(99999999).nullable(),
 });

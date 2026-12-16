@@ -17,6 +17,35 @@ const stage = (x: Lead) =>
   ] ||
   x.status ||
   "Nou";
+
+const money = (v: number) => v.toLocaleString("ro-MD") + " MDL";
+const channel = (x: Lead) => x.sales_plan?.channel || "Nespecificat";
+function Margin({ value, plan }: { value: number | null; plan: Lead }) {
+  if (value == null) return null;
+  const gain = plan.cost == null ? null : value - plan.cost - (plan.extra ?? 0);
+  const delta = plan.benchmark == null ? null : value - plan.benchmark;
+  return (
+    <>
+      {gain != null && (
+        <p className={gain < 0 ? "pc-alert" : ""}>
+          <b>Marjă estimată · {money(gain)}</b>{" "}
+          {value > 0 && "(" + ((100 * gain) / value).toFixed(1) + "%)"} ·
+          înainte de taxe și cheltuieli fixe
+        </p>
+      )}
+      {delta != null && (
+        <p>
+          {plan.rival || "Concurență"} · {money(plan.benchmark)} ·{" "}
+          {delta === 0
+            ? "același preț"
+            : "oferta noastră e cu " +
+              money(Math.abs(delta)) +
+              (delta > 0 ? " mai mare" : " mai mică")}
+        </p>
+      )}
+    </>
+  );
+}
 export default function Crm({
   leads,
   token,
@@ -33,6 +62,23 @@ export default function Crm({
     [filter, select] = useState(""),
     [busy, wait] = useState(false),
     [msg, say] = useState("");
+  const [source, setSource] = useState("");
+  const [draft, preview] = useState<Lead>({});
+  function start(x: Lead) {
+    set(x);
+    preview({ ...x.sales_plan, value: x.value_mdl });
+    say("");
+  }
+  function numbers(f: FormData) {
+    const num = (k: string) => (f.get(k) ? Number(f.get(k)) : null);
+    return {
+      cost: num("cost"),
+      extra: num("extra"),
+      benchmark: num("benchmark"),
+      value: num("value_mdl"),
+    };
+  }
+  const channels = Array.from(new Set(leads.map(channel))).sort();
   const today = new Intl.DateTimeFormat("sv-SE", {
     timeZone: "Europe/Chisinau",
   }).format(new Date());
@@ -41,8 +87,23 @@ export default function Crm({
   const list = leads
     .filter(
       (x) =>
-        (!filter || (filter === "due" ? due(x) : stage(x) === filter)) &&
-        [x.name, x.email, x.phone, x.message, x.crm_notes]
+        (!source || channel(x) === source) &&
+        (!filter ||
+          (filter === "missing"
+            ? open(x) && !x.follow_up
+            : filter === "due"
+              ? due(x)
+              : stage(x) === filter)) &&
+        [
+          x.sales_plan?.supplier,
+          x.sales_plan?.action,
+          x.sales_plan?.rival,
+          x.name,
+          x.email,
+          x.phone,
+          x.message,
+          x.crm_notes,
+        ]
           .join(" ")
           .toLowerCase()
           .replace(/\s/g, "")
@@ -52,11 +113,23 @@ export default function Crm({
   async function save(f: FormData) {
     wait(true);
     say("");
+    const { value, ...amounts } = numbers(f);
+    const plan = {
+      ...amounts,
+      ...Object.fromEntries(
+        ["action", "supplier", "rival", "channel"].map((k) => [
+          k,
+          String(f.get(k) || "").trim(),
+        ]),
+      ),
+    };
+    for (const k of Object.keys(plan)) f.delete(k);
     const row = {
+      sales_plan: plan,
       ...Object.fromEntries(f),
       id: edit?.id,
       follow_up: f.get("follow_up") || null,
-      value_mdl: f.get("value_mdl") ? Number(f.get("value_mdl")) : null,
+      value_mdl: value,
     };
     try {
       let result = {
@@ -77,6 +150,7 @@ export default function Crm({
       change(result);
       set(null);
       say("Fișă salvată.");
+      setSource("");
       search("");
       select("");
     } catch {
@@ -87,7 +161,7 @@ export default function Crm({
   }
   return (
     <section className="admin-section procurement">
-      <h2>CRM · clienți și solicitări</h2>
+      <h2>NovaMobil Sales Center</h2>
       <p>
         {leads.length} fișe încărcate · {leads.filter(due).length} reveniri azi
         sau restante ·{" "}
@@ -102,6 +176,7 @@ export default function Crm({
       {edit ? (
         <form
           className="pc-block"
+          onChange={(e) => preview(numbers(new FormData(e.currentTarget)))}
           onSubmit={(e) => {
             e.preventDefault();
             void save(new FormData(e.currentTarget));
@@ -126,6 +201,53 @@ export default function Crm({
               />
             </label>
           ))}
+          <label>
+            Sursa solicitării
+            <input
+              name="channel"
+              list="channels"
+              maxLength={80}
+              defaultValue={edit.sales_plan?.channel}
+            />
+            <datalist id="channels">
+              {[
+                "Facebook",
+                "Instagram",
+                "TikTok",
+                "Google",
+                "999.md",
+                "Site",
+                "Recomandare",
+                "WhatsApp",
+                "Viber",
+              ].map((c) => (
+                <option key={c}>{c}</option>
+              ))}
+            </datalist>
+          </label>
+          {[
+            ["action", "Următoarea acțiune"],
+            ["supplier", "Furnizor"],
+            ["cost", "Cost de achiziție (MDL)"],
+            ["extra", "Alte costuri directe (MDL, implicit 0)"],
+            ["rival", "Concurent"],
+            ["benchmark", "Preț concurent (MDL)"],
+          ].map(([k, label]) => (
+            <label key={k}>
+              {label}
+              <input
+                name={k}
+                defaultValue={edit.sales_plan?.[k] ?? ""}
+                maxLength={k === "action" ? 200 : 150}
+                type={
+                  ["cost", "extra", "benchmark"].includes(k) ? "number" : "text"
+                }
+                min={0}
+                max={99999999}
+              />
+            </label>
+          ))}
+          <Margin value={draft.value} plan={draft} />
           <label>
             Etapă
             <select name="stage" defaultValue={stage(edit)}>
@@ -155,7 +277,50 @@ export default function Crm({
         </form>
       ) : (
         <>
+          <details className="pc-block">
+            <summary>Rezultate pe surse · ultimele 500 de fișe</summary>
+            {channels.map((c) => {
+              const group = leads.filter((x) => channel(x) === c);
+              const won = group.filter((x) => stage(x) === "Câștigat");
+              const known = won.filter(
+                (x) => x.value_mdl != null && x.sales_plan?.cost != null,
+              );
+              return (
+                <p key={c}>
+                  <b>{c}</b> · {group.length} fișe · {won.length} câștigate ·{" "}
+                  {group.filter(due).length} de contactat
+                  {known.length > 0 &&
+                    " · marjă estimată pentru " +
+                      known.length +
+                      " câștigate cu cost cunoscut · " +
+                      money(
+                        known.reduce(
+                          (s, x) =>
+                            s +
+                            x.value_mdl -
+                            x.sales_plan.cost -
+                            (x.sales_plan.extra ?? 0),
+                          0,
+                        ),
+                      )}
+                </p>
+              );
+            })}
+            {!channels.length && (
+              <p>Adaugă prima solicitare pentru a compara sursele.</p>
+            )}
+          </details>
           <div className="pc-row">
+            <select
+              aria-label="Sursă"
+              value={source}
+              onChange={(e) => setSource(e.target.value)}
+            >
+              <option value="">Toate sursele</option>
+              {channels.map((c) => (
+                <option key={c}>{c}</option>
+              ))}
+            </select>
             <input
               placeholder="Caută în CRM"
               value={q}
@@ -167,12 +332,13 @@ export default function Crm({
               onChange={(e) => select(e.target.value)}
             >
               <option value="">Toate etapele</option>
+              <option value="missing">Deschise fără dată de revenire</option>
               <option value="due">De contactat azi și restante</option>
               {stages.map((x) => (
                 <option key={x}>{x}</option>
               ))}
             </select>
-            <button className="green" onClick={() => set({})}>
+            <button className="green" onClick={() => start({})}>
               Adaugă solicitare
             </button>
           </div>
@@ -186,14 +352,22 @@ export default function Crm({
                 <a href={"tel:" + x.phone}>{x.phone}</a>{" "}
                 <a href={"mailto:" + x.email}>{x.email}</a>
               </p>
+              <p>
+                {channel(x)}{" "}
+                {x.sales_plan?.supplier && " · " + x.sales_plan.supplier}
+              </p>
               <p>{x.message}</p>
+              {open(x) && x.sales_plan?.action && (
+                <strong>Pas următor · {x.sales_plan.action}</strong>
+              )}
+              <Margin value={x.value_mdl} plan={x.sales_plan || {}} />
               <p>{x.crm_notes}</p>
               <p className={due(x) ? "pc-alert" : ""}>
                 {x.follow_up && "Revenire " + x.follow_up}{" "}
                 {x.value_mdl != null && x.value_mdl + " MDL"}
               </p>
               <div className="pc-row">
-                <button onClick={() => set(x)}>Editează fișa</button>
+                <button onClick={() => start(x)}>Editează fișa</button>
                 <button onClick={() => quote(x.name)}>Creează ofertă</button>
               </div>
             </article>
