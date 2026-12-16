@@ -2628,3 +2628,17 @@ footer .logo img[src="/brand/nova-salvie.webp"] {
   .salvie-featured-info a { font-size: 13px; }
   .salvie-featured-info b { font-size: 12px; }
 }
+
+/* Catalog: salvie deschisă, fără să schimbe butoanele de cumpărare. */
+body:has(.salvie-storefront) header nav > button.green {
+  background: #c8e0d0;
+  color: #203c31;
+}
+body:has(.salvie-storefront) header nav > button.green:is(:hover, :focus-visible, [aria-expanded="true"]) {
+  background: #bad8c6;
+  color: #203c31;
+}
+body:has(.salvie-storefront) header nav .nav-category.is-selected {
+  background: #dcece0;
+  color: #203c31;
+}
