@@ -26,8 +26,8 @@ with sync_playwright() as a:
    assert cards.count()==1 and "Luna" in cards.first.inner_text()
    t.locator("#results button").click()
    assert inp.input_value()==""
-   t.locator(".hero-photo img").click()
-   t.locator(".back").wait_for()
+   t.locator("a:has(img[src*=campaign])").first.click()
+   t.wait_for_url("**/c/*")
    assert not errors,errors
    print(w,lang,"OK",flush=True)
   t.close()

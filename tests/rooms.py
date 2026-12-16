@@ -1,4 +1,5 @@
 """Run against the local demo server. Never send an order."""
+import re
 import os
 from playwright.sync_api import sync_playwright, expect
 
@@ -12,9 +13,9 @@ with sync_playwright() as pw:
         page.goto("http://127.0.0.1:3023/"+lang,wait_until="networkidle")
         loc=page.locator
         assert page.locator(".legal .analytics-settings").evaluate("el=>getComputedStyle(el).color!==getComputedStyle(el).backgroundColor")
-        assert page.locator(".campaign-tabs button").first.evaluate("el=>getComputedStyle(el).backgroundColor==='rgba(0, 0, 0, 0)'")
-        loc(".campaign-tabs button").nth(1).click()
-        expect(loc(".hero-name")).to_contain_text("Luna")
+        banner=loc("section[aria-label*=NovaMobil]").first
+        banner.locator("button[aria-pressed]").nth(1).click()
+        expect(banner.locator("a")).to_have_attribute("href",re.compile(".*/c/.*"))
         total=loc(".set-buy strong")
         buy=loc(".set-buy button")
         size=loc(".set-variants select").first

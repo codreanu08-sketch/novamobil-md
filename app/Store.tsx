@@ -1,4 +1,5 @@
 "use client";
+import HomeCampaign from "./HomeCampaign";
 import Journal,{Routes,StoryLinks} from "./Journal";
 import {blogPath,cityPath} from "./lib/journal";
 import {productSeo} from "./lib/seo";
@@ -87,6 +88,7 @@ export default function Store({
     settings: [contact],
   } = data;
   const all=useMemo(()=>packed?unpack(packed):data.products,[packed,data.products]);
+  const defaultCampaign=banners.length===3 && banners.every((b,i)=>b.product===[0,1,5][i] && b.title===["Confortul de acasă|Уют вашего дома","Dimineți liniștite|Спокойное утро","La masă împreună|Вместе за столом"][i]);
   const byId=useMemo(()=>new Map(all.map(a=>[a.id,a])),[all]);
   const price=useMemo(()=>priceLookup(discounts),[discounts]);
   const ceiling=useMemo(()=>all.reduce((n,a)=>Math.max(n,price(a)),1),[all,price]);
@@ -1333,7 +1335,7 @@ export default function Store({
             {!current && (
               <>
                 <div className="salvie-front" data-featured={spotlight.length > 0}>
-                {hero && (
+                {defaultCampaign ? <HomeCampaign lang={lang} offline={offline} cats={cats.filter(c=>all.some(a=>a.category===c.id))} open={id=>list(all.filter(a=>a.category===id).map(a=>a.id))}/> : hero && (
                   <section className="hero" aria-label={t("Vitrina NovaMobil|Витрина NovaMobil")}>
                     <article>
                       <small>
