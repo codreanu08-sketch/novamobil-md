@@ -1718,9 +1718,9 @@ export default function Store({
             {t("Livrare și montaj|Доставка и сборка")}
           </button>
           {offline?<button onClick={()=>show("contact")}>{t("Contacte|Контакты")}</button>:<a href={companyPath("contacts",lang)}>{t("Contacte|Контакты")}</a>}
-          <button onClick={() => show("privacy")}>
+          {offline?<button onClick={() => show("privacy")}>
             {t("Confidențialitate|Конфиденциальность")}
-          </button>
+          </button>:<a href={companyPath("privacy",lang)}>{t("Confidențialitate|Конфиденциальность")}</a>}
         </div>
         <div className="wrap footlinks">
           <div>
@@ -1760,7 +1760,7 @@ export default function Store({
           </div>
           <div>
             <strong>{t("Asistență|Помощь")}</strong>
-            {!offline&&keys.map(k=><a key={k} href={companyPath(k,lang)}>{sections[k].title[+ru]}</a>)}
+            {!offline&&keys.filter(k=>["contacts","about","suppliers"].includes(k)).map(k=><a key={k} href={companyPath(k,lang)}>{sections[k].title[+ru]}</a>)}
             <ContactLinks phone={contact.phone} message={inquiry}/>
             {contact.email && (
               <a href={"mailto:" + contact.email}>{contact.email}</a>
@@ -1773,6 +1773,7 @@ export default function Store({
             </button>
           </div>
         </div>
+        {!offline&&<nav className="wrap nm-guide-links" aria-label={t("Ghid de cumpărături|Помощь покупателю")}>{(["order","delivery","payment","returns","faq","terms","privacy"] as const).map(k=><a key={k} href={companyPath(k,lang)}>{sections[k].title[+ru]}</a>)}</nav>}
         <div className="wrap legal">
           <small>© NovaMobil.md</small>
           <button onClick={()=>window.scrollTo(0,0)}>{t("Sus în pagină|Наверх")} ↑</button>
@@ -1890,6 +1891,7 @@ export default function Store({
               t(
                 "Alege localitatea, etajul și montajul pe pagina produsului sau în coș. Confirmăm telefonic tarifele și termenul de livrare.|Выберите населённый пункт, этаж и сборку в карточке товара или корзине. Тарифы и срок доставки уточним по телефону.",
               )}
+            {panel==="info"&&!offline&&<a className="nm-more" href={companyPath("delivery",lang)}>{t("Detalii despre livrare și montaj|Подробнее о доставке и сборке")} →</a>}
             {panel==="cmp"&&<>
               {sharedComparison!==null&&<p className="compare-shared">{t("Comparație primită prin link. Lista ta rămâne salvată separat.|Сравнение по ссылке. Ваш список сохранён отдельно.")} <button onClick={()=>setSharedComparison(null)}>{t("Lista mea|Мой список")}</button></p>}
               <Comparison key={sharedComparison===null?"local":"shared"} all={all} products={(sharedComparison??cmp).map(get).filter(Boolean)}

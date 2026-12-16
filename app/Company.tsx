@@ -1,3 +1,4 @@
+import GuidePage from "./GuidePage";
 import { ArrowRight } from "lucide-react";
 import ContactLinks from "./ContactLinks";
 import { companyPath, keys, sections, type Section } from "./company";
@@ -12,6 +13,15 @@ export default function Company({
   contact: { phone: string; email: string };
   preview: boolean;
 }) {
+  if (section !== "about" && section !== "contacts" && section !== "suppliers")
+    return (
+      <GuidePage
+        section={section}
+        lang={lang}
+        phone={contact.phone}
+        preview={preview}
+      />
+    );
   const i = +(lang === "ru"),
     t = (ro: string, ru: string) => (i ? ru : ro);
   const supplier = section === "suppliers",
@@ -162,7 +172,11 @@ export default function Company({
       </div>
       <nav>
         {keys
-          .filter((k) => k !== section)
+          .filter(
+            (k) =>
+              k !== section &&
+              ["about", "contacts", "suppliers", "faq"].includes(k),
+          )
           .map((k) => (
             <a key={k} href={companyPath(k, lang)}>
               {sections[k].title[i]} <ArrowRight size={16} />

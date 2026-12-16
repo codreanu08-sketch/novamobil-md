@@ -2937,3 +2937,21 @@ body:has(.salvie-storefront) #inspire button.emerald-action {
 .nm-steps h3{font-size:19px;margin:8px 0}
 .nm-company .shop-channels{display:flex;flex-wrap:wrap;gap:8px}
 @media(max-width:760px){.nm-company .nm-intro{grid-template-columns:100%}.nm-company .nm-intro>img{height:165px;min-height:0}.nm-steps{gap:8px}.nm-company p{font-size:15px}}
+.nm-guide-links{display:flex;flex-wrap:wrap;gap:16px 24px;border-top:1px solid #dce5e7;padding-block:22px;font-size:14px}
+.nm-guide-links a:hover,.nm-guide a,.nm-more{color:#007a53;text-decoration:underline}
+.nm-more{display:block;margin-top:16px}
+.nm-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,34%);gap:5%;align-items:start;margin:16px 0 40px}
+.nm-guide h2,.nm-guide summary{font-size:19px;font-weight:700;margin:0;line-height:1.4}
+.nm-line,.nm-guide summary,.nm-help nav a{display:flex;gap:16px}
+.nm-line,.nm-guide details{border-top:1px solid #dce5e7;padding-top:20px}
+.nm-line b{color:#007a53;line-height:1.7}
+.nm-guide summary{cursor:pointer;justify-content:space-between;list-style:none;padding-bottom:20px}
+.nm-guide summary::-webkit-details-marker{display:none}
+.nm-guide svg{flex-shrink:0}
+.nm-guide details[open] svg{transform:rotate(180deg)}
+.nm-guide details p{margin-top:0}
+.nm-help{padding:24px;background:#f5f8fa;border-radius:14px}
+.nm-help .shop-channels{margin:16px 0}
+.nm-help nav{display:grid;gap:0;padding:0}
+.nm-help nav a{justify-content:space-between;text-decoration:none;padding:13px 0;border-top:1px solid #dce5e7;flex-wrap:nowrap}
+@media(max-width:800px){.nm-layout{grid-template-columns:100%;gap:24px}.nm-guide-links{display:grid;gap:14px}.nm-help{padding:18px}.nm-guide h2,.nm-guide summary{font-size:17px}}
