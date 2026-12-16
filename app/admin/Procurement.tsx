@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
+import Contracts from "./Contracts";
 import Papa from "papaparse";
 import type { Catalog } from "../data";
 
@@ -7,6 +8,9 @@ type Supplier = {
   id: string;
   name: string;
   contact: string;
+  representative: string;
+  contract_ref: string;
+  terms: string;
   lead_days: number | null;
 };
 type Cost = {
@@ -14,6 +18,9 @@ type Cost = {
   product_title: string;
   purchase_bani: number;
   extra_bani: number;
+  transport_bani: number;
+  assembly_bani: number;
+  ads_bani: number;
 };
 type Price = Cost & { supplier_id: string };
 type Snapshot = { suppliers: Supplier[]; costs: Price[] };
@@ -59,8 +66,18 @@ export default function Procurement({
   const filtered = content.products.filter((p) =>
     (p.id + " " + p.title).toLowerCase().includes(search.trim().toLowerCase()),
   );
-  const total = cents(price) + cents(extra);
-  const valid = Number.isFinite(total) && cents(price) > 0;
+  const [transport, setTransport] = useState("0"),
+    [assembly, setAssembly] = useState("0"),
+    [ads, setAds] = useState("0"),
+    [goal, setGoal] = useState("15");
+  const extras = cents(extra) + cents(transport) + cents(assembly) + cents(ads);
+  const total = cents(price) + extras;
+  const target = cents(goal);
+  const minimum =
+    target < 10000 ? Math.ceil((total * 10000) / (10000 - target)) : NaN;
+  const limit = sale(pid) - minimum;
+  const valid =
+    Number.isFinite(total) && extras <= 9999999999 && cents(price) > 0;
   const margin = (v: number, c: number) =>
     v ? (((v - c) * 100) / v).toFixed(1) + "%" : "—";
   async function api(body?: object) {
@@ -87,7 +104,17 @@ export default function Procurement({
         x.product_title === products.get(id)?.title,
     );
     input(c ? String(c.purchase_bani / 100) : "");
-    expenses(c ? String(c.extra_bani / 100) : "0");
+    setTransport(String((c?.transport_bani || 0) / 100));
+    setAssembly(String((c?.assembly_bani || 0) / 100));
+    setAds(String((c?.ads_bani || 0) / 100));
+    expenses(
+      c
+        ? String(
+            (c.extra_bani - c.transport_bani - c.assembly_bani - c.ads_bani) /
+              100,
+          )
+        : "0",
+    );
   }
   function change(id: string, rows: Price[] = data.costs) {
     choose(id);
@@ -121,6 +148,9 @@ export default function Procurement({
     const f = new FormData(form);
     const fields = {
       name: String(f.get("name")).trim(),
+      representative: String(f.get("representative")).trim(),
+      contract_ref: String(f.get("contract_ref")).trim(),
+      terms: String(f.get("terms")).trim(),
       contact: String(f.get("contact")).trim(),
       lead_days: f.get("days") ? Number(f.get("days")) : null,
     };
@@ -169,6 +199,16 @@ export default function Procurement({
     } finally {
       setBusy(false);
     }
+  }
+  function split(id: number, b: number, title: string) {
+    const old = saved.get(id);
+    return old && old.product_title === title && old.extra_bani === b
+      ? {
+          transport_bani: old.transport_bani,
+          assembly_bani: old.assembly_bani,
+          ads_bani: old.ads_bani,
+        }
+      : { transport_bani: 0, assembly_bani: 0, ads_bani: 0 };
   }
   async function read(file: File) {
     preview([]);
@@ -222,6 +262,7 @@ export default function Procurement({
             product_title: p.title,
             purchase_bani: a,
             extra_bani: b,
+            ...split(id, b, p.title),
           });
         seen.add(id);
       });
@@ -280,7 +321,9 @@ export default function Procurement({
           {supplier && !edit ? (
             <p>
               {[
+                supplier.representative,
                 supplier.contact,
+                supplier.contract_ref,
                 supplier.lead_days !== null
                   ? supplier.lead_days + " zile până la livrare"
                   : "",
@@ -324,14 +367,53 @@ export default function Procurement({
                   defaultValue={supplier?.lead_days ?? ""}
                 />
               </label>
+              <label>
+                Persoană de contact
+                <input
+                  name="representative"
+                  maxLength={150}
+                  defaultValue={supplier?.representative}
+                />
+              </label>
+              <label>
+                Număr și dată contract
+                <input
+                  name="contract_ref"
+                  maxLength={150}
+                  defaultValue={supplier?.contract_ref}
+                />
+              </label>
+              <label style={{ flexBasis: "100%" }}>
+                Condiții comerciale, plată, livrare și garanție
+                <textarea
+                  name="terms"
+                  maxLength={3000}
+                  rows={4}
+                  defaultValue={supplier?.terms}
+                />
+              </label>
               <button className="green">Salvează furnizorul</button>
             </form>
           )}
         </div>
+        {supplier && !edit && (
+          <div className="pc-block">
+            {supplier.terms && (
+              <p style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
+                {supplier.terms}
+              </p>
+            )}
+            <Contracts key={supplier.id} token={token} id={supplier.id} />
+          </div>
+        )}
         {supplier && !edit && current && (
           <>
             <div className="pc-block">
               <h3>Calcul pe produs</h3>
+              <p>
+                Introdu costurile suportate de magazin pentru o unitate, în MDL.
+                Împarte cheltuielile comune între produsele din comandă.
+              </p>
               <div className="pc-row">
                 <input
                   type="search"
@@ -367,7 +449,10 @@ export default function Procurement({
                         product_id: pid,
                         product_title: current.title,
                         purchase_bani: cents(price),
-                        extra_bani: cents(extra),
+                        extra_bani: extras,
+                        transport_bani: cents(transport),
+                        assembly_bani: cents(assembly),
+                        ads_bani: cents(ads),
                       },
                     ]);
                 }}
@@ -380,6 +465,36 @@ export default function Procurement({
                     inputMode="decimal"
                     value={price}
                     onChange={(e) => input(e.target.value)}
+                  />
+                </label>
+                <label>
+                  Transport
+                  <input
+                    name="transport"
+                    inputMode="decimal"
+                    required
+                    value={transport}
+                    onChange={(e) => setTransport(e.target.value)}
+                  />
+                </label>
+                <label>
+                  Montaj
+                  <input
+                    name="assembly"
+                    inputMode="decimal"
+                    required
+                    value={assembly}
+                    onChange={(e) => setAssembly(e.target.value)}
+                  />
+                </label>
+                <label>
+                  Publicitate
+                  <input
+                    name="ads"
+                    inputMode="decimal"
+                    required
+                    value={ads}
+                    onChange={(e) => setAds(e.target.value)}
                   />
                 </label>
                 <label>
@@ -415,6 +530,27 @@ export default function Procurement({
                   </div>
                 ))}
               </div>
+              <label>
+                Marjă țintă pentru simulare (%)
+                <input
+                  name="target"
+                  inputMode="decimal"
+                  value={goal}
+                  onChange={(e) => setGoal(e.target.value)}
+                />
+              </label>
+              {valid &&
+                (!Number.isFinite(minimum) ? (
+                  <p>Introdu o marjă între 0 și 99,99%.</p>
+                ) : (
+                  <p className={limit < 0 ? "pc-alert" : "pc-note"}>
+                    Preț minim pentru marja dorită <b>{ron(minimum)}</b> ·{" "}
+                    {limit < 0
+                      ? "Majorare necesară"
+                      : "Reducere suplimentară maximă"}{" "}
+                    <b>{ron(Math.abs(limit))}</b>
+                  </p>
+                ))}
               {valid && total >= sale(pid) && (
                 <p className="pc-alert">
                   Prețul de vânzare nu lasă profit la costurile introduse.
@@ -445,7 +581,9 @@ export default function Procurement({
               <p>
                 CSV cu product_id, cost_mdl, extra_mdl. Completează 0 pentru
                 costuri suplimentare inexistente. Salvează produsele în catalog
-                înainte de import.
+                înainte de import. extra_mdl include transportul, montajul,
+                publicitatea și alte costuri. Dacă modifici totalul în CSV,
+                întreaga sumă trece la alte costuri.
               </p>
               <div className="pc-row">
                 <a
