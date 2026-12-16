@@ -342,6 +342,10 @@ function SetPicker({
             )}
           </div>
         )}
+        {ready && <div className="nm-pack" aria-live="polite">
+          <b>{t("Setul tău|Ваш комплект")} · {parts.reduce((n,p)=>n+(p.qty??1),0)} {t("buc.|шт.")}</b>
+          {parts.map(({item,qty=1})=><div key={item.id}><span>{qty} × {t(item.title)}</span><strong>{money(qty*price(item))}</strong></div>)}
+        </div>}
         <div className="set-buy">
           <div>
             <small>
