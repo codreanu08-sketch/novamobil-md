@@ -2823,3 +2823,56 @@ body:has(.salvie-storefront) .galerie-nav:not([data-indicator]) .nav-category.is
   .galerie-nav-line, .salvie-storefront .galerie-duo img.galerie-texture { transition: none; }
   .salvie-front .hero .galerie-reveal, .galerie-detail-photo, .galerie-added { animation: none; }
 }
+
+/* Same emerald for storefront calls to action; not for icon controls or footer links. */
+body:has(.salvie-storefront) {
+  --galerie-emerald: linear-gradient(180deg, #087454, #07523f);
+  --galerie-emerald-hover: linear-gradient(180deg, #086348, #064a38);
+}
+body:has(.salvie-storefront) :is(
+  .galerie-nav > button.green,
+  main.salvie-storefront :is(button.green, button.more, button.kit-quote, button.sale-action, button.shipping, .service-strip button, button.emerald-action),
+  .shop-footer button.emerald-action,
+  .overlay button.green
+) {
+  background: var(--galerie-emerald);
+  color: #fff;
+}
+body:has(.salvie-storefront) :is(
+  .galerie-nav > button.green,
+  main.salvie-storefront :is(button.green, button.more, button.kit-quote, button.sale-action, button.shipping, .service-strip button, button.emerald-action),
+  .shop-footer button.emerald-action,
+  .overlay button.green
+):is(:hover, :focus-visible, [aria-expanded="true"]):not(:disabled) {
+  background: var(--galerie-emerald-hover);
+  color: #fff;
+}
+body:has(.salvie-storefront) :is(main.salvie-storefront, .overlay) :is(button.green, button.sale-action):disabled {
+  background: #e0e7e1;
+  color: #40564a;
+  opacity: 1;
+  cursor: not-allowed;
+}
+body:has(.salvie-storefront) :is(main.salvie-storefront button.kit-quote, button.emerald-action, main.salvie-storefront .service-strip button) {
+  border-radius: 7px;
+  padding: 9px 13px;
+  min-height: 44px;
+  text-align: left;
+}
+body:has(.salvie-storefront) .service-strip {
+  gap: 8px;
+}
+body:has(.salvie-storefront) .service-strip button + button {
+  border-left: 0;
+}
+body:has(.salvie-storefront) :is(.service-strip button, button.shipping, button.emerald-action) :is(svg, b, span) {
+  color: inherit;
+}
+body:has(.salvie-storefront) .shop-footer button.emerald-action {
+  margin-top: 7px;
+  margin-bottom: 5px;
+  text-decoration: none;
+}
+body:has(.salvie-storefront) #inspire button.emerald-action {
+  color: #fff;
+}

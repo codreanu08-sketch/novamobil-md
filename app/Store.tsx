@@ -1679,7 +1679,7 @@ export default function Store({
                     "Așază masa lângă fereastră și delimitează zona de relaxare cu un covor. Repetă nuanța lemnului în ambele zone pentru a le lega vizual.|Поставьте стол у окна и выделите зону отдыха ковром. Повторите оттенок дерева в обеих зонах, чтобы объединить пространство.",
                   )}
                 </p>
-                <button onClick={() => group([0, 5, 6, 7])}>
+                <button className="emerald-action" onClick={() => group([0, 5, 6, 7])}>
                   {t("Vezi piesele|Подобрать мебель")}
                   <ArrowRight />
                 </button>
@@ -1696,7 +1696,7 @@ export default function Store({
         {!p && !current && <div className="shop-help">
           <button onClick={()=>show("cmp")}><ChartNoAxesColumn/><span><b>{t("Compară modelele|Сравните модели")}</b>{t("Dimensiuni, materiale și prețuri|Размеры, материалы и цены")}</span></button>
           <button onClick={()=>show("fav")}><Heart/><span><b>{t("Revino la favorite|Вернитесь к избранному")}</b>{t("Produsele salvate pe acest dispozitiv|Сохранено на этом устройстве")}</span></button>
-          <button onClick={()=>show("quote")}><Phone/><span><b>{t("Cere o ofertă|Запросите предложение")}</b>{t("Spune-ne ce dimensiuni cauți|Укажите нужные размеры")}</span></button>
+          <button className="emerald-action" onClick={()=>show("quote")}><Phone/><span><b>{t("Cere o ofertă|Запросите предложение")}</b>{t("Spune-ne ce dimensiuni cauți|Укажите нужные размеры")}</span></button>
         </div>}
         <button className="shipping" onClick={() => show("info")}>
           <Truck />
@@ -1785,7 +1785,7 @@ export default function Store({
             {contact.email && (
               <a href={"mailto:" + contact.email}>{contact.email}</a>
             )}
-            <button onClick={() => show("quote")}>
+            <button className="emerald-action" onClick={() => show("quote")}>
               {t("Solicită o ofertă|Оставить заявку")}
             </button>
             <button onClick={() => show("info")}>
