@@ -1,5 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
+import {listPrice} from "./pricing";
+import { sheet } from "./sheet";
 import Contracts from "./Contracts";
 import Papa from "papaparse";
 import type { Catalog } from "../data";
@@ -34,9 +36,11 @@ function cents(s: string) {
 }
 export default function Procurement({
   content,
+  draft,
   token,
 }: {
   content: Catalog;
+  draft: (products: Catalog["products"]) => void;
   token: string;
 }) {
   const [data, setData] = useState<Snapshot>({ suppliers: [], costs: [] });
@@ -48,6 +52,8 @@ export default function Procurement({
   const [search, filter] = useState(""),
     [price, input] = useState(""),
     [extra, expenses] = useState("0");
+  const [stocks, setStocks] = useState(new Map<number, number>()),
+    [pricing, auto] = useState(false);
   const [batch, preview] = useState<Cost[]>([]),
     [errors, issues] = useState<string[]>([]);
   const [page, move] = useState(0);
@@ -194,6 +200,7 @@ export default function Procurement({
       preview([]);
       issues([]);
       status("Costuri salvate pentru " + rows.length + " produse.");
+      return true;
     } catch (e) {
       status((e as Error).message);
     } finally {
@@ -210,6 +217,36 @@ export default function Procurement({
         }
       : { transport_bani: 0, assembly_bani: 0, ads_bani: 0 };
   }
+  function proposed(x:Cost){return listPrice(x.purchase_bani+x.extra_bani,target,discounts.get(x.product_id)||0)}
+  async function apply() {
+    const changes = new Map(batch.map((x) => [x.product_id, x]));
+    const products = content.products.map((p) => {
+      const c = changes.get(p.id);
+      if (!c) return p;
+      const n = stocks.get(p.id);
+      return {
+        ...p,
+        ...(pricing ? { price: proposed(c) } : {}),
+        ...(n === undefined
+          ? {}
+          : {
+              stockCount: n,
+              stock:
+                n === 0
+                  ? "Indisponibil|Нет в наличии"
+                  : n < 0
+                    ? "De confirmat|Уточняется"
+                    : "În stoc|В наличии",
+            }),
+      };
+    });
+    if ((await saveCosts(batch)) && (pricing || stocks.size)) {
+      draft(products);
+      status(
+        "Costuri salvate. Verifică schița în Produse și apasă Salvează catalogul.",
+      );
+    }
+  }
   async function read(file: File) {
     preview([]);
     issues([]);
@@ -217,16 +254,32 @@ export default function Procurement({
     setBusy(true);
     try {
       if (file.size > 5 * 1024 * 1024) throw Error("Limita este de 5 MB.");
-      const csv = Papa.parse<Record<string, string>>(await file.text(), {
-        header: true,
-        skipEmptyLines: "greedy",
-        transformHeader: (h) => h.trim().toLowerCase(),
-      });
+      const stockMap = new Map<number, number>();
+      const csv = Papa.parse<Record<string, string>>(
+        await (await sheet(file)).text(),
+        {
+          header: true,
+          skipEmptyLines: "greedy",
+          transformHeader: (h) => h.trim().toLowerCase(),
+        },
+      );
       if (
         csv.errors.length ||
         !csv.data.length ||
         csv.data.length > 5000 ||
-        csv.meta.fields?.join(",") !== "product_id,cost_mdl,extra_mdl"
+        ![
+          "product_id,cost_mdl,extra_mdl",
+          "product_id,cost_mdl,extra_mdl,stock",
+        ].includes(
+          (csv.meta.fields || [])
+            .slice()
+            .sort(
+              (a, b) =>
+                ["product_id", "cost_mdl", "extra_mdl", "stock"].indexOf(a) -
+                ["product_id", "cost_mdl", "extra_mdl", "stock"].indexOf(b),
+            )
+            .join(","),
+        )
       )
         throw Error(
           "Verifică antetul, separatorul și limita de 5.000 de rânduri.",
@@ -239,6 +292,15 @@ export default function Procurement({
           p = products.get(id),
           a = cents(r.cost_mdl),
           b = cents(r.extra_mdl);
+        if (r.stock?.trim()) {
+          const n = Number(r.stock);
+          if (
+            !/^(?:-1|[0-9]+)$/.test(r.stock.trim()) ||
+            !Number.isSafeInteger(n)
+          )
+            bad.push("Stoc invalid pe rândul " + (i + 2));
+          else stockMap.set(id, n);
+        }
         if (
           !/^\d+$/.test(r.product_id.trim()) ||
           !p ||
@@ -267,7 +329,11 @@ export default function Procurement({
         seen.add(id);
       });
       issues(bad);
-      if (!bad.length) preview(rows);
+      if (!bad.length) {
+        setStocks(stockMap);
+        auto(false);
+        preview(rows);
+      }
     } catch (e) {
       issues([(e as Error).message]);
     } finally {
@@ -579,11 +645,14 @@ export default function Procurement({
             <div className="pc-block">
               <h3>Import costuri · {supplier.name}</h3>
               <p>
-                CSV cu product_id, cost_mdl, extra_mdl. Completează 0 pentru
-                costuri suplimentare inexistente. Salvează produsele în catalog
-                înainte de import. extra_mdl include transportul, montajul,
-                publicitatea și alte costuri. Dacă modifici totalul în CSV,
-                întreaga sumă trece la alte costuri.
+                Excel XLSX sau CSV cu product_id, cost_mdl, extra_mdl. Coloana
+                opțională stock înlocuiește stocul magazinului pentru ID-urile
+                indicate. Gol păstrează stocul, 0 indisponibil, -1 de confirmat.
+                Folosește ID-urile NovaMobil. Completează 0 pentru costuri
+                suplimentare inexistente. Salvează produsele în catalog înainte
+                de import. extra_mdl include transportul, montajul, publicitatea
+                și alte costuri. Dacă modifici totalul în CSV, întreaga sumă
+                trece la alte costuri.
               </p>
               <div className="pc-row">
                 <a
@@ -591,7 +660,7 @@ export default function Procurement({
                   href={
                     "data:text/csv;charset=utf-8," +
                     encodeURIComponent(
-                      "product_id,cost_mdl,extra_mdl\n" +
+                      "product_id,cost_mdl,extra_mdl,stock\n" +
                         content.products
                           .map((p) =>
                             [
@@ -602,6 +671,7 @@ export default function Procurement({
                               saved.has(p.id)
                                 ? saved.get(p.id)!.extra_bani / 100
                                 : 0,
+                              "",
                             ].join(","),
                           )
                           .join("\n"),
@@ -610,10 +680,49 @@ export default function Procurement({
                 >
                   Descarcă model cu ID-uri
                 </a>
+                <button
+                  type="button"
+                  disabled={!costs.length}
+                  onClick={() => {
+                    issues([]);
+                    setStocks(new Map());
+                    auto(true);
+                    preview(
+                      costs
+                        .filter(
+                          (c) =>
+                            products.get(c.product_id)?.title ===
+                            c.product_title,
+                        )
+                        .map(
+                          ({
+                            supplier_id,
+                            product_id,
+                            product_title,
+                            purchase_bani,
+                            extra_bani,
+                            transport_bani,
+                            assembly_bani,
+                            ads_bani,
+                          }) => ({
+                            product_id,
+                            product_title,
+                            purchase_bani,
+                            extra_bani,
+                            transport_bani,
+                            assembly_bani,
+                            ads_bani,
+                          }),
+                        ),
+                    );
+                  }}
+                >
+                  Recalculează din costurile salvate
+                </button>
                 <input
                   aria-label="Fișier de costuri"
                   type="file"
-                  accept=".csv"
+                  accept=".csv,.xlsx"
                   onChange={(e) => {
                     const f = e.target.files?.[0];
                     if (f) void read(f);
@@ -631,6 +740,30 @@ export default function Procurement({
               )}
               {batch.length > 0 && (
                 <>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={pricing}
+                      onChange={(e) => auto(e.target.checked)}
+                    />
+                    Calculează prețurile de vânzare cu marja țintă
+                  </label>
+                  {pricing && (
+                    <label>
+                      Marjă pentru lot (%)
+                      <input
+                        name="batchMargin"
+                        value={goal}
+                        onChange={(e) => setGoal(e.target.value)}
+                      />
+                    </label>
+                  )}
+                  <p>
+                    {stocks.size} stocuri de înlocuit. Prețurile se rotunjesc în
+                    sus la leu și includ efectul reducerii din catalog.
+                    Costurile se salvează imediat la aplicare, iar prețurile și
+                    stocurile intră în schiță.
+                  </p>
                   <p>
                     {batch.length} rânduri ·{" "}
                     {batch.filter((x) => saved.has(x.product_id)).length}{" "}
@@ -654,11 +787,35 @@ export default function Procurement({
                             )
                           : "Nou"}{" "}
                         → {ron(x.purchase_bani + x.extra_bani)}
+                        {pricing && (
+                          <strong>
+                            {" "}
+                            · Preț de listă {
+                              products.get(x.product_id)?.price
+                            }{" "}
+                            → {proposed(x)} MDL
+                          </strong>
+                        )}
+                        {stocks.has(x.product_id) && (
+                          <strong>
+                            {" "}
+                            · Stoc {
+                              products.get(x.product_id)?.stockCount
+                            } → {stocks.get(x.product_id)}
+                          </strong>
+                        )}
                       </p>
                     ))}
                   </div>
                   <div className="pc-row">
-                    <button className="green" onClick={() => saveCosts(batch)}>
+                    <button
+                      className="green"
+                      disabled={
+                        pricing &&
+                        batch.some((x) => !Number.isSafeInteger(proposed(x)))
+                      }
+                      onClick={apply}
+                    >
                       Aplică importul
                     </button>
                     <button onClick={() => preview([])}>
