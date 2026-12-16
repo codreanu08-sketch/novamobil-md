@@ -8,7 +8,19 @@ export function proxy(request: NextRequest) {
   // These endpoints have their own ADMIN_TOKEN check. A custom Authorization
   // header here would replace the browser's Basic Auth header and loop prompts.
   if (isAdminApi) return NextResponse.next();
-  if (process.env.PUBLIC_SITE === "true" && !isAdminPage)
+  if (process.env.PUBLIC_DEMO === "true" && !isAdminPage) {
+    const browsing = request.method === "GET" || request.method === "HEAD";
+    const storefront = /^(?:[/]|[/](?:ro|ru)(?:[/].*)?|[/](?:robots[.]txt|sitemap[.]xml))$/.test(path);
+    const catalogAsset = path.startsWith("/brand/") || /^[/](?:interior|d?\d+)[.]webp$/.test(path);
+    if (browsing && (storefront || catalogAsset)) return NextResponse.next();
+    if (!browsing && path.startsWith("/api/")) {
+      return NextResponse.json(
+        { error: "Previzualizare publică: comenzile și mesajele sunt dezactivate. / Публичный просмотр: заказы и сообщения отключены." },
+        { status: 403, headers: { "Cache-Control": "no-store" } },
+      );
+    }
+  }
+  if (process.env.PUBLIC_DEMO !== "true" && process.env.PUBLIC_SITE === "true" && !isAdminPage)
     return NextResponse.next();
   const expectedPassword = process.env.PREVIEW_PASSWORD;
   if (!expectedPassword) {

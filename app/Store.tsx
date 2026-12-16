@@ -55,12 +55,14 @@ export default function Store({
   product,
   category,
   offline = false,
+  previewOnly = false,
 }: {
   data: Catalog;
   initial: string;
   product: number | null;
   category?: number;
   offline?: boolean;
+  previewOnly?: boolean;
 }) {
   const {
     products: all,
@@ -104,6 +106,11 @@ export default function Store({
           100,
       );
   const { fav, cmp, recent, bag } = prefs;
+  const spotlight = Array.from(new Map(
+    [get(0), get(1), ...all]
+      .filter((item): item is P => Boolean(item) && item.stockCount !== 0)
+      .map(item => [item.id, item]),
+  ).values()).slice(0, 2);
   const [sharedComparison, setSharedComparison]=state<number[]|null>(null);
   useEffect(()=>{
     if(panel!=="cmp" && sharedComparison!==null)setSharedComparison(null);
@@ -771,7 +778,7 @@ export default function Store({
       : "/brand/" + s + ".svg";
   const logo = (
     <button className="logo" onClick={() => go(null)}>
-      <img src={asset("nova")} alt="NovaMobil.md" />
+      <img src={offline ? asset("nova") : "/brand/nova-salvie.webp"} alt="NovaMobil.md" width={480} height={320} />
     </button>
   );
   const scope=filter.length?filter.map(get).filter(Boolean):all;
@@ -791,7 +798,9 @@ export default function Store({
           ? price(b) - price(a)
           : 0,
     );
-  const demo = t(
+  const demo = previewOnly
+    ? t("Previzualizare publică · Nu preluăm comenzi|Публичный просмотр · Заказы не принимаются")
+    : t(
     "Demo · Produse, imagini și prețuri ilustrative|Демо · Примеры товаров, изображений и цен",
   );
   return (
@@ -970,7 +979,7 @@ export default function Store({
         )}
       </header>
       <main
-        className="wrap"
+        className="wrap salvie-storefront"
         onClick={() => {
           if (["menu", "find"].includes(panel)) clear();
         }}
@@ -1162,7 +1171,7 @@ export default function Store({
                   </span>
                   <b>{money(total)}</b>
                 </button>
-                {!offline&&ready&&p.stockCount!==0&&<CallRequest key={summary} summary={summary} id={p.id} t={t}/>}
+                {!offline&&!previewOnly&&ready&&p.stockCount!==0&&<CallRequest key={summary} summary={summary} id={p.id} t={t}/>}
                 <Delivery zones={data.deliveryZones??[]} value={destination} change={setDestination} total={total} ru={ru}/>
                 {!isBed && (
                   <button className="kit-quote" onClick={() => show("quote")}>
@@ -1218,8 +1227,9 @@ export default function Store({
           <>
             {!current && (
               <>
+                <div className="salvie-front" data-featured={spotlight.length > 0}>
                 {hero && (
-                  <section className="hero">
+                  <section className="hero" aria-label={t("Vitrina NovaMobil|Витрина NovaMobil")}>
                     <article>
                       <small>
                         {t(
@@ -1283,6 +1293,40 @@ export default function Store({
                     </div>
                   </section>
                 )}
+                {spotlight.length > 0 && (
+                  <section className="salvie-featured" aria-labelledby="salvie-featured-title">
+                    <h2 id="salvie-featured-title">{t("În prim-plan|В центре внимания")}</h2>
+                    <div className="salvie-featured-grid">
+                      {spotlight.map(item => (
+                        <div className="salvie-featured-card" key={item.id}>
+                          <a className="salvie-featured-image" href={link(item.id)} onClick={event => {
+                            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                            event.preventDefault();
+                            go(item.id);
+                          }}>
+                            <img src={item.image} alt={t(item.title)} loading="lazy" />
+                          </a>
+                          <button className="salvie-favorite" type="button"
+                            aria-pressed={fav.includes(item.id)}
+                            aria-label={t("Favorite|Избранное") + ": " + t(item.title)}
+                            onClick={() => toggle("fav", item.id)}>
+                            <Heart size={17} aria-hidden="true" />
+                          </button>
+                          <div className="salvie-featured-info">
+                            <small>{t(cats.find(c => c.id === item.category)?.title || "")}</small>
+                            <a href={link(item.id)} onClick={event => {
+                              if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                              event.preventDefault();
+                              go(item.id);
+                            }}>{t(item.title)}</a>
+                            <b>{money(price(item))}</b>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+                )}
+                </div>
                 <div className="service-strip">
                   <button onClick={() => show("info")}>
                     <Truck />
@@ -1693,7 +1737,7 @@ export default function Store({
           <button onClick={()=>window.scrollTo(0,0)}>{t("Sus în pagină|Наверх")} ↑</button>
           <small>{demo}</small>
           <div>
-            <Analytics lang={lang} productId={id} enabled={!offline} />
+            <Analytics lang={lang} productId={id} enabled={!offline && !previewOnly} />
             <button onClick={() => go(id, ru ? "ro" : "ru")}>RO / RU</button>
           </div>
         </div>
@@ -1776,7 +1820,7 @@ export default function Store({
               <a href={"mailto:" + contact.email}>{contact.email}</a>
             )}
             {panel === "quote" &&
-              (offline ? (
+              (previewOnly ? <p>{demo}</p> : offline ? (
                 <p>
                   {t(
                     "Cererile sunt disponibile online.|Заявки доступны онлайн.",
@@ -1803,7 +1847,7 @@ export default function Store({
                   }
                 />
               ))}
-            {panel === "contact" && !offline && (
+            {panel === "contact" && !offline && !previewOnly && (
               <ContactForm lang={lang} productId={id} />
             )}
             {panel === "privacy" &&
@@ -1925,7 +1969,7 @@ export default function Store({
                       )}
                     </h3>
                     <Sales {...salesProps}/>
-                    <CheckoutForm zones={data.deliveryZones??[]} destination={destination} change={setDestination}
+                    {previewOnly ? <p role="status">{demo}</p> : <CheckoutForm zones={data.deliveryZones??[]} destination={destination} change={setDestination}
                       cart={bag}
                       estimatedTotal={bag.reduce(
                         (total, line) => total + price(get(line.id)) * line.n,
@@ -1936,7 +1980,7 @@ export default function Store({
                         N(receipt);setDestination(initialDestination);
                         save((current) => ({ ...current, bag: [] }))
                       }}
-                    />
+                    />}
                   </>
                 )}
               </>
