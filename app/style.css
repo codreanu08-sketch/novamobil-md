@@ -2955,3 +2955,9 @@ body:has(.salvie-storefront) #inspire button.emerald-action {
 .nm-help nav{display:grid;gap:0;padding:0}
 .nm-help nav a{justify-content:space-between;text-decoration:none;padding:13px 0;border-top:1px solid #dce5e7;flex-wrap:nowrap}
 @media(max-width:800px){.nm-layout{grid-template-columns:100%;gap:24px}.nm-guide-links{display:grid;gap:14px}.nm-help{padding:18px}.nm-guide h2,.nm-guide summary{font-size:17px}}
+.ops .pc-block{margin-top:14px;overflow-wrap:anywhere}
+.ops button,.ops fieldset,.ops form,.ops textarea{min-width:0;max-width:100%;white-space:normal}
+.ops .pc-row{margin-block:12px}
+.ops .pc-row button{border:1px solid #dae6e1;border-radius:9px;padding:10px 14px}
+.ops .pc-row button[aria-pressed=true]{background:#007a53;color:white}
+.ops form fieldset{border:0;padding:0;margin:0}
