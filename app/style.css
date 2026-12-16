@@ -2566,3 +2566,65 @@ a.category-tile,a.nav-category {text-decoration:none;cursor:pointer;text-align:c
  .overlay .compare-panel:has(.compare-scroll thead th:nth-child(2):last-child) {width:min(660px,100%)}
  .compare-open img {height:clamp(98px,19dvh,190px)}
 }
+
+/* NovaMobil · Salvie nordică / structura 05. */
+:root:has(.salvie-storefront) {
+  --g: #254237;
+  --a: #386151;
+  --s: #f1f5ee;
+  --b: #dce7db;
+  --accent: #a9bba7;
+}
+body:has(.salvie-storefront) { background: #f8faf7; }
+header:has(+ .salvie-storefront) .logo img,
+footer .logo img[src="/brand/nova-salvie.webp"] {
+  width: clamp(96px, 11vw, 150px);
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+.salvie-front { display: grid; grid-template-columns: minmax(0,1.1fr) minmax(0,.9fr); gap: 16px; align-items: stretch; }
+.salvie-front[data-featured=false], .salvie-front:not(:has(.hero)) { grid-template-columns: minmax(0,1fr); }
+.salvie-front .hero {
+  position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0,1fr);
+  min-height: 305px; overflow: hidden; border-radius: 12px; margin: 0;
+  align-content: center; color: white; background: #254237;
+}
+.salvie-front .hero-photo { position: absolute; inset: 0; display: block; z-index: -1; }
+.salvie-front .hero-photo img { width: 100%; height: 100%; object-fit: cover; object-position: center; aspect-ratio: auto; }
+.salvie-front .hero-photo::after { position: absolute; inset: 0; background: linear-gradient(90deg,#101f18ed,#10241c9c 54%,#10241c25); content: ""; }
+.salvie-front .hero article { position: relative; grid-column: 1; width: 100%; padding: 24px 24px 46px; pointer-events: none; }
+.salvie-front .hero article button { pointer-events: auto; }
+.salvie-front .hero article :is(small, span, p, b) { color: #fffdf5; }
+.salvie-front .hero article h1 { color: white; font-size: clamp(28px,3.5vw,48px); max-width: 16ch; margin: 9px 0; }
+.salvie-front .hero article p { margin: 10px 0 12px; }
+.salvie-front .hero article .green { background: #edf4ea; color: #234337; }
+.salvie-front .hero .arrows { bottom: 8px; top: auto; }
+.salvie-front .hero .campaign-tabs { bottom: 12px; z-index: 2; }
+.salvie-featured { min-width: 0; background: #e4ede3; border: 1px solid #dce7db; border-radius: 12px; padding: 13px; }
+.salvie-featured h2 { margin: 0 0 10px; font-size: clamp(18px,2vw,24px); }
+.salvie-featured-grid { display:grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+.salvie-featured-card { min-width: 0; position: relative; background: #fff; border: 1px solid #dce7db; border-radius: 8px; overflow: hidden; }
+.salvie-featured-image { display:block; }
+.salvie-featured-image img { display:block; width:100%; height: clamp(115px,13vw,188px); object-fit:cover; }
+.salvie-featured-info { padding: 9px 10px 11px; display:grid; gap: 3px; }
+.salvie-featured-info small { color: #52635a; font-size: 11px; }
+.salvie-featured-info a { color: var(--g); font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+.salvie-featured-info b { color: var(--a); font-size: 14px; }
+.salvie-favorite { position:absolute; right:7px; top:7px; display:grid; place-items:center; width:34px; height:34px; border-radius:50%; color:#254237; background:#fff; }
+.salvie-favorite[aria-pressed=true] svg { fill: currentColor; }
+@media(max-width: 760px) {
+  .salvie-front { grid-template-columns: minmax(0,1fr); gap: 9px; }
+  .salvie-front .hero { min-height: 224px; }
+  .salvie-front .hero article { padding: 16px 16px 53px; }
+  .salvie-front .hero article span { font-size: 12px; }
+  .salvie-front .hero article h1 { font-size: clamp(26px,6.7vw,34px); }
+  .salvie-front .hero article p { margin: 5px 0 8px; }
+  .salvie-featured { padding: 9px; }
+  .salvie-featured h2 { margin-bottom: 7px; }
+  .salvie-featured-image img { height: clamp(92px,25vw,145px); }
+  .salvie-featured-info { padding: 6px 7px 8px; }
+  .salvie-featured-info a { font-size: 13px; }
+  .salvie-featured-info b { font-size: 12px; }
+}

@@ -104,6 +104,11 @@ export default function Store({
           100,
       );
   const { fav, cmp, recent, bag } = prefs;
+  const spotlight = Array.from(new Map(
+    [get(0), get(1), ...all]
+      .filter((item): item is P => Boolean(item) && item.stockCount !== 0)
+      .map(item => [item.id, item]),
+  ).values()).slice(0, 2);
   const [sharedComparison, setSharedComparison]=state<number[]|null>(null);
   useEffect(()=>{
     if(panel!=="cmp" && sharedComparison!==null)setSharedComparison(null);
@@ -771,7 +776,7 @@ export default function Store({
       : "/brand/" + s + ".svg";
   const logo = (
     <button className="logo" onClick={() => go(null)}>
-      <img src={asset("nova")} alt="NovaMobil.md" />
+      <img src={offline ? asset("nova") : "/brand/nova-salvie.webp"} alt="NovaMobil.md" width={480} height={320} />
     </button>
   );
   const scope=filter.length?filter.map(get).filter(Boolean):all;
@@ -970,7 +975,7 @@ export default function Store({
         )}
       </header>
       <main
-        className="wrap"
+        className="wrap salvie-storefront"
         onClick={() => {
           if (["menu", "find"].includes(panel)) clear();
         }}
@@ -1218,8 +1223,9 @@ export default function Store({
           <>
             {!current && (
               <>
+                <div className="salvie-front" data-featured={spotlight.length > 0}>
                 {hero && (
-                  <section className="hero">
+                  <section className="hero" aria-label={t("Vitrina NovaMobil|Витрина NovaMobil")}>
                     <article>
                       <small>
                         {t(
@@ -1283,6 +1289,40 @@ export default function Store({
                     </div>
                   </section>
                 )}
+                {spotlight.length > 0 && (
+                  <section className="salvie-featured" aria-labelledby="salvie-featured-title">
+                    <h2 id="salvie-featured-title">{t("În prim-plan|В центре внимания")}</h2>
+                    <div className="salvie-featured-grid">
+                      {spotlight.map(item => (
+                        <div className="salvie-featured-card" key={item.id}>
+                          <a className="salvie-featured-image" href={link(item.id)} onClick={event => {
+                            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                            event.preventDefault();
+                            go(item.id);
+                          }}>
+                            <img src={item.image} alt={t(item.title)} loading="lazy" />
+                          </a>
+                          <button className="salvie-favorite" type="button"
+                            aria-pressed={fav.includes(item.id)}
+                            aria-label={t("Favorite|Избранное") + ": " + t(item.title)}
+                            onClick={() => toggle("fav", item.id)}>
+                            <Heart size={17} aria-hidden="true" />
+                          </button>
+                          <div className="salvie-featured-info">
+                            <small>{t(cats.find(c => c.id === item.category)?.title || "")}</small>
+                            <a href={link(item.id)} onClick={event => {
+                              if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                              event.preventDefault();
+                              go(item.id);
+                            }}>{t(item.title)}</a>
+                            <b>{money(price(item))}</b>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+                )}
+                </div>
                 <div className="service-strip">
                   <button onClick={() => show("info")}>
                     <Truck />
