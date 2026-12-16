@@ -2961,3 +2961,9 @@ body:has(.salvie-storefront) #inspire button.emerald-action {
 .ops .pc-row button{border:1px solid #dae6e1;border-radius:9px;padding:10px 14px}
 .ops .pc-row button[aria-pressed=true]{background:#007a53;color:white}
 .ops form fieldset{border:0;padding:0;margin:0}
+.nm-reports .nm-bars{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px}
+.nm-reports .nm-bars button{display:grid;gap:6px;color:#102e50;font-size:12px;padding:0;min-width:0;text-align:center;justify-content:stretch;min-height:200px;background:transparent;border:0}
+.nm-bars span{display:block;height:178px;background:#f5f8fa;position:relative}
+.nm-bars i{position:absolute;left:10%;right:10%;min-height:2px;border-radius:4px}
+.nm-reports .nm-bars button[aria-pressed=true] span{background:#d8f3e7}
+.nm-reports article{padding-top:12px;border-top:1px solid #e5eaf0}

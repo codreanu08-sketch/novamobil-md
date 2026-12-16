@@ -2,6 +2,7 @@
 import { useState } from "react";
 import InlineHomeEditor from "../InlineHomeEditor";
 import DeliveryEditor from "./DeliveryEditor";
+import Reports from "./Reports";
 import Operations from "./Operations";
 import Orders from "./Orders";
 import GalleryEditor from "./GalleryEditor";
@@ -16,7 +17,7 @@ import Procurement from "./Procurement";
 import { seed } from "../data";
 
 const tabs = [
-  ["analytics", "Statistici"],
+  ["analytics", "Statistici"],["reports","Rapoarte"],
   ["products", "Produse"],
   ["procurement","Furnizori și marje"],
   ["categories", "Categorii"],
@@ -396,6 +397,7 @@ export default function Admin() {
             </section>
           )}
 
+          {tab==="reports"&&<Reports token={token} content={content}/>}
           {tab==="operations"&&<Operations token={token} orders={data.orders||[]}/>}
           {tab==="leads"&&<Crm leads={data.leads||[]} token={token} change={lead=>setData((d:any)=>({...d,leads:[lead,...(d.leads||[]).filter((x:any)=>x.id!==lead.id)]}))} quote={x=>{chooseClient(x);setTab("quote")}}/>}
           {tab==="quote"&&<Quote content={content} client={client} demo={!token||document.documentElement.dataset.demo==="true"}/>}
@@ -492,7 +494,7 @@ export default function Admin() {
             <Orders key={tab} clients={tab === "clients"} rows={data.orders || []} send={send} />
           )}
 
-          {!(tab==="operations" || tab === "quote" || tab === "delivery" || tab === "procurement" || tab === "analytics" || tab === "leads" || tab === "orders" || tab === "clients" || tab === "coupons" || tab === "abandonedCarts" || tab === "privacy") && (
+          {!(tab==="reports" || tab==="operations" || tab === "quote" || tab === "delivery" || tab === "procurement" || tab === "analytics" || tab === "leads" || tab === "orders" || tab === "clients" || tab === "coupons" || tab === "abandonedCarts" || tab === "privacy") && (
             <section className="admin-section">
               <div className="admin-heading">
                 <div><h2>{tabs.find(([key]) => key === tab)?.[1]}</h2><p>Texte bilingve: Română|Русский.</p></div>

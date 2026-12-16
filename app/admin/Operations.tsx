@@ -371,6 +371,7 @@ function Editor({
       purchases: [
         ...form.purchases,
         {
+          productId: Number.isSafeInteger(x?.id) ? x.id : undefined,
           supplier: c?.supplier_id || "",
           item: x ? label(x).slice(0, 300) : "",
           qty: Number(x?.quantity || x?.qty || 1),
@@ -576,7 +577,13 @@ function Editor({
                 <select
                   value={p.state}
                   onChange={(e) =>
-                    change(i, { state: e.target.value as Purchase["state"] })
+                    change(i, {
+                      state: e.target.value as Purchase["state"],
+                      received:
+                        e.target.value === "Recepționată"
+                          ? p.received || today()
+                          : "",
+                    })
                   }
                 >
                   {states.map((s) => (
@@ -591,6 +598,40 @@ function Editor({
                   value={p.due}
                   onChange={(e) => change(i, { due: e.target.value })}
                 />
+              </label>
+              {p.state === "Recepționată" && (
+                <label>
+                  Recepționată la
+                  <input
+                    type="date"
+                    max={today()}
+                    value={p.received || ""}
+                    onChange={(e) => change(i, { received: e.target.value })}
+                  />
+                </label>
+              )}
+              <label>
+                Asociere în raport
+                <select
+                  value={p.productId ?? ""}
+                  onChange={(e) =>
+                    change(i, {
+                      productId:
+                        e.target.value === ""
+                          ? undefined
+                          : Number(e.target.value),
+                    })
+                  }
+                >
+                  <option value="">Neasociat</option>
+                  {items(o)
+                    .filter((x) => Number.isSafeInteger(x.id))
+                    .map((x, n) => (
+                      <option key={n} value={x.id}>
+                        #{x.id} · {label(x)}
+                      </option>
+                    ))}
+                </select>
               </label>
               <b>{money(p.qty * p.unit)}</b>
               <button
