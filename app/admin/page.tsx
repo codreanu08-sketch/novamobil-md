@@ -26,7 +26,7 @@ const tabs = [
   ["subcategories", "Subcategorii"],
   ["delivery","Livrare și montaj"],
   ["orders", "Comenzi"],["operations","Operațiuni"],
-  ["leads", "CRM · Mesaje"],["quote","Oferte PDF"],
+  ["leads", "Sales Center · CRM"],["quote","Oferte PDF"],
   ["discounts", "Reduceri"],
   ["coupons", "Cupoane"],
   ["abandonedCarts", "Coșuri abandonate"],
