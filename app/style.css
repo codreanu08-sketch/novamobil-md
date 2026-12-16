@@ -2673,13 +2673,13 @@ body:has(.salvie-storefront) .galerie-nav > button.green {
   height: 44px;
   flex: 0 0 auto;
   padding-inline: clamp(12px, 2vw, 24px);
-  background: #174734;
+  background: linear-gradient(180deg, #087454, #07523f);
   color: white;
   border-radius: 7px;
   font: 700 16px/1.2 "Manrope Variable", sans-serif;
 }
 body:has(.salvie-storefront) .galerie-nav > button.green:is(:hover, [aria-expanded="true"]) {
-  background: #103a29;
+  background: linear-gradient(180deg, #086348, #064a38);
   color: white;
 }
 body:has(.salvie-storefront) .galerie-nav .nav-category {
