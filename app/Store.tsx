@@ -1,6 +1,7 @@
 "use client";
-import { useState as state, useEffect } from "react";
+import { useState as state, useEffect, useRef } from "react";
 import {
+  Check,
   Eye,
   Home,
   BadgePercent,
@@ -111,6 +112,33 @@ export default function Store({
       .filter((item): item is P => Boolean(item) && item.stockCount !== 0)
       .map(item => [item.id, item]),
   ).values()).slice(0, 2);
+  const nav = useRef<HTMLElement>(null);
+  const confirmationTimeout = useRef<number | undefined>(undefined);
+  const [navHover, setNavHover] = state<number>();
+  const [navFocus, setNavFocus] = state<number>();
+  const [detailPreview, setDetailPreview] = state<string | null>(null);
+  const [added, setAdded] = state<{ key: number; item: number } | null>(null);
+  const addSequence = useRef(0);
+  useEffect(() => () => window.clearTimeout(confirmationTimeout.current), []);
+  useEffect(() => {
+    const root = nav.current;
+    if (!root) return;
+    const measure = () => {
+      const target = [...root.querySelectorAll<HTMLElement>(".nav-category")].find(
+        (link) => link.dataset.category === String(navFocus ?? navHover),
+      ) ?? root.querySelector<HTMLElement>(".nav-category.is-selected");
+      root.dataset.indicator = target ? "visible" : "hidden";
+      if (target) {
+        root.style.setProperty("--galerie-nav-x", (target.offsetLeft + 6) + "px");
+        root.style.setProperty("--galerie-nav-w", Math.max(0, target.offsetWidth - 12) + "px");
+      }
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(root);
+    root.querySelectorAll(".nav-category").forEach((link) => observer.observe(link));
+    return () => observer.disconnect();
+  }, [navFocus, navHover, selectedCategory, id, lang, filter, all]);
   const [sharedComparison, setSharedComparison]=state<number[]|null>(null);
   useEffect(()=>{
     if(panel!=="cmp" && sharedComparison!==null)setSharedComparison(null);
@@ -530,6 +558,9 @@ export default function Store({
     if (!updated) { show("bag"); return; }
     save({ ...prefs, bag: updated });
     N("");
+    setAdded({ key: ++addSequence.current, item: parts[0].item.id });
+    window.clearTimeout(confirmationTimeout.current);
+    confirmationTimeout.current = window.setTimeout(() => setAdded(null), 2400);
     show("bag");
   }
   const salesProps = {
@@ -609,12 +640,22 @@ export default function Store({
       </div>
     );
   }
+  function textureButton(surface: "grid" | "featured", item: P) {
+    const key = surface + ":" + item.id;
+    const active = detailPreview === key;
+    return <button type="button" className="galerie-texture-toggle"
+      aria-pressed={active}
+      aria-label={t("Detaliu de material|Детали материала") + ": " + t(item.title)}
+      onClick={() => setDetailPreview((prev) => prev === key ? null : key)}>
+      {t("Detaliu|Детали")}
+    </button>;
+  }
   function cards(arr: P[]) {
     return (
       <div className="cards">
         {arr.map((a) => (
           <div className="card" key={a.id}>
-            <div className="photo">
+            <div className="photo galerie-duo" data-detail={detailPreview === "grid:" + a.id}>
               <a
                 href={link(a.id)}
                 onClick={(e) => {
@@ -623,8 +664,9 @@ export default function Store({
                 }}
               >
                 <img loading="lazy" src={a.image} alt={t(a.title)} />
-                <img loading="lazy" src={a.detail} alt="" />
+                {a.detail && a.detail !== a.image && <img className="galerie-texture" loading="lazy" src={a.detail} alt="" />}
               </a>
+              {a.detail && a.detail !== a.image && textureButton("grid", a)}
               {price(a)<a.price && <span className="saving">−{money(a.price-price(a))}</span>}
               {tools(a)}
               <button
@@ -659,7 +701,8 @@ export default function Store({
               >
                 <ShoppingBag size={18} />
                 <span className="basket-caption">
-                  {configured(a) ? t("Alege|Выбрать") : t("În coș|В корзину")}
+                  {added?.item === a.id ? t("Adăugat ✓|Добавлено ✓") :
+                    configured(a) ? t("Alege|Выбрать") : t("În coș|В корзину")}
                 </span>
               </button>
             </div>
@@ -879,9 +922,12 @@ export default function Store({
             </button>
           ))}
         </div>
-        <nav>
+        <nav ref={nav} className="galerie-nav" aria-label={t("Categorii mobilier|Категории мебели")}
+          onPointerLeave={() => setNavHover(undefined)}>
           <button
             className="green"
+            aria-expanded={panel === "menu"}
+            onPointerEnter={() => setNavHover(undefined)}
             onClick={() => show(panel === "menu" ? "" : "menu")}
           >
             <Menu />
@@ -899,7 +945,13 @@ export default function Store({
                     ? "nav-category is-selected"
                     : "nav-category"
                 }
+                data-category={c.id}
                 aria-current={current?.id === c.id ? "page" : undefined}
+                onPointerEnter={(event) => {
+                  if (event.pointerType !== "touch") setNavHover(c.id);
+                }}
+                onFocus={() => setNavFocus(c.id)}
+                onBlur={() => setNavFocus(undefined)}
                 onClick={(event) => {
                   if (offline) {
                     event.preventDefault();
@@ -926,6 +978,7 @@ export default function Store({
               {t("Oferte|Акции")}
             </button>
           )}
+          <span className="galerie-nav-line" aria-hidden="true" />
         </nav>
         {panel === "menu" && (
           <div className="catalog">
@@ -1011,7 +1064,8 @@ export default function Store({
                     show("zoom");
                   }}
                 >
-                  <img src={pic ? p.detail : p.image} alt={t(p.title)} />
+                  <img className="galerie-detail-photo" key={p.id + ":" + pic}
+                    src={pic && p.detail ? p.detail : p.image} alt={t(p.title)} />
                   <Maximize2 />
                 </button>
                 <div className="flex gap-2 thumbs">
@@ -1163,9 +1217,9 @@ export default function Store({
                   disabled={!ready || extraFull || atLimit(p, size, color)}
                   onClick={() => add(p, size, color, true)}
                 >
-                  <ShoppingBag />
+                  {added?.item === p.id ? <Check aria-hidden="true" /> : <ShoppingBag />}
                   <span>
-                    {extra
+                    {added?.item === p.id ? t("Adăugat|Добавлено") : extra
                       ? t("Adaugă setul|Взять комплект")
                       : t("Adaugă în coș|В корзину")}
                   </span>
@@ -1238,7 +1292,9 @@ export default function Store({
                         )}{" "}
 
                       </small>
-                      <h1>{t(banner.title)}</h1>
+                      <h1>{page === 0 && hero.id === 0 ? <>
+                        {t("Acasă,|Дома,")} <em>{t("în stilul tău.|в твоём стиле.")}</em>
+                      </> : t(banner.title)}</h1>
                       <span>
                         {t(
                           (
@@ -1267,6 +1323,7 @@ export default function Store({
                       go(hero.id);
                     }}>
                     <img
+                      className="galerie-reveal"
                       key={hero.id}
                       fetchPriority="high"
                       src={hero.image}
@@ -1298,14 +1355,18 @@ export default function Store({
                     <h2 id="salvie-featured-title">{t("În prim-plan|В центре внимания")}</h2>
                     <div className="salvie-featured-grid">
                       {spotlight.map(item => (
-                        <div className="salvie-featured-card" key={item.id}>
+                        <div className="salvie-featured-card galerie-duo"
+                          data-detail={detailPreview === "featured:" + item.id} key={item.id}>
                           <a className="salvie-featured-image" href={link(item.id)} onClick={event => {
                             if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
                             event.preventDefault();
                             go(item.id);
                           }}>
                             <img src={item.image} alt={t(item.title)} loading="lazy" />
+                            {item.detail && item.detail !== item.image &&
+                              <img className="galerie-texture" src={item.detail} alt="" loading="lazy" />}
                           </a>
+                          {item.detail && item.detail !== item.image && textureButton("featured", item)}
                           <button className="salvie-favorite" type="button"
                             aria-pressed={fav.includes(item.id)}
                             aria-label={t("Favorite|Избранное") + ": " + t(item.title)}
@@ -1899,6 +1960,11 @@ export default function Store({
             )}
             {panel === "bag" && (
               <>
+                <div className="galerie-cart-status" role="status" aria-atomic="true">
+                  {added && bag.length > 0 && <p key={added.key} className="galerie-added">
+                    <Check size={17} aria-hidden="true" /> {t("Adăugat în coș|Добавлено в корзину")}
+                  </p>}
+                </div>
                 {!bag.length && (note?<p className="checkout-result" role="status">{note}</p>:t("Coșul este gol|Корзина пуста"))}
                 {bag.length >= 30 && (
                   <p role="status">
