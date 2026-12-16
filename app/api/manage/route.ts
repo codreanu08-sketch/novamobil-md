@@ -1,3 +1,4 @@
+import {validGallery} from "../../lib/gallery";
 import {validFeatures} from "../../lib/features";
 import {validZones} from "../../lib/delivery";
 import {validSales} from "../../lib/sales";
@@ -39,6 +40,7 @@ function validCatalog(value: Catalog) {
     value.products.length > 0 &&
     value.products.every(
       (product) =>
+        validGallery(product,src=>!!process.env.SUPABASE_URL&&src.startsWith(supabaseUrl()+"/storage/v1/object/public/novamobil-media/catalog/")&&/^[a-z0-9-]+[.][a-z0-9]+$/i.test(src.split("/catalog/")[1]||"")) &&
         validFeatures(product) && validSales(product,value.products) &&
         product.price > 0 &&
         Number.isSafeInteger(product.stockCount) &&

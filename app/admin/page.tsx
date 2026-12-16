@@ -3,6 +3,8 @@ import { useState } from "react";
 import InlineHomeEditor from "../InlineHomeEditor";
 import DeliveryEditor from "./DeliveryEditor";
 import Orders from "./Orders";
+import GalleryEditor from "./GalleryEditor";
+import {extras} from "../lib/gallery";
 import FeatureEditor from "./FeatureEditor";
 import {validFeatures} from "../lib/features";
 import SalesEditor from "./SalesEditor";
@@ -564,7 +566,7 @@ export default function Admin() {
                     {rowIndex + 1}. #{row.id} {row.title?.split("|")[0] || row.phone || `Produs ${row.product ?? ""}`}
                   </summary>
                   <div className="admin-fields">
-                    {Object.entries(row).filter(([field])=>field!=="sales"&&field!=="features").map(([field, value]) => (
+                    {Object.entries(row).filter(([field])=>field!=="sales"&&field!=="features"&&field!=="gallery").map(([field, value]) => (
                       <label key={field}>
                         {field}
                         {field === "product" && (tab === "banners" || tab === "discounts") ? (
@@ -596,6 +598,12 @@ export default function Admin() {
                       </label>
                     ))}
                   </div>
+                  {tab==="products"&&<GalleryEditor token={token} product={row} change={fn=>{
+                    setData((prev:any)=>{if(!prev)return prev;
+                    const old=prev.content||seed;
+                    return {...prev,content:{...old,products:old.products.map((item:any)=>item.id===row.id?{...item,gallery:fn(extras(item))}:item)}}});
+                    setMsg("Galerie nesalvată");
+                  }}/>}
                   {tab==="products"&&<FeatureEditor product={row} products={rows} title={content.categories.find((c:any)=>c.id===row.category)?.title||""} change={features=>updateRows(rows.map((r:any,i:number)=>i===rowIndex?{...r,features}:r))}/>}
                   {tab==="products"&&<SalesEditor product={row} products={rows} change={sales=>updateRows(rows.map((r:any,i:number)=>i===rowIndex?{...r,sales}:r))}/>}
                   {(tab === "categories" || tab === "banners" || tab === "products") && (

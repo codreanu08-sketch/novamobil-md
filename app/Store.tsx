@@ -20,7 +20,7 @@ import {
   Phone,
   Plus,
   Minus,
-  Maximize2,
+
   Languages,
   SlidersHorizontal,
 } from "lucide-react";
@@ -30,6 +30,8 @@ import {featureOptions,features} from "./lib/features";
 import {Sales,CallRequest} from "./Sales";
 import RoomSets, {type Part} from "./RoomSets";
 import Analytics from "./Analytics";
+import ProductGallery from "./ProductGallery";
+import ContactLinks from "./ContactLinks";
 import ContactForm from "./ContactForm";
 import Delivery from "./Delivery";
 import {initialDestination} from "./lib/delivery";
@@ -214,7 +216,7 @@ export default function Store({
   const [extraColor, setExtraColor] = state(0);
   const [quickSize, fit] = state(0);
   const [quickColor, tint] = state(0);
-  const [magnified, enlarge] = state(false);
+
   const parentCategory = cats.find((c) => c.id === p?.category);
   // Only a size match. The catalog has no certified bed/mattress relationships.
   function dimension(value: string) {
@@ -841,6 +843,7 @@ export default function Store({
           ? price(b) - price(a)
           : 0,
     );
+  const inquiry=p?t("Bună ziua! Aș dori detalii despre|Здравствуйте! Меня интересует")+" "+t(p.title)+" · "+p.sizes.split(";")[size]+" cm · "+t(p.colors.split(";")[color]||"")+" · "+(ready&&!offline?location.origin+link(p.id):""):undefined;
   const demo = previewOnly
     ? t("Previzualizare publică · Nu preluăm comenzi|Публичный просмотр · Заказы не принимаются")
     : t(
@@ -1056,34 +1059,7 @@ export default function Store({
               <strong>{t(p.title)}</strong>
             </div>
             <div className="product">
-              <div>
-                <button
-                  className="zoom"
-                  onClick={() => {
-                    enlarge(false);
-                    show("zoom");
-                  }}
-                >
-                  <img className="galerie-detail-photo" key={p.id + ":" + pic}
-                    src={pic && p.detail ? p.detail : p.image} alt={t(p.title)} />
-                  <Maximize2 />
-                </button>
-                <div className="flex gap-2 thumbs">
-                  {[p.image, p.detail].map((src, i) => (
-                    <button
-                      key={i}
-                      aria-pressed={pic === i}
-                      onClick={() => I(i)}
-                    >
-                      <img
-                        width="86"
-                        src={src}
-                        alt={t("Imagine|Фото") + (i + 1)}
-                      />
-                    </button>
-                  ))}
-                </div>
-              </div>
+              <ProductGallery key={p.id} product={p} index={pic} select={I} expand={()=>show("zoom")} ru={ru} hidden={panel==="zoom"}/>
               <div className="details">
                 <div className="product-title">
                   <h1>{t(p.title)}</h1>
@@ -1233,6 +1209,7 @@ export default function Store({
                     <ArrowRight size={16} />
                   </button>
                 )}
+                <ContactLinks phone={contact.phone} message={inquiry}/>
                 <button className="call-link" onClick={() => show("contact")}>
                   <Phone />
                   {t("Solicită consultanță|Получить консультацию")}
@@ -1779,9 +1756,7 @@ export default function Store({
           </div>
           <div>
             <strong>{t("Asistență|Помощь")}</strong>
-            {contact.phone && (
-              <a href={"tel:" + contact.phone}>{contact.phone}</a>
-            )}
+            <ContactLinks phone={contact.phone} message={inquiry}/>
             {contact.email && (
               <a href={"mailto:" + contact.email}>{contact.email}</a>
             )}
@@ -1825,6 +1800,7 @@ export default function Store({
                   (
                     {
                       quote: "Ofertă personalizată|Персональное предложение",
+                      zoom: "Galerie|Галерея",
                       contact: "Contacte|Контакты",
                       info: "Livrare și montaj|Доставка и сборка",
                       privacy: "Confidențialitate|Конфиденциальность",
@@ -1865,18 +1841,8 @@ export default function Store({
                 </button>
               </div>
             )}
-            {panel === "zoom" && p && (
-              <button
-                className="full-photo"
-                aria-pressed={magnified}
-                onClick={() => enlarge(!magnified)}
-              >
-                <img src={pic ? p.detail : p.image} alt={t(p.title)} />
-              </button>
-            )}
-            {panel === "contact" && contact.phone && (
-              <a href={"tel:" + contact.phone}>{contact.phone}</a>
-            )}
+            {panel==="zoom"&&p&&<ProductGallery product={p} index={pic} select={I} ru={ru} full/>}
+            {panel==="contact"&&<ContactLinks phone={contact.phone} message={inquiry}/>}
             {panel === "contact" && contact.email && (
               <a href={"mailto:" + contact.email}>{contact.email}</a>
             )}
