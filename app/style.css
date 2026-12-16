@@ -3029,3 +3029,40 @@ body:has(.salvie-storefront) .galerie-nav {border-top-color:#e4eaee}
 .room-limit label {font-size:13px}
 .room-limit button {padding:6px;font-size:12px}
 }
+
+/* Product decision panel */
+.product .nm-price-stock,.nm-jump,.nm-jump button,.nm-empty-find button {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.product .nm-price-stock {justify-content:space-between;margin-bottom:14px}
+.nm-price-stock .stock {margin:0;padding:6px 10px;background:#f5f8fa;border-radius:8px;font-weight:600;font-size:13px;color:#465664}
+.nm-price-stock .stock[data-stock="1"] {background:#eaf8f2;color:#006344}
+.nm-price-stock .stock[data-stock="0"] {background:#fff1ed;color:#90350f}
+.details .nm-facts {display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:8px;padding:16px 12px;background:#f5f8fa;border-radius:12px;margin-bottom:4px}
+.nm-facts span {color:#596875;font-size:13px;min-width:0;overflow-wrap:anywhere}
+.nm-facts span+span {border-left:1px solid #d8e1e6;padding-left:10px}
+.nm-facts b {display:block;margin-top:5px;color:#102e50;font-size:15px;line-height:1.4}
+.details .nm-jump {gap:0 18px;margin-bottom:12px;justify-content:space-between}
+.nm-jump button,.nm-empty-find button {color:#00704c;font-size:14px;min-height:44px;font-weight:650;gap:4px}
+.nm-jump button:hover,.nm-measure summary:hover {text-decoration:underline}
+.nm-measure {border-block:1px solid #e5eaf0;color:#102e50;font-size:14px}
+.nm-measure summary {cursor:pointer;padding:14px 0;font-weight:650}
+.nm-measure p,.nm-empty-find p {color:#485d69;line-height:1.55;margin:0 0 14px}
+.nm-empty-find {padding:12px;font-size:14px}
+.product .variant button {min-height:44px}
+@media(min-width:1050px) and (min-height:760px){
+ .product>.media-gallery {position:sticky;top:20px}
+ .product>.media-gallery .media-stage {max-height:calc(100dvh - 190px)}
+}
+@media(max-width:760px){
+ .product {display:flex;flex-direction:column;gap:0}
+ .product .details {display:contents}
+ .product .product-title {order:-1;gap:6px;margin:0 0 12px}
+ .product .product-title h1 {margin:0;font-size:25px;overflow-wrap:anywhere}
+ .product .media-gallery {margin-bottom:14px}
+ .details .nm-facts {padding:12px 9px;gap:5px}
+ .nm-facts span {font-size:12px}
+ .nm-facts b {font-size:13px}
+ .nm-facts span+span {padding-left:6px}
+ .details .nm-jump {gap:0 8px}
+ .nm-jump button {font-size:13px}
+ .product .delivery-box input,.specifications {scroll-margin-bottom:145px}
+}

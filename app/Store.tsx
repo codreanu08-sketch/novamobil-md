@@ -607,6 +607,7 @@ export default function Store({
             a.material,
             a.colors,
             a.sizes,
+            ...features(a).flatMap(f=>/^(nu|нет|no)$/i.test(f.value.split("|")[0].trim())?[]:[f.name,f.value]),
           ].join(" "),
         );
         return words.every((w) => haystack.includes(w));
@@ -850,7 +851,21 @@ export default function Store({
           ? price(b) - price(a)
           : 0,
     );
-  const inquiry=p?t("Bună ziua! Aș dori detalii despre|Здравствуйте! Меня интересует")+" "+t(p.title)+" · "+p.sizes.split(";")[size]+" cm · "+t(p.colors.split(";")[color]||"")+" · "+(ready&&!offline?location.origin+link(p.id):""):undefined;
+  const inquiry=p?[t("Bună ziua! Îmi confirmați disponibilitatea și termenul de livrare pentru selecția mea?|Здравствуйте! Подскажите, пожалуйста, наличие и срок доставки выбранных товаров."),summary,ready&&!offline?location.origin+link(p.id):""].filter(Boolean).join("\n"):undefined;
+  const roomTip = isBed
+    ? "Măsoară locul pentru cadrul întreg, inclusiv tăblia. Confirmă separat dimensiunea saltelei și dacă somiera este inclusă.|Измерьте место под весь каркас с изголовьем. Уточните размер матраса и входит ли основание в комплект."
+    : ({
+      canapele:"Verifică lățimea ușilor și spațiul de trecere. Pentru un model extensibil, cere și dimensiunile în poziție deschisă.|Проверьте ширину дверей и прохода. Для раскладной модели уточните размеры в разложенном виде.",
+      mese:"Măsoară spațiul cu scaunele trase. Confirmă câte scaune încap între picioarele mesei.|Измерьте место с отодвинутыми стульями. Уточните, сколько стульев поместится между ножками стола.",
+      saltele:"Măsoară interiorul cadrului și verifică înălțimea recomandată pentru saltea.|Измерьте каркас изнутри и уточните рекомендуемую высоту матраса.",
+      dulapuri:"Verifică înălțimea tavanului, plinta și spațiul pentru deschiderea ușilor și montaj.|Проверьте высоту потолка, плинтус и место для открывания дверей и сборки."
+    } as Record<string,string>)[normalize(parentCategory?.title.split("|")[0] || "")] ||
+    "Măsoară locul de instalare și cel mai îngust pasaj. Cere dimensiunile coletelor înainte de livrare.|Измерьте место установки и самый узкий проход. Уточните размеры упаковок до доставки.";
+  function jumpToProductInfo(selector:string){
+    const el=document.querySelector<HTMLElement>(selector);
+    el?.focus({preventScroll:true});
+    el?.scrollIntoView({block:"center"});
+  }
   const demo = previewOnly
     ? t("Previzualizare publică · Nu preluăm comenzi|Публичный просмотр · Заказы не принимаются")
     : t(
@@ -910,7 +925,11 @@ export default function Store({
                     {t(a.title)} · {money(price(a))}
                   </button>
                 ))}
-                {!matches.length && t("Niciun rezultat|Ничего не найдено")}
+                {!matches.length && <div className="nm-empty-find">
+                  <b>{t("Niciun rezultat|Ничего не найдено")}</b>
+                  <p>{t("Încearcă doar tipul produsului sau dimensiunea.|Попробуйте указать только тип товара или размер.")}</p>
+                  <button type="button" onClick={()=>show("contact")}><Phone size={17}/>{t("Cere ajutor la alegere|Помощь с выбором")}</button>
+                </div>}
               </div>
             )}
           </form>
@@ -1071,6 +1090,7 @@ export default function Store({
                   <h1>{t(p.title)}</h1>
                   {tools(p)}
                 </div>
+                <div className="nm-price-stock">
                 <div className="price-line">
                   <strong>{money(price(p))}</strong>
                   {price(p) < p.price && <del>{money(p.price)}</del>}
@@ -1080,7 +1100,21 @@ export default function Store({
                     ? p.stockCount + " " + t("buc. în stoc|шт. в наличии")
                     : t(p.stock)}
                 </p>
+                </div>
+                <div className="nm-facts" aria-live="polite">
+                  <span>{t("Dimensiuni|Размеры")}<b>{p.sizes.split(";")[size]} {t("cm|см")}</b></span>
+                  <span>{t("Material|Материал")}<b>{t(p.material)}</b></span>
+                  <span>{t("Culoare|Цвет")}<b>{t(p.colors.split(";")[color])}</b></span>
+                </div>
+                <div className="nm-jump">
+                  <button onClick={()=>jumpToProductInfo(".product .delivery-box input")}>{t("Calculează livrarea|Рассчитать доставку")} <ArrowRight size={15}/></button>
+                  <button onClick={()=>jumpToProductInfo(".specifications")}>{t("Caracteristici|Характеристики")} <ArrowRight size={15}/></button>
+                </div>
                 {choices(p)}
+                <details className="nm-measure" key={p.id}>
+                  <summary>{t("Cum verific dacă încape?|Как проверить, поместится ли мебель?")}</summary>
+                  <p>{t(roomTip)}</p>
+                </details>
                 {isBed && (
                   <section className="bed-kit" aria-labelledby="kit-heading">
                     <h3 id="kit-heading">
@@ -1223,7 +1257,7 @@ export default function Store({
               </div>
             </div>
             {ready&&<Sales {...salesProps} primary={[{item:p,index:size,tone:color},...(extra?[{...extra,tone:fabricIndex}]:[])]}/>}
-            <section className="specifications">
+            <section className="specifications" tabIndex={-1}>
               <h2>{t("Caracteristici|Характеристики")}</h2>
               <dl>
                 {[
