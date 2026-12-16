@@ -32,6 +32,8 @@ export const details = z
           unit: money.positive(),
           state: z.enum(states),
           due: date,
+          productId: z.number().int().nonnegative().optional(),
+          received: date.optional(),
         }),
       )
       .max(100),
