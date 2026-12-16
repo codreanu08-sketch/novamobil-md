@@ -2575,7 +2575,7 @@ a.category-tile,a.nav-category {text-decoration:none;cursor:pointer;text-align:c
   --b: #dce7db;
   --accent: #a9bba7;
 }
-body:has(.salvie-storefront) { background: #f8faf7; }
+body:has(.salvie-storefront) { background: #fff; }
 header:has(+ .salvie-storefront) .logo img,
 footer .logo img[src="/brand/nova-salvie.webp"] {
   width: clamp(96px, 11vw, 150px);
@@ -2602,7 +2602,7 @@ footer .logo img[src="/brand/nova-salvie.webp"] {
 .salvie-front .hero article .green { background: #edf4ea; color: #234337; }
 .salvie-front .hero .arrows { bottom: 8px; top: auto; }
 .salvie-front .hero .campaign-tabs { bottom: 12px; z-index: 2; }
-.salvie-featured { min-width: 0; background: #e4ede3; border: 1px solid #dce7db; border-radius: 12px; padding: 13px; }
+.salvie-featured { min-width: 0; background: #fff; border: 1px solid #dce7db; border-radius: 12px; padding: 13px; }
 .salvie-featured h2 { margin: 0 0 10px; font-size: clamp(18px,2vw,24px); }
 .salvie-featured-grid { display:grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
 .salvie-featured-card { min-width: 0; position: relative; background: #fff; border: 1px solid #dce7db; border-radius: 8px; overflow: hidden; }
