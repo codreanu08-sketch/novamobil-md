@@ -1,5 +1,5 @@
 "use client";
-import Company from "./Company";
+import Company from "./CompanyPage";
 import {companyPath,sections,keys,type Section} from "./company";
 import { useState as state, useEffect, useRef } from "react";
 import {
@@ -782,6 +782,7 @@ export default function Store({
                 }}
               >
                 <img
+                  loading={menu ? "eager" : "lazy"}
                   width={160}
                   height={160}
                   src={
@@ -865,7 +866,7 @@ export default function Store({
             {t("Livrare și montaj|Доставка и сборка")}
           </button>
           <button
-            aria-label={ru ? "Română" : "Русский"}
+            aria-label={ru ? "RO / RU · Română" : "RO / RU · Русский"}
             onClick={() => go(id, ru ? "ro" : "ru")}
           >
             <Languages />
@@ -889,9 +890,8 @@ export default function Store({
           >
             <input
               type="search"
-              placeholder={t(
-                "Caută produse, culori sau dimensiuni|Поиск по названию, цвету или размеру",
-              )}
+              aria-label={t("Caută produse, culori sau dimensiuni|Поиск по названию, цвету или размеру")}
+              placeholder={t("Caută produse…|Поиск товаров…")}
               value={search}
               onFocus={() => show("find")}
               onChange={(e) => {
@@ -922,7 +922,7 @@ export default function Store({
             <button
               key={k}
               className="action"
-              aria-label={t(l)}
+              aria-label={t(l) + ((count > 0 || k === "bag") ? " " + count : "")}
               onClick={() => show(k)}
             >
               <Icon />
@@ -1612,7 +1612,7 @@ export default function Store({
                 );
                 return group.length ? (
                   <button key={v} onClick={() => list(group.map((a) => a.id))}>
-                    <img src={group[0].image} alt="" />
+                    <img loading="lazy" src={group[0].image} alt="" />
                     {t(v)}
                   </button>
                 ) : null;
