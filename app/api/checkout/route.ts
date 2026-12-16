@@ -1,3 +1,5 @@
+import {after} from "next/server";
+import {alertStatus, notifyOrder} from "../../lib/orderAlerts";
 import {estimate,serviceNote} from "../../lib/delivery";
 import { db, catalog } from "../../db";
 import { checkoutRequestSchema } from "../../lib/schemas";
@@ -59,6 +61,18 @@ export async function POST(request: Request) {
       if (message.includes("INVALID_VARIANT") || message.includes("PRODUCT_NOT_FOUND"))
         return Response.json({ error: "Un produs sau o variantă din coș nu mai este disponibilă." }, { status: 409 });
       return Response.json({ error: "Comanda nu a putut fi salvată. Încearcă din nou." }, { status: 503 });
+    }
+    if (data?.orderNumber && alertStatus() === "configured") {
+      const summary = {
+        orderNumber: String(data.orderNumber),
+        total: Number(data.total),
+        units: items.reduce((sum, line) => sum + line.quantity, 0),
+      };
+      try {
+        after(async () => { await notifyOrder(summary); });
+      } catch {
+        console.warn("[orders] Notificarea nu a fost programată.");
+      }
     }
     return Response.json({...data,services:choice?fees:null,estimatedTotal:choice&&fees.total!==null?Number(data.total)+fees.total:null}, { status: 201, headers: { "Cache-Control": "no-store" } });
   } catch (error) {
