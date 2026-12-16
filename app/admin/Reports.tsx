@@ -1,4 +1,5 @@
 "use client";
+import {Target,Compare} from "./Scenarios";
 import { useState, useEffect } from "react";
 import type { Catalog } from "../data";
 import { today, blank } from "../lib/operations";
@@ -329,6 +330,7 @@ export default function Reports({
               <p>Fără obiectiv de vânzări stabilit.</p>
             )}
           </div>
+          <Target sales={monthData.sales} count={monthData.count} unknown={monthData.unknown} target={goal.sales}/>
           <div className="pc-block">
             <h3>Ultimele 12 luni</h3>
             <div className="pc-row">
@@ -394,6 +396,7 @@ export default function Reports({
       )}
       {page === 1 && (
         <div className="pc-block">
+          <Compare offers={offers} names={names} margin={goal.margin}/>
           <h3>Oferte sub {goal.margin / 100}%</h3>
           <p>
             Pragul lunii selectate se aplică prețurilor curente din catalogul
