@@ -1,0 +1,10 @@
+import assert from "node:assert/strict";
+import {plan,scenario} from "../app/admin/profitMath";
+assert.equal(plan(40000000,0,0,30).average,1333334);
+assert.equal(plan(40000000,849000,1,30).needed,47);
+assert.equal(plan(40000000,849000,1,1).average,null);
+assert.equal(plan(40000000,40400000,32,30).gap,0);
+assert.deepEqual(scenario(849000,590000,1500,10,10000),{net:764100,profit:164100,room:49485,ok:true});
+assert.equal(scenario(849000,590000,1500,10,59486).ok,false);
+assert.equal(scenario(849000,590000,1500,10,59485).ok,true);
+assert.equal(scenario(0,0,0,0,0).ok,false);
