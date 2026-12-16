@@ -10,6 +10,9 @@ const input = z.discriminatedUnion("action", [
       id: z.string().uuid().optional(),
       name: z.string().trim().min(1).max(150),
       contact: z.string().trim().max(250),
+      representative: z.string().trim().max(150).optional(),
+      contract_ref: z.string().trim().max(150).optional(),
+      terms: z.string().trim().max(3000).optional(),
       lead_days: z.number().int().min(0).max(3650).nullable(),
     })
     .strict(),
@@ -25,8 +28,15 @@ const input = z.discriminatedUnion("action", [
               product_title: z.string().min(1),
               purchase_bani: amount.min(1),
               extra_bani: amount,
+              transport_bani: amount.default(0),
+              assembly_bani: amount.default(0),
+              ads_bani: amount.default(0),
             })
-            .strict(),
+            .strict()
+            .refine(
+              (r) =>
+                r.transport_bani + r.assembly_bani + r.ads_bani <= r.extra_bani,
+            ),
         )
         .min(1)
         .max(5000),
@@ -78,7 +88,15 @@ export async function POST(req: Request) {
     const client = db();
     if (body.action === "supplier") {
       const { id, name, contact, lead_days } = body;
-      const fields = { name, contact, lead_days, updated_at };
+      const fields = {
+        name,
+        contact,
+        lead_days,
+        representative: body.representative,
+        contract_ref: body.contract_ref,
+        terms: body.terms,
+        updated_at,
+      };
       const table = client.from("nova_suppliers");
       const { data, error } = await (
         id ? table.update(fields).eq("id", id) : table.insert(fields)
