@@ -1,5 +1,6 @@
 import {keys,sections,companyPath} from "../../company";
 import {frames} from "../../lib/gallery";
+import {pack,readListing,listing,priceLookup,pageSize,type Query} from "../../lib/listing";
 import Store from "../../Store";
 import { catalog } from "../../db";
 import { seed } from "../../data";
@@ -9,9 +10,9 @@ export const dynamic = "force-dynamic";
 const previewOnly = process.env.PUBLIC_DEMO === "true";
 const canIndex =
   !previewOnly && process.env.PUBLIC_SITE === "true" && process.env.SITE_INDEXING === "true";
-type Args = { params: Promise<{ lang: string; slug?: string[] }> };
-async function resolve({ params }: Args) {
-  const { lang, slug } = await params;
+type Args = { searchParams:Promise<Query>;params: Promise<{ lang: string; slug?: string[] }> };
+async function resolve({ params:routeParams,searchParams }: Args) {
+  const { lang, slug } = await routeParams;
   if (!["ro", "ru"].includes(lang)) notFound();
   const data = previewOnly ? seed : await catalog();
   const kind = slug?.[0];
@@ -27,6 +28,15 @@ async function resolve({ params }: Args) {
             data.products.some((a) => a.category === x.id),
         )
       : undefined;
+  const params=category?await searchParams:{};
+  const {number}=readListing(params,Number.MAX_SAFE_INTEGER);
+  if(category && number>1){
+    const price=priceLookup(data.discounts);
+    const ceiling=data.products.reduce((v,a)=>Math.max(v,price(a)),1);
+    const {limits}=readListing(params,ceiling);
+    const count=listing(data.products.filter(x=>x.category===category.id),limits,"",price).length;
+    if((number-1)*pageSize>=count)notFound();
+  }
   const path = (l: string) =>
     company?companyPath(company,l):product
       ? shopPath(l, "p", product)
@@ -39,10 +49,12 @@ async function resolve({ params }: Args) {
     if (requested !== path(lang) && requested !== decodeURI(path(lang)))
       permanentRedirect(path(lang));
   }
-  return { lang, company, product, category, path, data };
+  return { lang, company, product, category, path, data,params,number };
 }
 export async function generateMetadata(args: Args) {
-  const { lang, company, product, category, path } = await resolve(args);
+  const { lang, company, product, category, path,number,params } = await resolve(args);
+  const suffix=number>1?"?page="+number:"";
+  const index=canIndex&&!Object.keys(params).some(k=>k!=="page");
   const ru = lang === "ru",
     item = product || category;
   const name = company?sections[company].title[+ru]:item
@@ -51,7 +63,7 @@ export async function generateMetadata(args: Args) {
       ? "Мебель в Молдове"
       : "Mobilă în Moldova";
   return {
-    title: name + " · NovaMobil.md",
+    title: name + (number>1?(ru?" · Страница ":" · Pagina ")+number:"") + " · NovaMobil.md",
     description: company?sections[company].description[+ru]:product
       ? [
           name,
@@ -63,16 +75,16 @@ export async function generateMetadata(args: Args) {
           " — сравните цены, размеры и материалы в каталоге NovaMobil.md."
         : name +
           " — compară prețurile, dimensiunile și materialele în catalogul NovaMobil.md.",
-    robots: { index: canIndex, follow: canIndex },
+    robots: { index, follow: canIndex },
     alternates: {
-      canonical: path(lang),
-      languages: { ro: path("ro"), ru: path("ru") },
+      canonical: path(lang)+suffix,
+      languages: { ro: path("ro")+suffix, ru: path("ru")+suffix },
     },
     metadataBase: siteOrigin(),
   };
 }
 export default async function Page(args: Args) {
-  const { lang, company, product, category, path, data } = await resolve(args);
+  const { lang, company, product, category, path, data,params } = await resolve(args);
   const productDiscount = product
     ? data.discounts.find((item) => item.product === product.id)?.percent || 0
     : 0;
@@ -118,7 +130,10 @@ export default async function Page(args: Args) {
         />
       )}
       <Store
-        data={data}
+        data={{...data,products:[]}}
+        packed={pack(data.products,product?.id)}
+        listingParams={params}
+        optimizeImages={previewOnly||process.env.PUBLIC_SITE==="true"}
         previewOnly={previewOnly}
         initialCompany={company}
         initial={lang}
