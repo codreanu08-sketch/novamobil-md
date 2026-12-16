@@ -890,9 +890,8 @@ export default function Store({
           >
             <input
               type="search"
-              placeholder={t(
-                "Caută produse, culori sau dimensiuni|Поиск по названию, цвету или размеру",
-              )}
+              aria-label={t("Caută produse, culori sau dimensiuni|Поиск по названию, цвету или размеру")}
+              placeholder={t("Caută produse…|Поиск товаров…")}
               value={search}
               onFocus={() => show("find")}
               onChange={(e) => {
@@ -923,6 +922,7 @@ export default function Store({
             <button
               key={k}
               className="action"
+              aria-label={t(l) + ((count > 0 || k === "bag") ? " " + count : "")}
               onClick={() => show(k)}
             >
               <Icon />

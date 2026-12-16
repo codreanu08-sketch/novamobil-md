@@ -48,7 +48,7 @@ where roles.role = 'super_admin'
 on conflict do nothing;
 
 insert into public.nova_role_permissions(role, permission)
-select roles.role, permissions.permission
+select roles.role, roles.permission
 from (values
   ('admin','dashboard.read'),('admin','orders.read'),('admin','orders.write'),
   ('admin','orders.status.write'),('admin','products.read'),('admin','products.write'),
