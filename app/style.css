@@ -3128,3 +3128,12 @@ body:has(.salvie-storefront) .galerie-nav {border-top-color:#e4eaee}
 .nm-pages span:first-child{width:100%;color:#596875;font-weight:400;font-size:14px;margin-bottom:6px}
 .nm-pages :is(a,button){border:1px solid #dce7e3;min-width:40px;min-height:44px;border-radius:8px;padding:4px}
 .nm-pages [aria-current=page],.nm-pages :is(a,button):hover{background:#007a53;color:white}
+
+.nm-reading,.nm-journal{margin:32px auto;max-width:780px;padding:16px;line-height:1.65;color:#172b3a;overflow-wrap:anywhere}
+.nm-journal h1,.nm-journal h2,.nm-reading h2{margin:24px 0 8px;color:#102e50;line-height:1.25}
+.nm-journal h1{font-size:clamp(26px,4vw,38px)}
+.nm-journal h2,.nm-reading h2{font-size:21px}
+.nm-journal a,.nm-reading a{color:#007a53}
+.nm-journal a:hover,.nm-reading a:hover{text-decoration:underline}
+.nm-story-link{display:block;border-top:1px solid #e5eaf0;padding:12px 0}
+.nm-seo{padding:16px;overflow-wrap:anywhere;border-bottom:1px solid #e5eaf0}

@@ -1,5 +1,5 @@
 type Entry = { id: number; title: string };
-export function titleOf(item: Entry, lang: string) {
+export function titleOf(item: Pick<Entry,"title">, lang: string) {
   const [ro, ru] = item.title.split("|");
   return lang === "ru" && ru ? ru : ro;
 }

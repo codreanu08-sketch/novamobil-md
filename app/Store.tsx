@@ -1,4 +1,7 @@
 "use client";
+import Journal,{Routes,StoryLinks} from "./Journal";
+import {blogPath,cityPath} from "./lib/journal";
+import {productSeo} from "./lib/seo";
 import Company from "./CompanyPage";
 import {companyPath,sections,keys,type Section} from "./company";
 import { facets, listing, listingQuery, pageSize, priceLookup, readListing, unpack, type Query } from "./lib/listing";
@@ -58,7 +61,7 @@ const normalize = (s: string) =>
 export default function Store({
   data,
   initial,
-  initialCompany,packed,listingParams,initialPage,optimizeImages=false,
+  initialCompany,editorial,packed,listingParams,initialPage,optimizeImages=false,
   product,
   category,
   offline = false,
@@ -67,12 +70,13 @@ export default function Store({
   initialPage?:{ids:number[];count:number};
   data: Catalog;optimizeImages?:boolean;packed?:Parameters<typeof unpack>[0];listingParams?:Query;
   initial: string;
-  initialCompany?:Section;
+  initialCompany?:Section;editorial?:{story:number;zone?:import("./lib/delivery").Zone};
   product: number | null;
   category?: number;
   offline?: boolean;
   previewOnly?: boolean;
 }) {
+  const [reading,setReading]=state(editorial);
   const [company,setCompany]=state(initialCompany);
   const {
 
@@ -175,7 +179,8 @@ export default function Store({
   ];
   const rooms = [[0, 7], [4, 1, 2, 3], [5, 6], [8], [9]];
   function leaveDetail() {
-    if (!p && !current && !company) return;
+    if (!p && !current && !company && !reading) return;
+    setReading(undefined);
     setCompany(undefined);
     if (!offline) history.pushState(null, "", "/" + lang);
     changeCategory(undefined);
@@ -378,7 +383,7 @@ export default function Store({
       nextColor = fromQuick ? quickColor : color;
     if (push && !offline) {
       window.location.assign(
-        company && n===null && l!==lang?companyPath(company,l):current && n === null && l !== lang
+        reading&&n===null&&l!==lang?(reading.zone?cityPath(l,reading.zone):blogPath(l,reading.story<0?undefined:reading.story)):company && n===null && l!==lang?companyPath(company,l):current && n === null && l !== lang
           ? shopPath(l, "c", current)
           : link(n, l) +
               (preserve
@@ -495,7 +500,7 @@ export default function Store({
   }, [prefs, ready]);
   useEffect(() => {
     document.documentElement.lang = lang;
-    document.title =
+    if(offline||(!reading&&!company&&!p&&!current))document.title =
       (company?sections[company].title[+ru]:p
         ? t(p.title)
         : current
@@ -682,7 +687,7 @@ export default function Store({
                   go(a.id);
                 }}
               >
-                <img loading="lazy" decoding="async" {...cardImage(a.image)} src={a.image} alt={t(a.title)} />
+                <img loading="lazy" decoding="async" {...cardImage(a.image)} src={a.image} alt={productSeo(a,lang).alt} />
                 {a.detail && a.detail !== a.image && <img className="galerie-texture" loading="lazy" decoding="async" {...cardImage(a.detail)} src={a.detail} alt="" />}
               </a>
               {a.detail && a.detail !== a.image && textureButton("grid", a)}
@@ -1093,7 +1098,7 @@ export default function Store({
           if (["menu", "find"].includes(panel)) clear();
         }}
       >
-        {company?<Company section={company} lang={lang} contact={contact} preview={previewOnly}/>:p ? (
+        {reading?<Journal lang={lang} story={reading.story} zone={reading.zone} cats={cats.filter(c=>all.some(p=>p.category===c.id))}/>:company?<><Company section={company} lang={lang} contact={contact} preview={previewOnly}/>{company==="delivery"&&<Routes lang={lang} zones={data.deliveryZones}/>}</>:p ? (
           <>
             <div className="product-path">
               <button className="back" onClick={() => go(null)}>
@@ -1308,6 +1313,7 @@ export default function Store({
                 ))}
               </dl>
             </section>
+            {!offline&&parentCategory&&<StoryLinks lang={lang} category={parentCategory}/>}
             <h2>{t("Produse similare|Похожие товары")}</h2>
             {cards(
               all
@@ -1749,6 +1755,7 @@ export default function Store({
                 </button>
               </div>
             </section>
+            {!offline&&<StoryLinks lang={lang} category={current}/>}
             {recent.some((n) => get(n)) && (
               <>
                 <h2>{t("Vizualizate recent|Вы недавно смотрели")}</h2>
@@ -1757,7 +1764,7 @@ export default function Store({
             )}
           </>
         )}
-        {!p && !current && <div className="shop-help">
+        {!reading && !p && !current && <div className="shop-help">
           <button onClick={()=>show("cmp")}><ChartNoAxesColumn/><span><b>{t("Compară modelele|Сравните модели")}</b>{t("Dimensiuni, materiale și prețuri|Размеры, материалы и цены")}</span></button>
           <button onClick={()=>show("fav")}><Heart/><span><b>{t("Revino la favorite|Вернитесь к избранному")}</b>{t("Produsele salvate pe acest dispozitiv|Сохранено на этом устройстве")}</span></button>
           <button className="emerald-action" onClick={()=>show("quote")}><Phone/><span><b>{t("Cere o ofertă|Запросите предложение")}</b>{t("Spune-ne ce dimensiuni cauți|Укажите нужные размеры")}</span></button>
@@ -1841,6 +1848,7 @@ export default function Store({
           </div>
           <div>
             <strong>{t("Asistență|Помощь")}</strong>
+            {!offline&&<a href={blogPath(lang)}>Blog</a>}
             {!offline&&keys.filter(k=>["contacts","about","suppliers"].includes(k)).map(k=><a key={k} href={companyPath(k,lang)}>{sections[k].title[+ru]}</a>)}
             <ContactLinks phone={contact.phone} message={inquiry}/>
             {contact.email && (
