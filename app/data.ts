@@ -82,6 +82,6 @@ export const seed = {
     { id: 2, title: "La masă împreună|Вместе за столом", product: 5 },
   ],
   discounts: [] as { id: number; product: number; percent: number }[],
-  settings: [{ id: 0, phone: "", email: "" }],
+  settings: [{ id: 0, phone: "068 688 484", email: "" }],
 };
 export type Catalog = typeof seed & {deliveryZones?:import("./lib/delivery").Zone[]};

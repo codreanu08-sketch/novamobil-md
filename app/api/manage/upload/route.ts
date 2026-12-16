@@ -3,6 +3,8 @@ import { db } from "../../../db";
 import { adminActor } from "../../../lib/admin";
 
 const signatures: Record<string, (bytes: Uint8Array) => boolean> = {
+  "video/mp4": b=>b.length>16&&String.fromCharCode(...b.slice(4,8))==="ftyp"&&/^(isom|iso[2-9]|mp4[12]|avc1|M4V )$/.test(String.fromCharCode(...b.slice(8,12))),
+  "video/webm": b=>b.length>16&&[26,69,223,163].every((v,i)=>b[i]===v)&&String.fromCharCode(...b.slice(0,128)).includes("webm"),
   "image/webp": (b) =>
     b.length > 12 &&
     String.fromCharCode(...b.slice(0, 4)) === "RIFF" &&
@@ -23,12 +25,12 @@ export async function POST(request: Request) {
     const form = await request.formData();
     const file = form.get("file");
     if (!(file instanceof File) || file.size < 1 || file.size > 8 * 1024 * 1024)
-      return Response.json({ error: "Imaginea trebuie să aibă maximum 8 MB." }, { status: 400 });
+      return Response.json({ error: "Fișierul trebuie să aibă maximum 8 MB." }, { status: 400 });
 
     const validate = signatures[file.type];
     const bytes = new Uint8Array(await file.arrayBuffer());
-    if (!validate || !validate(bytes))
-      return Response.json({ error: "Acceptăm doar imagini WebP, PNG sau JPEG valide." }, { status: 415 });
+    if (!Object.hasOwn(signatures,file.type) || !validate || !validate(bytes))
+      return Response.json({ error: "Acceptăm WebP, PNG, JPEG, MP4 sau WebM." }, { status: 415 });
 
     const extension = file.type === "image/jpeg" ? "jpg" : file.type.split("/")[1];
     const path = `catalog/${randomUUID()}.${extension}`;

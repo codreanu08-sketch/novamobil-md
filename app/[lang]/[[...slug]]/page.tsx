@@ -1,3 +1,4 @@
+import {frames} from "../../lib/gallery";
 import Store from "../../Store";
 import { catalog } from "../../db";
 import { seed } from "../../data";
@@ -83,7 +84,7 @@ export default async function Page(args: Args) {
         name:
           product.title.split("|")[+(lang === "ru")] ||
           product.title.split("|")[0],
-        image: [product.image, product.detail].map(
+        image: frames(product).filter(m=>m.kind!=="video").map(m=>m.src).map(
           (src) => new URL(src, siteOrigin()).href,
         ),
         sku: String(product.id),
