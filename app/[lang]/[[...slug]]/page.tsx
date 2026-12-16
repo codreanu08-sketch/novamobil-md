@@ -1,3 +1,4 @@
+import {keys,sections,companyPath} from "../../company";
 import {frames} from "../../lib/gallery";
 import Store from "../../Store";
 import { catalog } from "../../db";
@@ -14,6 +15,7 @@ async function resolve({ params }: Args) {
   if (!["ro", "ru"].includes(lang)) notFound();
   const data = previewOnly ? seed : await catalog();
   const kind = slug?.[0];
+  const company=slug?.length===1?keys.find(k=>sections[k].slug.includes(slug[0])):undefined;
   const key = slug?.[1]?.split("-")[0];
   const product =
     kind === "p" ? data.products.find((x) => String(x.id) === key) : undefined;
@@ -26,31 +28,31 @@ async function resolve({ params }: Args) {
         )
       : undefined;
   const path = (l: string) =>
-    product
+    company?companyPath(company,l):product
       ? shopPath(l, "p", product)
       : category
         ? shopPath(l, "c", category)
         : "/" + l;
   if (slug) {
-    if (slug.length !== 2 || (!product && !category)) notFound();
+    if (!company && (slug.length !== 2 || (!product && !category))) notFound();
     const requested="/"+lang+"/"+slug.join("/");
     if (requested !== path(lang) && requested !== decodeURI(path(lang)))
       permanentRedirect(path(lang));
   }
-  return { lang, product, category, path, data };
+  return { lang, company, product, category, path, data };
 }
 export async function generateMetadata(args: Args) {
-  const { lang, product, category, path } = await resolve(args);
+  const { lang, company, product, category, path } = await resolve(args);
   const ru = lang === "ru",
     item = product || category;
-  const name = item
+  const name = company?sections[company].title[+ru]:item
     ? titleOf(item, lang)
     : ru
       ? "Мебель в Молдове"
       : "Mobilă în Moldova";
   return {
     title: name + " · NovaMobil.md",
-    description: product
+    description: company?sections[company].description[+ru]:product
       ? [
           name,
           product.sizes,
@@ -70,7 +72,7 @@ export async function generateMetadata(args: Args) {
   };
 }
 export default async function Page(args: Args) {
-  const { lang, product, category, path, data } = await resolve(args);
+  const { lang, company, product, category, path, data } = await resolve(args);
   const productDiscount = product
     ? data.discounts.find((item) => item.product === product.id)?.percent || 0
     : 0;
@@ -118,6 +120,7 @@ export default async function Page(args: Args) {
       <Store
         data={data}
         previewOnly={previewOnly}
+        initialCompany={company}
         initial={lang}
         product={product?.id ?? null}
         category={category?.id}

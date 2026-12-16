@@ -1,3 +1,4 @@
+import {keys,companyPath} from "./company";
 import { shopPath, siteOrigin } from "./paths";
 import type { MetadataRoute } from "next";
 import { sitemapCatalog } from "./db";
@@ -30,5 +31,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .filter((c) => ids.has(c.id))
       .map((c) => ({ url: new URL(shopPath(lang, "c", c), site).href })),
   );
-  return [...staticPages, ...categories, ...productPages];
+  const companyPages=["ro","ru"].flatMap(lang=>keys.map(key=>({url:new URL(companyPath(key,lang),site).href})));
+  return [...companyPages,...staticPages, ...categories, ...productPages];
 }
