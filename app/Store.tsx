@@ -1,7 +1,8 @@
 "use client";
 import Company from "./CompanyPage";
 import {companyPath,sections,keys,type Section} from "./company";
-import { useState as state, useEffect, useRef } from "react";
+import { facets, listing, listingQuery, pageSize, priceLookup, readListing, unpack, type Query } from "./lib/listing";
+import { useMemo, useState as state, useEffect, useRef } from "react";
 import {
   Check,
   Eye,
@@ -57,13 +58,13 @@ const normalize = (s: string) =>
 export default function Store({
   data,
   initial,
-  initialCompany,
+  initialCompany,packed,listingParams,optimizeImages=false,
   product,
   category,
   offline = false,
   previewOnly = false,
 }: {
-  data: Catalog;
+  data: Catalog;optimizeImages?:boolean;packed?:Parameters<typeof unpack>[0];listingParams?:Query;
   initial: string;
   initialCompany?:Section;
   product: number | null;
@@ -73,19 +74,23 @@ export default function Store({
 }) {
   const [company,setCompany]=state(initialCompany);
   const {
-    products: all,
+
     categories: cats,
     subcategories: subs,
     banners,
     discounts,
     settings: [contact],
   } = data;
-  const byId = new Map(all.map((a) => [a.id, a]));
+  const all=useMemo(()=>packed?unpack(packed):data.products,[packed,data.products]);
+  const byId=useMemo(()=>new Map(all.map(a=>[a.id,a])),[all]);
+  const price=useMemo(()=>priceLookup(discounts),[discounts]);
+  const ceiling=useMemo(()=>all.reduce((n,a)=>Math.max(n,price(a)),1),[all,price]);
+  const first=useMemo(()=>readListing(listingParams||{},ceiling),[listingParams,ceiling]);
+  const [number,setNumber]=state(first.number);
+  const [offerPage,setOfferPage]=state(1);
   const [selectedCategory, changeCategory] = state(category);
   const current = cats.find((c) => c.id === selectedCategory);
-  const categoryIds = current
-    ? all.filter((a) => a.category === current.id).map((a) => a.id)
-    : [];
+  const categoryIds=useMemo(()=>current ? all.filter(a=>a.category===current.id).map(a=>a.id):[],[current,all]);
   const [lang, language] = state(initial),
     [id, select] = state(product),
     [panel, show] = state(""),
@@ -98,27 +103,25 @@ export default function Store({
     [color, C] = state(0),
     [pic, I] = state(0),
     [destination,setDestination]=state(initialDestination),
-    [sort, order] = state(""),
+    [sort, order] = state(first.sort),
     [note, N] = state("");
   const ru = lang === "ru",
     t = (v: string) => v.split("|")[+ru] || v.split("|")[0],
-    p = all.find((a) => a.id === id),
+    p = id===null?undefined:byId.get(id),
     get = (n: number) => byId.get(n)!,
     banner = banners[page],
     hero = banner && get(banner.product),
-    money = (n: number) => n.toLocaleString("fr-FR") + " MDL",
-    price = (a: P) =>
-      Math.round(
-        (a.price *
-          (100 - (discounts.find((x) => x.product === a.id)?.percent || 0))) /
-          100,
-      );
+    money = (n: number) => n.toLocaleString("fr-FR") + " MDL";
   const { fav, cmp, recent, bag } = prefs;
-  const spotlight = Array.from(new Map(
-    [get(0), get(1), ...all]
-      .filter((item): item is P => Boolean(item) && item.stockCount !== 0)
-      .map(item => [item.id, item]),
-  ).values()).slice(0, 2);
+  const spotlight=useMemo(()=>{
+    const result=new Map<number,P>();
+    for(const item of [byId.get(0),byId.get(1)])if(item&&item.stockCount!==0)result.set(item.id,item);
+    for(const item of all){
+      if(result.size===2)break;
+      if(item.stockCount!==0)result.set(item.id,item);
+    }
+    return Array.from(result.values());
+  },[byId,all]);
   const nav = useRef<HTMLElement>(null);
   const confirmationTimeout = useRef<number | undefined>(undefined);
   const [navHover, setNavHover] = state<number>();
@@ -150,9 +153,9 @@ export default function Store({
   useEffect(()=>{
     if(panel!=="cmp" && sharedComparison!==null)setSharedComparison(null);
   },[panel]);
-  const ceiling = Math.max(1, ...all.map(price));
+
   const blank = { attributes:{} as Record<string,string>, max: ceiling, min: 0, sizes: "", material: "", colors: "" };
-  const [limits, limit] = state(blank),
+  const [limits, limit] = state(first.limits),
     [peek, preview] = state(0);
   const sample = get(peek);
   const colors: Record<string, string> = {
@@ -185,18 +188,18 @@ export default function Store({
       document.getElementById(anchor)?.scrollIntoView(),
     );
   }
-  const every = all.map((x) => x.id);
+  const every = useMemo(()=>all.map(x=>x.id),[all]);
   const categoryActive = (categoryId: number) =>
     filter.length > 0 &&
     filter.every((productId) => byId.get(productId)?.category === categoryId);
   function group(ids: number[]) {
     list(all.filter((x) => ids.includes(x.category)).map((x) => x.id));
   }
-  const facets = ["sizes", "material", "colors"] as const;
+
   const active =
     Object.values(limits.attributes).some(Boolean) || limits.min > 0 || limits.max < ceiling || facets.some((k) => limits[k]);
   function apply(change: Partial<typeof blank>) {
-    limit({ ...limits, ...change });
+    setNumber(1);limit({ ...limits, ...change });
     if (!filter.length) set(every);
   }
   useEffect(()=>{
@@ -216,7 +219,7 @@ export default function Store({
     setBudget("");
     set(categoryIds);
     order("");
-    limit(blank);
+    setNumber(1);limit(blank);
   }
   const [extraId, setExtraId] = state("");
   const [extraColor, setExtraColor] = state(0);
@@ -577,7 +580,7 @@ export default function Store({
     go:(id:number)=>go(id),
     commit:(next:Line[])=>{ save({...prefs,bag:next});N("");show("bag"); }
   };
-  const offers = all.filter((a) => price(a) < a.price);
+  const offers = useMemo(()=>all.filter(a=>price(a)<a.price),[all,price]);
   const clean = (v: string) =>
     normalize(v)
       .replace(/(\d)\s*[x×х]\s*/g, "$1x")
@@ -596,7 +599,7 @@ export default function Store({
     .trim()
     .split(/\s+/)
     .filter(Boolean);
-  const matches = term
+  const matches = useMemo(()=>term
     ? all.filter((a) => {
         if (budget && price(a) > Number(budget[1].replace(/ /g, "")))
           return false;
@@ -612,11 +615,11 @@ export default function Store({
         );
         return words.every((w) => haystack.includes(w));
       })
-    : [];
+    : [],[term,all,cats,price]);
   function list(ids: number[]) {
     leaveDetail();
     clear();
-    limit(blank);
+    setNumber(1);limit(blank);
     order("");
     set(ids);
     requestAnimationFrame(() =>
@@ -659,6 +662,10 @@ export default function Store({
       {t("Detaliu|Детали")}
     </button>;
   }
+  function cardImage(src:string){
+    if(!optimizeImages||offline||!/^\/d?\d+\.webp$/.test(src))return {};
+    return {srcSet:[256,384,640,828].map(w=>"/_next/image?url="+encodeURIComponent(src)+"&w="+w+"&q=75 "+w+"w").join(", "),sizes:"(max-width:760px) 46vw, (max-width:1100px) 31vw, 340px"};
+  }
   function cards(arr: P[]) {
     return (
       <div className="cards">
@@ -672,8 +679,8 @@ export default function Store({
                   go(a.id);
                 }}
               >
-                <img loading="lazy" src={a.image} alt={t(a.title)} />
-                {a.detail && a.detail !== a.image && <img className="galerie-texture" loading="lazy" src={a.detail} alt="" />}
+                <img loading="lazy" decoding="async" {...cardImage(a.image)} src={a.image} alt={t(a.title)} />
+                {a.detail && a.detail !== a.image && <img className="galerie-texture" loading="lazy" decoding="async" {...cardImage(a.detail)} src={a.detail} alt="" />}
               </a>
               {a.detail && a.detail !== a.image && textureButton("grid", a)}
               {price(a)<a.price && <span className="saving">−{money(a.price-price(a))}</span>}
@@ -835,23 +842,38 @@ export default function Store({
       <img src={offline ? asset("nova") : "/brand/nova-salvie.webp"} alt="NovaMobil.md" width={480} height={320} />
     </button>
   );
-  const scope=filter.length?filter.map(get).filter(Boolean):all;
-  const attributes=scope.length&&scope.every(x=>x.category===scope[0].category)?featureOptions(scope):new Map<string,Set<string>>();
-  const selected = scope
-    .filter(
-      (a) =>
-        Object.entries(limits.attributes).every(([name,value])=>!value||features(a).some(f=>f.name===name&&f.value===value)) &&
-        price(a) >= limits.min &&
-        price(a) <= limits.max &&
-        facets.every((k) => !limits[k] || a[k].split(";").includes(limits[k])),
-    )
-    .sort((a, b) =>
-      sort === "up"
-        ? price(a) - price(b)
-        : sort === "down"
-          ? price(b) - price(a)
-          : 0,
-    );
+  const scope=useMemo(()=>filter.length?filter.map(n=>byId.get(n)!).filter(Boolean):all,[filter,byId,all]);
+  const optionsByFacet=useMemo(()=>Object.fromEntries(facets.map(k=>[k,Array.from(new Set(scope.flatMap(x=>x[k].split(";"))))])) as Record<typeof facets[number],string[]>,[scope]);
+  const attributes=useMemo(()=>scope.length&&scope.every(x=>x.category===scope[0].category)?featureOptions(scope):new Map<string,Set<string>>(),[scope]);
+  const selected=useMemo(()=>filter.length?listing(scope,limits,sort,price):[],[scope,filter,limits,sort,price]);
+  const last=Math.max(1,Math.ceil(selected.length/pageSize));
+  const shown=Math.min(last,number);
+  const categoryUrl=current?shopPath(lang,"c",current):"";
+  const queryString=listingQuery(limits,sort,shown,ceiling);
+  useEffect(()=>{
+    if(!offline&&categoryUrl&&!p&&ready&&location.search!==queryString){
+      const next=new URLSearchParams(queryString);
+      new URLSearchParams(location.search).forEach((value,k)=>{
+        if(!["page","min","max","sort",...facets].includes(k)&&!k.startsWith("f."))next.append(k,value);
+      });
+      history.replaceState(history.state,"",categoryUrl+(next.size?"?"+next:"")+location.hash);
+    }
+  },[categoryUrl,queryString,p,offline,ready]);
+  function pages(count:number,n:number,offersOnly=false){
+    const end=Math.ceil(count/pageSize);
+    if(end<2)return null;
+    const target=offersOnly?"offers":"results";
+    const numbers=Array.from(new Set([1,n-1,n,n+1,end].filter(i=>i>=1&&i<=end)));
+    return <div className="nm-pages" role="navigation" aria-label={offersOnly?t("Pagini oferte|Страницы акций"):t("Pagini produse|Страницы товаров")}>
+      <span>{(n-1)*pageSize+1}–{Math.min(n*pageSize,count)} / {count}</span>
+      {numbers.map((i,j)=><span key={i}>{i-numbers[j-1]>1&&"…"}
+        {categoryUrl&&!offersOnly&&!offline?<a aria-current={i===n?"page":undefined} href={categoryUrl+listingQuery(limits,sort,i,ceiling)+"#results"}>{i}</a>:
+        <button aria-current={i===n?"page":undefined} onClick={()=>{
+          (offersOnly?setOfferPage:setNumber)(i);
+          requestAnimationFrame(()=>document.getElementById(target)?.scrollIntoView());
+        }}>{i}</button>}</span>)}
+    </div>;
+  }
   const inquiry=p?[t("Bună ziua! Îmi confirmați disponibilitatea și termenul de livrare pentru selecția mea?|Здравствуйте! Подскажите, пожалуйста, наличие и срок доставки выбранных товаров."),summary,ready&&!offline?location.origin+link(p.id):""].filter(Boolean).join("\n"):undefined;
   const roomTip = isBed
     ? "Măsoară locul pentru cadrul întreg, inclusiv tăblia. Confirmă separat dimensiunea saltelei și dacă somiera este inclusă.|Измерьте место под весь каркас с изголовьем. Уточните размер матраса и входит ли основание в комплект."
@@ -1457,7 +1479,7 @@ export default function Store({
                     event.preventDefault();
                     if (!hits) return;
                     list(pool.map(a => a.id));
-                    limit({...blank, max:cap});
+                    setNumber(1);limit({...blank, max:cap});
                   }}>
                     <h2>{t("Mobilă pentru bugetul tău|Мебель по бюджету")}</h2>
                     <label>{t("Categorie|Категория")}
@@ -1566,9 +1588,7 @@ export default function Store({
                     onChange={(e) => apply({ [k]: e.target.value })}
                   >
                     <option value="">{title}</option>
-                    {Array.from(
-                      new Set(scope.flatMap((x) => x[k].split(";"))),
-                    ).map((v) => (
+                    {optionsByFacet[k].map((v) => (
                       <option value={v} key={v}>
                         {t(v)}
                         {i === 0 ? " cm" : ""}
@@ -1588,7 +1608,7 @@ export default function Store({
                 aria-label="Sort"
                 value={sort}
                 onChange={(e) => {
-                  order(e.target.value);
+                  setNumber(1);order(e.target.value);
                   if (!filter.length) set(every);
                 }}
               >
@@ -1614,7 +1634,8 @@ export default function Store({
                 )}
               </p>
             )}
-            {cards(filter.length ? selected : all.slice(0, 4))}
+            {cards(filter.length ? selected.slice((shown-1)*pageSize,shown*pageSize) : all.slice(0, 4))}
+            {!!filter.length&&pages(selected.length,shown)}
             <button className="more" onClick={() => list(all.map((a) => a.id))}>
               {t("Toate produsele|Все товары")}
               <ArrowRight />
@@ -1645,7 +1666,8 @@ export default function Store({
               <div id="offers">
                 <div className="nm-offer-intro"><h2>{filter.length?t("Oferte din tot magazinul|Акции всего магазина"):t("Oferte speciale|Специальные предложения")}</h2>
                 <span>{t("Economisești până la|Экономия до")} {money(Math.max(...offers.map(a=>a.price-price(a))))}</span></div>
-                {cards(offers)}
+                {cards(offers.slice((offerPage-1)*pageSize,offerPage*pageSize))}
+                {pages(offers.length,offerPage,true)}
               </div>
             )}
             <h2 className={filter.length?"nm-explore":""}>{filter.length?t("Explorează și alte camere|Другие комнаты"):t("Colecții pe camere|Коллекции по комнатам")}</h2>
