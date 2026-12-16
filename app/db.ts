@@ -106,3 +106,30 @@ export async function sitemapCatalog() {
   ]);
   return { products, categories };
 }
+
+// Bounded to one immutable catalog per process. Validate its revision in the
+// same database snapshot as the page. Never use it as a fallback on error.
+type Snapshot = {revision:string; value:Catalog; until:number};
+type WindowResult = {count:number; ids:number[]};
+let latest:Snapshot|undefined;
+export const storefront = cache(async (category:number|null, query:string):Promise<{value:Catalog;page?:WindowResult}>=>{
+  if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SECRET_KEY)
+    return {value:await catalog()};
+  const previous=latest && latest.until>Date.now()?latest:undefined;
+  const {limits,sort,number}=JSON.parse(query);
+  const {data,error}=await db().rpc("nova_storefront_read",{
+    known_revision:previous?.revision??null,category_key:category,filters:limits,
+    ordering:sort,page_number:Math.min(number,2147483647)
+  });
+  if(!error && data?.revision){
+    const value=data.content?normalizeCatalog(data.content):previous?.revision===data.revision?previous?.value:undefined;
+    if(value){
+      if(data.content)latest={value,revision:data.revision,until:Date.now()+60_000};
+      const page=data.page;
+      return {value,page:page&&Array.isArray(page.ids)&&Number.isSafeInteger(page.count)?page:undefined};
+    }
+  }
+  // Existing installations without this migration can still browse.
+  if(error)console.warn("Storefront read fallback",error.code);
+  return {value:await catalog()};
+});

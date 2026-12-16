@@ -58,12 +58,13 @@ const normalize = (s: string) =>
 export default function Store({
   data,
   initial,
-  initialCompany,packed,listingParams,optimizeImages=false,
+  initialCompany,packed,listingParams,initialPage,optimizeImages=false,
   product,
   category,
   offline = false,
   previewOnly = false,
 }: {
+  initialPage?:{ids:number[];count:number};
   data: Catalog;optimizeImages?:boolean;packed?:Parameters<typeof unpack>[0];listingParams?:Query;
   initial: string;
   initialCompany?:Section;
@@ -663,7 +664,9 @@ export default function Store({
     </button>;
   }
   function cardImage(src:string){
-    if(!optimizeImages||offline||!/^\/d?\d+\.webp$/.test(src))return {};
+    const media=process.env.NEXT_PUBLIC_NOVA_MEDIA;
+    const supplier=media && src.startsWith(media) && /^[a-f0-9-]+\.(?:webp|png|jpe?g)$/i.test(src.slice(media.length));
+    if(!optimizeImages||offline||(!supplier&&!/^\/d?\d+\.webp$/.test(src)))return {};
     return {srcSet:[256,384,640,828].map(w=>"/_next/image?url="+encodeURIComponent(src)+"&w="+w+"&q=75 "+w+"w").join(", "),sizes:"(max-width:760px) 46vw, (max-width:1100px) 31vw, 340px"};
   }
   function cards(arr: P[]) {
@@ -845,8 +848,10 @@ export default function Store({
   const scope=useMemo(()=>filter.length?filter.map(n=>byId.get(n)!).filter(Boolean):all,[filter,byId,all]);
   const optionsByFacet=useMemo(()=>Object.fromEntries(facets.map(k=>[k,Array.from(new Set(scope.flatMap(x=>x[k].split(";"))))])) as Record<typeof facets[number],string[]>,[scope]);
   const attributes=useMemo(()=>scope.length&&scope.every(x=>x.category===scope[0].category)?featureOptions(scope):new Map<string,Set<string>>(),[scope]);
-  const selected=useMemo(()=>filter.length?listing(scope,limits,sort,price):[],[scope,filter,limits,sort,price]);
-  const last=Math.max(1,Math.ceil(selected.length/pageSize));
+  const fromDb=current && initialPage && limits===first.limits && number===first.number && sort===first.sort ? initialPage : undefined;
+  const selected=useMemo(()=>fromDb?fromDb.ids.map(id=>byId.get(id)!).filter(Boolean):filter.length?listing(scope,limits,sort,price):[],[fromDb,byId,scope,filter,limits,sort,price]);
+  const resultCount=fromDb?.count??selected.length;
+  const last=Math.max(1,Math.ceil(resultCount/pageSize));
   const shown=Math.min(last,number);
   const categoryUrl=current?shopPath(lang,"c",current):"";
   const queryString=listingQuery(limits,sort,shown,ceiling);
@@ -1626,16 +1631,16 @@ export default function Store({
             )}
             {filter.length > 0 && (
               <p className="total" aria-live="polite">
-                {t("Rezultate|Результаты")} · {selected.length}{" "}
-                {active && !selected.length && (
+                {t("Rezultate|Результаты")} · {resultCount}{" "}
+                {active && !resultCount && (
                   <button onClick={() => limit(blank)}>
                     {t("Șterge filtrele|Очистить фильтры")}
                   </button>
                 )}
               </p>
             )}
-            {cards(filter.length ? selected.slice((shown-1)*pageSize,shown*pageSize) : all.slice(0, 4))}
-            {!!filter.length&&pages(selected.length,shown)}
+            {cards(fromDb ? selected : filter.length ? selected.slice((shown-1)*pageSize,shown*pageSize) : all.slice(0, 4))}
+            {!!filter.length&&pages(resultCount,shown)}
             <button className="more" onClick={() => list(all.map((a) => a.id))}>
               {t("Toate produsele|Все товары")}
               <ArrowRight />
