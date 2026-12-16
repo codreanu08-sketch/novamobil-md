@@ -27,6 +27,6 @@ with sync_playwright() as pw:
                 if ro!="despre-noi":
                     expect(page.locator(".nm-company .shop-channels a")).to_have_count(3)
                 if lang=="ro":
-                    page.locator('.strip button[aria-label="Русский"]').click()
+                    page.locator('.strip button[aria-label$="Русский"]').click()
             print(width,ro,ru,"OK",flush=True)
         page.close()
