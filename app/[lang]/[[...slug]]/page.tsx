@@ -1,15 +1,17 @@
 import Store from "../../Store";
 import { catalog } from "../../db";
+import { seed } from "../../data";
 import { notFound, permanentRedirect } from "next/navigation";
 import { shopPath, siteOrigin, titleOf } from "../../paths";
 export const dynamic = "force-dynamic";
+const previewOnly = process.env.PUBLIC_DEMO === "true";
 const canIndex =
-  process.env.PUBLIC_SITE === "true" && process.env.SITE_INDEXING === "true";
+  !previewOnly && process.env.PUBLIC_SITE === "true" && process.env.SITE_INDEXING === "true";
 type Args = { params: Promise<{ lang: string; slug?: string[] }> };
 async function resolve({ params }: Args) {
   const { lang, slug } = await params;
   if (!["ro", "ru"].includes(lang)) notFound();
-  const data = await catalog();
+  const data = previewOnly ? seed : await catalog();
   const kind = slug?.[0];
   const key = slug?.[1]?.split("-")[0];
   const product =
@@ -114,6 +116,7 @@ export default async function Page(args: Args) {
       )}
       <Store
         data={data}
+        previewOnly={previewOnly}
         initial={lang}
         product={product?.id ?? null}
         category={category?.id}
