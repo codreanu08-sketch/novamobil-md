@@ -3,6 +3,7 @@ import { useState } from "react";
 import InlineHomeEditor from "../InlineHomeEditor";
 import DeliveryEditor from "./DeliveryEditor";
 import Reports from "./Reports";
+import Integrations from "./Integrations";
 import Operations from "./Operations";
 import Orders from "./Orders";
 import GalleryEditor from "./GalleryEditor";
@@ -397,6 +398,7 @@ export default function Admin() {
             </section>
           )}
 
+          {tab==="settings"&&<Integrations token={token}/>}
           {tab==="reports"&&<Reports token={token} content={content}/>}
           {tab==="operations"&&<Operations token={token} orders={data.orders||[]}/>}
           {tab==="leads"&&<Crm leads={data.leads||[]} token={token} change={lead=>setData((d:any)=>({...d,leads:[lead,...(d.leads||[]).filter((x:any)=>x.id!==lead.id)]}))} quote={x=>{chooseClient(x);setTab("quote")}}/>}
