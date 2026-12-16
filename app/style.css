@@ -3014,3 +3014,18 @@ body:has(.salvie-storefront) .galerie-nav {border-top-color:#e4eaee}
 @media(max-width:370px){
   body:has(.salvie-storefront) .strip .row > button:first-of-type{font-size:0;gap:0;padding:4px}
 }
+
+.room-limit,.room-balance {display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#eaf8f2;color:#102e50;padding:16px;border-radius:12px;font-size:14px}
+.room-limit {margin:0 0 16px}
+.room-limit label {font-weight:600;margin-right:8px}
+.room-limit input,.room-limit button,.room-balance button {background:white;border:1px solid #b4d7cb;border-radius:8px;padding:10px;color:#006848;min-height:42px}
+.room-limit input {width:112px;margin:0 6px;font-size:16px;color:#102e50}
+.room-limit button[aria-pressed=true],.room-limit button:hover,.room-balance button:hover {background:#007a53;color:white}
+.room-balance progress {width:100%;height:8px;accent-color:#007a53}
+.room-balance button {width:100%;font-weight:600}
+@media(max-width:540px){
+.room-limit label {width:100%;margin:0}
+.room-limit input {display:block;margin:6px 0;width:100%}
+.room-limit label {font-size:13px}
+.room-limit button {padding:6px;font-size:12px}
+}

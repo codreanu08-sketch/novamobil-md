@@ -22,6 +22,7 @@ const configs = [
 ];
 export default function RoomSets(props: Props) {
   const [room, setRoom] = useState(0);
+  const [amount, budget] = useState("");
   const groups = new Map<string, Item[]>();
   for (const a of props.all) {
     if (a.stockCount === 0 || !a.colors || !a.sizes) continue;
@@ -41,8 +42,36 @@ export default function RoomSets(props: Props) {
   return (
     <section className="room-shop" id="room-shop">
       <h2>
-        {props.t("Cumpără camera completă|Соберите комплект для комнаты")}
+        {props.t("Mobilează camera în bugetul tău|Подберите мебель по бюджету")}
       </h2>
+      <div className="room-limit">
+        <label>
+          {props.t("Buget pentru mobilier (MDL)|Бюджет на мебель (MDL)")}
+          <input
+            inputMode="numeric"
+            placeholder="15 000"
+            value={amount}
+            onChange={(e) => {
+              const n = e.target.value.replace(/\s/g, "");
+              if (/^\d{0,9}$/.test(n)) budget(n);
+            }}
+          />
+        </label>
+        {[10000, 15000, 20000].map((n) => (
+          <button
+            key={n}
+            aria-pressed={Number(amount) === n}
+            onClick={() => budget(String(n))}
+          >
+            {props.money(n)}
+          </button>
+        ))}
+        {amount && (
+          <button onClick={() => budget("")}>
+            {props.t("Fără limită|Без лимита")}
+          </button>
+        )}
+      </div>
       <div className="room-tabs">
         {options.map((o) => (
           <button
@@ -54,11 +83,17 @@ export default function RoomSets(props: Props) {
           </button>
         ))}
       </div>
-      <SetPicker key={current.id} {...props} {...current} />
+      <SetPicker
+        limit={amount === "" ? null : Number(amount)}
+        key={current.id}
+        {...props}
+        {...current}
+      />
     </section>
   );
 }
 function SetPicker({
+  limit,
   lists,
   id,
   t,
@@ -68,7 +103,7 @@ function SetPicker({
   dimension,
   blocked,
   add,
-}: Props & { lists: Item[][]; id: number }) {
+}: Props & { limit: number | null; lists: Item[][]; id: number }) {
   const [choices, set] = useState<
     Record<
       number,
@@ -83,6 +118,7 @@ function SetPicker({
   const baseSize = primary.sizes.split(";")[choices[0]?.index ?? 0];
   const target = dimension(baseSize);
   const parts: Part[] = [];
+  const selected: Part[] = [];
   const rows = lists.map((group, i) => {
     if (!group.length) return null;
     const locked = sleeping && i === 1;
@@ -111,6 +147,7 @@ function SetPicker({
       max,
       c.qty ?? (id === 1 && i === 1 ? 4 : i === 2 ? 0 : 1),
     );
+    selected[i] = { item, index, tone, qty };
     if (qty) parts.push({ item, index, tone, qty });
     const name = t(item.title);
     return (
@@ -190,6 +227,50 @@ function SetPicker({
   });
   const ready = parts.some((p) => lists[1].includes(p.item));
   const full = ready && blocked(parts);
+  const cost = (set: Part[]) =>
+    set.reduce((sum, p) => sum + price(p.item) * (p.qty ?? 1), 0);
+  const total = cost(parts);
+  const left = (limit ?? total) - total;
+  function suggest() {
+    if (!ready || limit === null) return;
+    // Keep quantities and sleeping dimensions. Prefer current variants on ties.
+    const proposal: Part[] = [];
+    for (const [i, original] of selected.entries()) {
+      if (!original?.qty) continue;
+      let best: Part | undefined;
+      for (const item of [original.item, ...lists[i]]) {
+        if (best && price(item) >= price(best.item)) continue;
+        const index =
+          item === original.item
+            ? original.index
+            : sleeping && i < 2
+              ? item.sizes
+                  .split(";")
+                  .findIndex((s) => target !== null && dimension(s) === target)
+              : 0;
+        if (index < 0) continue;
+        const candidate = {
+          item,
+          index,
+          tone: item === original.item ? original.tone : 0,
+          qty: original.qty,
+        };
+        if (!blocked([candidate])) best = candidate;
+      }
+      if (!best) return;
+      proposal.push(best);
+    }
+    if (blocked(proposal) || (!full && cost(proposal) >= total)) return;
+    return proposal;
+  }
+  const proposal = suggest();
+  const chairs =
+    limit !== null && id === 1
+      ? Array.from({ length: 10 }, (_, i) => 10 - i).find((qty) => {
+          const set = [parts[0], { ...parts[1], qty }];
+          return cost(set) <= limit && !blocked(set);
+        })
+      : undefined;
   return (
     <div className="set-layout">
       <img
@@ -214,23 +295,63 @@ function SetPicker({
             )}
           </p>
         )}
-        <div className="set-buy">
-          <div>
-            <small>{t("Total fără livrare|Итого без доставки")}</small>
-            <strong>
-              {ready
-                ? money(
-                    parts.reduce(
-                      (sum, p) => sum + price(p.item) * (p.qty ?? 1),
-                      0,
+        {limit !== null && ready && (
+          <div className="room-balance">
+            <b role="status">
+              {left >= 0
+                ? t("Buget rămas|Осталось")
+                : t("Peste buget|Сверх бюджета")}{" "}
+              · {money(Math.abs(left))}
+            </b>
+            <progress
+              aria-label={t("Buget utilizat|Использовано")}
+              value={Math.min(total, limit || 1)}
+              max={limit || 1}
+            />
+            {chairs && chairs !== parts[1].qty && (
+              <button onClick={() => update(1, { qty: chairs })}>
+                {t("Aplică numărul maxim de scaune|Выбрать максимум стульев")} (
+                {chairs}) ·{" "}
+                {money(price(parts[0].item) + chairs * price(parts[1].item))}
+              </button>
+            )}
+            {proposal && (
+              <button
+                onClick={() =>
+                  set(
+                    Object.fromEntries(
+                      proposal.map(({ item, index, tone, qty }, i) => [
+                        i,
+                        { product: item.id, index, tone, qty },
+                      ]),
                     ),
                   )
-                : "—"}
-            </strong>
+                }
+              >
+                {t("Alege alternativa|Выбрать другой комплект")} ·{" "}
+                {proposal.map((p) => t(p.item.title)).join(" + ")} ·{" "}
+                {money(cost(proposal))}
+              </button>
+            )}
+            {left < 0 && !chairs && (!proposal || cost(proposal) > limit) && (
+              <span>
+                {t(
+                  "Ajustează selecția sau mărește bugetul.|Измените выбор или увеличьте бюджет.",
+                )}
+              </span>
+            )}
+          </div>
+        )}
+        <div className="set-buy">
+          <div>
+            <small>
+              {t("Set fără livrare și montaj|Комплект без доставки и сборки")}
+            </small>
+            <strong>{ready ? money(total) : "—"}</strong>
           </div>
           <button
             className="green"
-            disabled={!ready || full}
+            disabled={!ready || full || left < 0}
             onClick={() => add(parts)}
           >
             <ShoppingBag size={18} />
