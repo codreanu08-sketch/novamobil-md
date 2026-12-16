@@ -8,6 +8,9 @@ import {extras} from "../lib/gallery";
 import FeatureEditor from "./FeatureEditor";
 import {validFeatures} from "../lib/features";
 import SalesEditor from "./SalesEditor";
+import Crm from "./Crm";
+import Quote from "./Quote";
+import {sheet} from "./sheet";
 import Procurement from "./Procurement";
 import { seed } from "../data";
 
@@ -19,7 +22,7 @@ const tabs = [
   ["subcategories", "Subcategorii"],
   ["delivery","Livrare și montaj"],
   ["orders", "Comenzi"],
-  ["leads", "Mesaje"],
+  ["leads", "CRM · Mesaje"],["quote","Oferte PDF"],
   ["discounts", "Reduceri"],
   ["coupons", "Cupoane"],
   ["abandonedCarts", "Coșuri abandonate"],
@@ -55,6 +58,7 @@ export default function Admin() {
       await send({},credential);
     }catch{setMsg("Conexiune indisponibilă.")}
   }
+  const [client,chooseClient]=useState("");
   const [token, setToken] = useState(""),
     [tab, setTab] = useState("analytics"),
     [productSearch, setProductSearch] = useState(""),
@@ -179,7 +183,7 @@ export default function Admin() {
     setMsg("Se analizează fișierul…");
     try {
       const form = new FormData();
-      form.append("file", file);
+      form.append("file", await sheet(file));
       const response = await fetch("/api/manage/import", {
         method: "POST",
         headers: { Authorization: token },
@@ -307,7 +311,7 @@ export default function Admin() {
                   role="tab"
                   aria-selected={tab === key}
                   className={tab === key ? "is-active" : ""}
-                  onClick={() => setTab(key)}
+                  onClick={() => {if(key==="quote")chooseClient("");setTab(key)}}
                 >
                   {label}
                 </button>
@@ -316,7 +320,7 @@ export default function Admin() {
               className="admin-logout"
               onClick={() => {
                 setToken("");
-                setData(null);
+                setData(null);chooseClient("");
                 setMsg("");
               }}
             >
@@ -328,7 +332,7 @@ export default function Admin() {
           {tab === "delivery" && <DeliveryEditor zones={content.deliveryZones||[]} enabled={!!token}
             change={deliveryZones=>{setData({...data,content:{...content,deliveryZones}});setMsg("Tarife nesalvate")}}
             publish={()=>void send({content})}/>}
-          {tab === "procurement" && <Procurement token={token} content={content}/>}
+          {tab === "procurement" && <Procurement token={token} content={content} draft={products=>{setData((d:any)=>({...d,content:{...d.content,products}}));setMsg("Prețuri sau stocuri în schiță. Verifică Produse și salvează catalogul înainte de reîmprospătare.")}}/>}
           {tab === "analytics" && (
             <section className="admin-section">
               <div className="admin-heading">
@@ -391,31 +395,8 @@ export default function Admin() {
             </section>
           )}
 
-          {tab === "leads" && (
-            <section className="admin-section">
-              <h2>Mesaje de contact · {data.leads?.length || 0}</h2>
-              {(data.leads || []).map((lead: any) => (
-                <article className="admin-lead" key={lead.id}>
-                  <div>
-                    <strong>{lead.name}</strong>
-                    <p>{lead.phone && <a href={`tel:${lead.phone}`}>{lead.phone}</a>}</p>
-                    <p>{lead.email && <a href={`mailto:${lead.email}`}>{lead.email}</a>}</p>
-                    <p>{lead.message}</p>
-                    <small>{new Date(lead.created_at).toLocaleString("ro-MD")}</small>
-                  </div>
-                  <select
-                    aria-label={`Starea mesajului de la ${lead.name}`}
-                    value={lead.status}
-                    onChange={(event) => void send({ leadId: lead.id, leadStatus: event.target.value })}
-                  >
-                    {["Nouă", "Contactată", "Rezolvată", "Spam"].map((status) => <option key={status}>{status}</option>)}
-                  </select>
-                </article>
-              ))}
-              {!data.leads?.length && <p>Nu sunt mesaje încă.</p>}
-            </section>
-          )}
-
+          {tab==="leads"&&<Crm leads={data.leads||[]} token={token} change={lead=>setData((d:any)=>({...d,leads:[lead,...(d.leads||[]).filter((x:any)=>x.id!==lead.id)]}))} quote={x=>{chooseClient(x);setTab("quote")}}/>}
+          {tab==="quote"&&<Quote content={content} client={client} demo={!token||document.documentElement.dataset.demo==="true"}/>}
           {tab === "coupons" && (
             <section className="admin-section">
               <h2>Cupoane promoționale</h2>
@@ -509,7 +490,7 @@ export default function Admin() {
             <Orders key={tab} clients={tab === "clients"} rows={data.orders || []} send={send} />
           )}
 
-          {!(tab === "delivery" || tab === "procurement" || tab === "analytics" || tab === "leads" || tab === "orders" || tab === "clients" || tab === "coupons" || tab === "abandonedCarts" || tab === "privacy") && (
+          {!(tab === "quote" || tab === "delivery" || tab === "procurement" || tab === "analytics" || tab === "leads" || tab === "orders" || tab === "clients" || tab === "coupons" || tab === "abandonedCarts" || tab === "privacy") && (
             <section className="admin-section">
               <div className="admin-heading">
                 <div><h2>{tabs.find(([key]) => key === tab)?.[1]}</h2><p>Texte bilingve: Română|Русский.</p></div>
@@ -521,17 +502,17 @@ export default function Admin() {
               {tab === "products" && (
                 <section className="product-import">
                   <div>
-                    <h3>Import produse · XML sau CSV</h3>
+                    <h3>Import produse · Excel, XML sau CSV</h3>
                     <p>Încarcă un fișier de maximum 10 MB. Produsele se verifică înainte de import; cele existente cu același ID se actualizează.</p>
-                    <small>XML și CSV: id, title/title_ro/title_ru, category_id, subcategory_id, price, sizes, material, colors, stockCount, image, detail. Folosește ID-urile categoriilor existente; Pentru produse noi sunt necesare dimensiunile, culorile, materialul și o imagine din magazin sau din spațiul media autorizat. Costurile interne se importă separat în Furnizori și marje.</small>
+                    <small>XLSX (prima foaie), XML și CSV: id, title/title_ro/title_ru, category_id, subcategory_id, price, sizes, material, colors, stockCount, image, detail. Folosește ID-urile categoriilor existente; Pentru produse noi sunt necesare dimensiunile, culorile, materialul și o imagine din magazin sau din spațiul media autorizat. Costurile interne se importă separat în Furnizori și marje.</small>
                   </div>
                   <div className="product-import-templates">
                     <a className="product-import-template" href="/product-import-template.csv" download>Descarcă model CSV</a>
                     <a className="product-import-template" href="/product-import-template.xml" download>Descarcă model XML</a>
                   </div>
                   <label className="product-import-file">
-                    Alege XML/CSV
-                    <input type="file" accept=".xml,.csv,text/xml,text/csv,application/xml" disabled={importBusy} onChange={(event) => { const file = event.target.files?.[0]; if (file) void previewImport(file); event.currentTarget.value = ""; }} />
+                    Alege XLSX/XML/CSV
+                    <input type="file" accept=".xlsx,.xml,.csv,text/xml,text/csv,application/xml" disabled={importBusy} onChange={(event) => { const file = event.target.files?.[0]; if (file) void previewImport(file); event.currentTarget.value = ""; }} />
                   </label>
                   {importName && <strong>{importName}</strong>}
                   {!!importRows.length && (
