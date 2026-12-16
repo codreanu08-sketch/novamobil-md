@@ -690,10 +690,11 @@ export default function Store({
             <button className="name" onClick={() => go(a.id)}>
               {t(a.title)}
             </button>
-            <small>
-              {a.sizes.split(";")[0]} cm · {t(a.material)}
-              {a.sizes.includes(";") && <span className="size-more">+{a.sizes.split(";").length-1} {t("dim.|разм.")}</span>}
-            </small>
+            <div className="nm-card-info">
+              <span>{a.sizes.split(";")[0]} {t("cm|см")}</span>
+              {a.sizes.includes(";") && <button className="nm-more-size" onClick={()=>openQuick(a)}>+{a.sizes.split(";").length-1} {t("dim.|разм.")}</button>}
+              <small>{t(a.material)}</small>
+            </div>
             {swatches(a)}
             {price(a) < a.price && <del>{money(a.price)}</del>}
             <div className="row">
@@ -933,9 +934,9 @@ export default function Store({
               </div>
             )}
           </form>
-          <button className="contact" onClick={() => show("contact")}>
+          <button className="contact" aria-label={t("Contacte|Контакты")+" "+contact.phone} onClick={() => show("contact")}>
             <Phone size={20} />
-            {contact.phone || t("Contacte|Связь")}
+            <span>{contact.phone || t("Contacte|Связь")}</span>
           </button>
           {actions.map(([k, l, Icon, count]) => (
             <button
@@ -1484,15 +1485,24 @@ export default function Store({
               </>
             )}
             {current && (
-              <h1 className="category-heading">{t(current.title)}</h1>
+              <div className="nm-category">
+                <div>
+                  <button onClick={()=>go(null)}>{t("Acasă|Главная")}</button> <span aria-hidden="true">/</span> {t("Catalog|Каталог")}
+                  <h1 className="category-heading">{t(current.title)}</h1>
+                  {scope.length>0 && <p>{t("Modele|Модели")} · {scope.length} <b>{scope.length>1 && t("De la |От ")}{money(Math.min(...scope.map(price)))}</b></p>}
+                </div>
+                {scope[0] && <img src={scope[0].image} alt=""/>}
+              </div>
             )}
             <div id="results" className="row">
-              <h2>
+              {current ? <button className="nm-filter-switch" aria-expanded={filtersOpen} aria-controls="shop-filters" onClick={()=>toggleFilters(!filtersOpen)}>
+                <SlidersHorizontal size={18}/>{t("Filtre și sortare|Фильтры и сортировка")}
+              </button> : <h2>
                 {filter.length
                   ? t("Selecția ta|Ваш выбор")
                   : t("Recomandările noastre|Рекомендуем")}
-              </h2>
-              {!filter.length && (
+              </h2>}
+              {!current && !filter.length && (
                 <button
                   className="filter-toggle"
                   aria-controls="shop-filters"
@@ -1503,7 +1513,7 @@ export default function Store({
                   {t("Filtre|Фильтры")}
                 </button>
               )}
-              {filter.length > 0 && (
+              {filter.length > 0 && (!current || active || sort) && (
                 <button onClick={reset}>
                   <X />
                   {t("Resetare|Сброс")}
@@ -1513,7 +1523,7 @@ export default function Store({
             <div
               id="shop-filters"
               className="filters"
-              hidden={!filter.length && !filtersOpen}
+              hidden={ (!!current || !filter.length) && !filtersOpen}
             >
               <label>
                 <span>
@@ -1588,7 +1598,14 @@ export default function Store({
               </select>
             </div>
             {filter.length > 0 && (
-              <p className="total">
+              <div className="nm-applied">
+                {(limits.min>0||limits.max<ceiling)&&<button onClick={()=>apply({min:0,max:ceiling})}>{limits.min} – {money(limits.max)} <X size={15}/></button>}
+                {facets.map(k=>limits[k] && <button key={k} onClick={()=>apply({[k]:""})}>{t(limits[k])} <X size={15}/></button>)}
+                {Object.entries(limits.attributes).map(([k,v])=>v && <button key={k} onClick={()=>apply({attributes:{...limits.attributes,[k]:""}})}>{t(k)} · {t(v)} <X size={15}/></button>)}
+              </div>
+            )}
+            {filter.length > 0 && (
+              <p className="total" aria-live="polite">
                 {t("Rezultate|Результаты")} · {selected.length}{" "}
                 {active && !selected.length && (
                   <button onClick={() => limit(blank)}>
@@ -1626,11 +1643,12 @@ export default function Store({
             )}
             {offers.length > 0 && (
               <div id="offers">
-                <h2>{t("Oferte speciale|Специальные предложения")}</h2>
+                <div className="nm-offer-intro"><h2>{filter.length?t("Oferte din tot magazinul|Акции всего магазина"):t("Oferte speciale|Специальные предложения")}</h2>
+                <span>{t("Economisești până la|Экономия до")} {money(Math.max(...offers.map(a=>a.price-price(a))))}</span></div>
                 {cards(offers)}
               </div>
             )}
-            <h2>{t("Colecții pe camere|Коллекции по комнатам")}</h2>
+            <h2 className={filter.length?"nm-explore":""}>{filter.length?t("Explorează și alte camere|Другие комнаты"):t("Colecții pe camere|Коллекции по комнатам")}</h2>
             <div className="rooms">
               {[
                 "Living|Гостиная",
@@ -1652,8 +1670,10 @@ export default function Store({
                 ) : null;
               })}
             </div>
-            <h2>{t("Noutăți|Новинки")}</h2>
-            {cards(all.slice(-4).reverse())}
+            {!filter.length && !current && <>
+              <h2>{t("Mai multe modele|Другие модели")}</h2>
+              {cards(all.slice(-4).reverse())}
+            </>}
             <h2 id="collections">
               {t("Colecții de mobilier|Коллекции мебели")}
             </h2>
