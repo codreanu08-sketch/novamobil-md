@@ -1,4 +1,6 @@
+import { guides } from "./guides";
 export const sections = {
+  ...guides,
   about: {
     slug: ["despre-noi", "o-nas"],
     title: ["Despre noi", "О нас"],
