@@ -55,12 +55,14 @@ export default function Store({
   product,
   category,
   offline = false,
+  previewOnly = false,
 }: {
   data: Catalog;
   initial: string;
   product: number | null;
   category?: number;
   offline?: boolean;
+  previewOnly?: boolean;
 }) {
   const {
     products: all,
@@ -796,7 +798,9 @@ export default function Store({
           ? price(b) - price(a)
           : 0,
     );
-  const demo = t(
+  const demo = previewOnly
+    ? t("Previzualizare publică · Nu preluăm comenzi|Публичный просмотр · Заказы не принимаются")
+    : t(
     "Demo · Produse, imagini și prețuri ilustrative|Демо · Примеры товаров, изображений и цен",
   );
   return (
@@ -1167,7 +1171,7 @@ export default function Store({
                   </span>
                   <b>{money(total)}</b>
                 </button>
-                {!offline&&ready&&p.stockCount!==0&&<CallRequest key={summary} summary={summary} id={p.id} t={t}/>}
+                {!offline&&!previewOnly&&ready&&p.stockCount!==0&&<CallRequest key={summary} summary={summary} id={p.id} t={t}/>}
                 <Delivery zones={data.deliveryZones??[]} value={destination} change={setDestination} total={total} ru={ru}/>
                 {!isBed && (
                   <button className="kit-quote" onClick={() => show("quote")}>
@@ -1733,7 +1737,7 @@ export default function Store({
           <button onClick={()=>window.scrollTo(0,0)}>{t("Sus în pagină|Наверх")} ↑</button>
           <small>{demo}</small>
           <div>
-            <Analytics lang={lang} productId={id} enabled={!offline} />
+            <Analytics lang={lang} productId={id} enabled={!offline && !previewOnly} />
             <button onClick={() => go(id, ru ? "ro" : "ru")}>RO / RU</button>
           </div>
         </div>
@@ -1816,7 +1820,7 @@ export default function Store({
               <a href={"mailto:" + contact.email}>{contact.email}</a>
             )}
             {panel === "quote" &&
-              (offline ? (
+              (previewOnly ? <p>{demo}</p> : offline ? (
                 <p>
                   {t(
                     "Cererile sunt disponibile online.|Заявки доступны онлайн.",
@@ -1843,7 +1847,7 @@ export default function Store({
                   }
                 />
               ))}
-            {panel === "contact" && !offline && (
+            {panel === "contact" && !offline && !previewOnly && (
               <ContactForm lang={lang} productId={id} />
             )}
             {panel === "privacy" &&
@@ -1965,7 +1969,7 @@ export default function Store({
                       )}
                     </h3>
                     <Sales {...salesProps}/>
-                    <CheckoutForm zones={data.deliveryZones??[]} destination={destination} change={setDestination}
+                    {previewOnly ? <p role="status">{demo}</p> : <CheckoutForm zones={data.deliveryZones??[]} destination={destination} change={setDestination}
                       cart={bag}
                       estimatedTotal={bag.reduce(
                         (total, line) => total + price(get(line.id)) * line.n,
@@ -1976,7 +1980,7 @@ export default function Store({
                         N(receipt);setDestination(initialDestination);
                         save((current) => ({ ...current, bag: [] }))
                       }}
-                    />
+                    />}
                   </>
                 )}
               </>
