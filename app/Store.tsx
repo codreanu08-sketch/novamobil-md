@@ -1,4 +1,6 @@
 "use client";
+import Company from "./Company";
+import {companyPath,sections,keys,type Section} from "./company";
 import { useState as state, useEffect, useRef } from "react";
 import {
   Check,
@@ -55,6 +57,7 @@ const normalize = (s: string) =>
 export default function Store({
   data,
   initial,
+  initialCompany,
   product,
   category,
   offline = false,
@@ -62,11 +65,13 @@ export default function Store({
 }: {
   data: Catalog;
   initial: string;
+  initialCompany?:Section;
   product: number | null;
   category?: number;
   offline?: boolean;
   previewOnly?: boolean;
 }) {
+  const [company,setCompany]=state(initialCompany);
   const {
     products: all,
     categories: cats,
@@ -166,7 +171,8 @@ export default function Store({
   ];
   const rooms = [[0, 7], [4, 1, 2, 3], [5, 6], [8], [9]];
   function leaveDetail() {
-    if (!p && !current) return;
+    if (!p && !current && !company) return;
+    setCompany(undefined);
     if (!offline) history.pushState(null, "", "/" + lang);
     changeCategory(undefined);
     go(null, lang, false);
@@ -368,7 +374,7 @@ export default function Store({
       nextColor = fromQuick ? quickColor : color;
     if (push && !offline) {
       window.location.assign(
-        current && n === null && l !== lang
+        company && n===null && l!==lang?companyPath(company,l):current && n === null && l !== lang
           ? shopPath(l, "c", current)
           : link(n, l) +
               (preserve
@@ -486,7 +492,7 @@ export default function Store({
   useEffect(() => {
     document.documentElement.lang = lang;
     document.title =
-      (p
+      (company?sections[company].title[+ru]:p
         ? t(p.title)
         : current
           ? t(current.title)
@@ -496,7 +502,7 @@ export default function Store({
         ...v,
         recent: [p.id, ...v.recent.filter((n) => n !== p.id)].slice(0, 8),
       }));
-  }, [id, lang, ready, current]);
+  }, [id, lang, ready, current,company]);
   function toggle(k: "fav" | "cmp", n: number) {
     save((prev) => ({
       ...prev,
@@ -1040,7 +1046,7 @@ export default function Store({
           if (["menu", "find"].includes(panel)) clear();
         }}
       >
-        {p ? (
+        {company?<Company section={company} lang={lang} contact={contact} preview={previewOnly}/>:p ? (
           <>
             <div className="product-path">
               <button className="back" onClick={() => go(null)}>
@@ -1711,9 +1717,7 @@ export default function Store({
           <button onClick={() => show("info")}>
             {t("Livrare și montaj|Доставка и сборка")}
           </button>
-          <button onClick={() => show("contact")}>
-            {t("Contacte|Контакты")}
-          </button>
+          {offline?<button onClick={()=>show("contact")}>{t("Contacte|Контакты")}</button>:<a href={companyPath("contacts",lang)}>{t("Contacte|Контакты")}</a>}
           <button onClick={() => show("privacy")}>
             {t("Confidențialitate|Конфиденциальность")}
           </button>
@@ -1756,6 +1760,7 @@ export default function Store({
           </div>
           <div>
             <strong>{t("Asistență|Помощь")}</strong>
+            {!offline&&keys.map(k=><a key={k} href={companyPath(k,lang)}>{sections[k].title[+ru]}</a>)}
             <ContactLinks phone={contact.phone} message={inquiry}/>
             {contact.email && (
               <a href={"mailto:" + contact.email}>{contact.email}</a>
@@ -1842,7 +1847,7 @@ export default function Store({
               </div>
             )}
             {panel==="zoom"&&p&&<ProductGallery product={p} index={pic} select={I} ru={ru} full/>}
-            {panel==="contact"&&<ContactLinks phone={contact.phone} message={inquiry}/>}
+            {panel==="contact"&&<><ContactLinks phone={contact.phone} message={inquiry}/>{!offline&&<a href={companyPath("contacts",lang)}>{t("Toate contactele|Все контакты")} →</a>}</>}
             {panel === "contact" && contact.email && (
               <a href={"mailto:" + contact.email}>{contact.email}</a>
             )}
