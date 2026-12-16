@@ -3,6 +3,7 @@ import { useState } from "react";
 import InlineHomeEditor from "../InlineHomeEditor";
 import DeliveryEditor from "./DeliveryEditor";
 import Reports from "./Reports";
+import Campaign from "./Campaign";
 import Integrations from "./Integrations";
 import Operations from "./Operations";
 import Orders from "./Orders";
@@ -505,6 +506,7 @@ export default function Admin() {
                   <button className="green" onClick={() => void send({ content })}>Salvează catalogul</button>
                 </div>
               </div>
+              {tab==="discounts"&&<Campaign token={token} content={content} change={updateRows}/>}
               {tab === "products" && (
                 <section className="product-import">
                   <div>
