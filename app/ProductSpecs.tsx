@@ -18,9 +18,11 @@ const headings = [
   "Dotări și detalii|Оснащение и детали",
   "Producător și întreținere|Производитель и уход",
   "Ambalare și montaj|Упаковка и сборка",
+  "Componența pachetului|Комплектация",
 ];
 function group(name: string) {
   const key = normalize(name.split("|")[0]);
+  if (/inclus|componenta setului|continutul pachetului/.test(key)) return 6;
   if (/colet|montaj|ambalare|fixare pe perete|greutate neta/.test(key))
     return 5;
   if (/producator|tara de origine|garantie|intretinere|colectie/.test(key))

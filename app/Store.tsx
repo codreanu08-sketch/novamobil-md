@@ -1,4 +1,5 @@
 "use client";
+import {Plan, Finish, Contents} from "./ProductGuide";
 import ProductSpecs from "./ProductSpecs";
 import "./showcase.css";
 import "./catalog.css";
@@ -1203,9 +1204,12 @@ export default function Store({
                   <button onClick={()=>jumpToProductInfo(".product .delivery-box input")}>{t("Calculează livrarea|Рассчитать доставку")} <ArrowRight size={15}/></button>
                   <button onClick={()=>jumpToProductInfo(".specifications")}>{t("Caracteristici|Характеристики")} <ArrowRight size={15}/></button>
                 </div>
+                <Finish key={p.id} p={p} t={t} all={all} link={link}/>
                 {choices(p)}
+                <Contents key={"contents"+p.id} p={p} t={t} bed={isBed}/>
                 <details className="nm-measure" key={p.id}>
-                  <summary>{t("Cum verific dacă încape?|Как проверить, поместится ли мебель?")}</summary>
+                  <summary>{t("Schiță și măsurători · Încape?|Схема и размеры · Поместится ли?")}</summary>
+                  <Plan p={p} size={size} t={t}/>
                   <p>{t(roomTip)}</p>
                 </details>
                 {isBed && (
