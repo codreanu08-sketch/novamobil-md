@@ -30,13 +30,15 @@ footer.shop-footer .logo img[src*="nm-ruby"] {
 body:has(main.salvie-storefront) .head .find {
   background: #fff;
   border: 2px solid var(--ruby);
-  padding-right: 5px;
+  padding-right: 0;
 }
 body:has(main.salvie-storefront) .head .find:focus-within {
   border-color: var(--ruby);
   box-shadow: 0 0 0 3px #cf002411;
 }
 header .head .find > button {
+  align-self: stretch;
+  margin: -2px -2px -2px 0;
   background: var(--ruby);
   color: white;
   border-radius: 30px;
