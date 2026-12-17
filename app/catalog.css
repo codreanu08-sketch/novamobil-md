@@ -96,3 +96,50 @@
 .nm-category .nm-buy-tip{display:none}
 .salvie-storefront .nm-category img{width:39%;mask-image:none}
 }
+
+/* Keep the search and category navigation compact above the first photo. */
+@media (min-width: 1024px) {
+  body:has(.salvie-storefront) header.wrap .head {padding-block:8px}
+  header:has(+ .salvie-storefront) .head .logo img {width:124px}
+  body:has(.salvie-storefront) .galerie-nav {font-size:16px;padding-block:5px}
+}
+@media (max-width: 760px) {
+  body:has(.salvie-storefront) .galerie-nav {
+    mask-image:linear-gradient(to right,black calc(100% - 18px),transparent);
+    padding-right:22px;
+  }
+  body:has(.salvie-storefront) .galerie-nav > button.green {font-size:14px}
+  .salvie-storefront .nm-category + #results .nm-filter-switch {width:100%;justify-content:center}
+}
+@media (min-width:761px) {
+  .salvie-storefront .nm-category > div {padding:20px 32px}
+  .salvie-storefront .nm-category h1.category-heading {font-size:clamp(30px,3vw,40px);margin:6px 0}
+  .salvie-storefront .nm-category .nm-buy-tip {margin-bottom:10px}
+}
+/* A single search result has room for its own product summary. */
+.salvie-storefront .total + .cards:has(> .card:only-child) {grid-template-columns:minmax(0,1fr)}
+.salvie-storefront .total + .cards > .card:only-child {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  align-items:center;
+  gap:10px;
+  max-width:880px;
+  width:100%;
+}
+.salvie-storefront .total + .cards > .card:only-child > * {margin:0;min-width:0}
+.salvie-storefront .total + .cards > .card:only-child .name {font-size:21px;text-align:left}
+.salvie-storefront .total + .cards > .card:only-child .photo a {aspect-ratio:1.36}
+.salvie-storefront .total + .cards > .card:only-child .basket-caption {display:inline;font-size:14px}
+.salvie-storefront .total + .cards > .card:only-child .row {width:100%;flex-wrap:wrap;gap:8px}
+@media (min-width:640px) {
+  .salvie-storefront .total + .cards > .card:only-child {
+    grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);
+    column-gap:clamp(20px,3vw,40px);
+    grid-template-rows:repeat(7, auto);
+    row-gap:6px;
+  }
+  .salvie-storefront .total + .cards > .card:only-child .photo {grid-column:1;grid-row:1/8}
+  .salvie-storefront .total + .cards > .card:only-child > :not(.photo) {grid-column:2}
+  .salvie-storefront .total + .cards > .card:only-child .name {grid-row:1;font-size:24px}
+}
+.salvie-storefront .total + .cards > .card:only-child .row b {font-size:21px}
