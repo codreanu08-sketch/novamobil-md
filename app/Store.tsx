@@ -1508,7 +1508,7 @@ export default function Store({
               </button> : <h2>
                 {filter.length
                   ? t("Selecția ta|Ваш выбор")
-                  : t("Recomandările noastre|Рекомендуем")}
+                  : t("Selecția NovaMobil|Выбор NovaMobil")}
               </h2>}
               {!current && !filter.length && (
                 <button
@@ -1739,10 +1739,10 @@ export default function Store({
                 </div>
               <section className="advice">
                 <div>
-                  <h2>{t("Ce mobilă cauți?|Какую мебель вы ищете?")}</h2>
+                  <h2>{t("Ai măsurat spațiul?|Знаете размеры комнаты?")}</h2>
                   <p>
                     {t(
-                      "Spune-ne ce dimensiuni, culori și buget ai în minte.|Расскажите о нужных размерах, цветах и бюджете.",
+                      "Spune-ne ce piesă cauți, cât loc ai și în ce buget vrei să te încadrezi.|Расскажите, какая мебель нужна, сколько места есть и на какой бюджет вы рассчитываете.",
                     )}
                   </p>
                 </div>

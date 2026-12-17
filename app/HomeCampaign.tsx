@@ -7,7 +7,7 @@ const slides = [
     "sofa",
     "Canapele",
     "Canapele|Диваны",
-    "Confort în fiecare zi|Комфорт каждый день",
+    "Colțar cu șezlong|Угловой диван с оттоманкой",
     "Canapea de colț verde cu șezlong|Зелёный угловой диван с оттоманкой",
     28,
   ],
@@ -15,7 +15,7 @@ const slides = [
     "bed",
     "Paturi",
     "Paturi|Кровати",
-    "Somn bun, în fiecare seară|Спокойной ночи каждый вечер",
+    "Pat cu tăblie tapițată|Кровать с мягким изголовьем",
     "Pat albastru cu tăblie tapițată|Синяя кровать с мягким изголовьем",
     35,
   ],
@@ -23,7 +23,7 @@ const slides = [
     "table",
     "Mese",
     "Mese și scaune|Столы и стулья",
-    "O masă pe măsura serilor lungi|За большим столом до позднего вечера",
+    "Masă cu blat ceramic|Стол с керамической столешницей",
     "Masă cu blat ceramic și scaune tapițate|Стол с керамической столешницей и мягкие стулья",
     38,
   ],
@@ -31,7 +31,7 @@ const slides = [
     "pearl",
     "Dulapuri",
     "Dulapuri|Шкафы",
-    "Ordine în tonuri de gri|Порядок в оттенках серого",
+    "Dulap cu șase uși|Шестидверный шкаф",
     "Dulap gri deschis cu șase uși|Светло-серый шестидверный шкаф",
     36,
   ],
@@ -39,7 +39,7 @@ const slides = [
     "graphite",
     "Dulapuri",
     "Dulapuri glisante|Шкафы-купе",
-    "Mai mult loc în dormitor|Больше места в спальне",
+    "Dulap cu oglindă|Шкаф с зеркалом",
     "Dulap grafit cu oglindă|Графитовый шкаф-купе с зеркалом",
     37,
   ],
@@ -105,7 +105,7 @@ export default function HomeCampaign({
           <div className={styles.label}>{t(s[2])}</div>
           <h1>{t(s[3])}</h1>
           <span>
-            {t("Vezi colecția|Смотреть коллекцию")}{" "}
+            {t("Vezi categoria|В каталог")}{" "}
             <ChevronRight size={18} />
           </span>
         </div>

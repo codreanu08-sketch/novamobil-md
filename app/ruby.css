@@ -614,3 +614,77 @@ main.salvie-storefront .cards .card .row .basket-caption {
     text-align: center;
   }
 }
+
+/* Keep the old lettering embedded on the left of the campaign assets out of view. */
+main.salvie-storefront .ruby-campaign {
+  background: white;
+  border-radius: 10px;
+}
+main.salvie-storefront .ruby-campaign > a {
+  display: grid;
+  grid-template-rows: minmax(180px, 1fr) auto;
+  min-height: 0;
+  align-items: stretch;
+  justify-content: stretch;
+}
+main.salvie-storefront .ruby-campaign > a > div:first-child {
+  position: relative;
+  min-height: 0;
+}
+main.salvie-storefront .ruby-campaign > a > div:first-child img {
+  width: 166.67% !important;
+  object-position: right center;
+}
+main.salvie-storefront .ruby-campaign > a > div:first-child:after {
+  content: none;
+}
+main.salvie-storefront .ruby-campaign > a > div:last-child {
+  position: static;
+  transform: none;
+  width: 100%;
+  padding: 18px 20px 16px;
+  overflow-wrap: anywhere;
+}
+main.salvie-storefront .ruby-campaign > a > div:last-child h1 {
+  max-width: 100%;
+  font-size: clamp(22px,4.6cqw,34px);
+  font-weight: 750;
+  line-height: 1.16;
+  letter-spacing: -.03em;
+  margin: 6px 0 14px;
+}
+main.salvie-storefront .ruby-campaign > a > div:last-child span {
+  min-height: 44px;
+  font-size: 14px;
+}
+main.salvie-storefront .ruby-campaign > div:last-child {
+  left: auto;
+  right: 12px;
+  bottom: 16px;
+  transform: none;
+}
+@container (max-width: 460px) {
+  main.salvie-storefront .ruby-campaign > a {
+    height: auto;
+    grid-template-rows: 55cqw auto;
+  }
+  main.salvie-storefront .ruby-campaign > a > div:last-child {
+    padding: 16px 14px 8px;
+  }
+  main.salvie-storefront .ruby-campaign > div:last-child {
+    position: static;
+    margin: 0 auto 6px;
+  }
+}
+main[data-home="true"] .cards .card .photo a {
+  aspect-ratio: 1.12;
+  border-radius: 8px;
+}
+main[data-home="true"] .cards .card .name {
+  font-weight: 750;
+  letter-spacing: -.02em;
+}
+main[data-home="true"] .cards .card .row b {
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(16px,1.45vw,21px);
+}
