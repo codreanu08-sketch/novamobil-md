@@ -991,7 +991,7 @@ export default function Store({
     return c?[{c,src:i?"pearl":"bed"}]:[];
   });
   const demo = previewOnly
-    ? t("Previzualizare publică · Nu preluăm comenzi|Публичный просмотр · Заказы не принимаются")
+    ? t("Demo · Nu preluăm comenzi|Демо · Заказы не принимаются")
     : t(
     "Demo · Produse, imagini și prețuri ilustrative|Демо · Примеры товаров, изображений и цен",
   );
@@ -1030,7 +1030,8 @@ export default function Store({
             <input
               type="search"
               aria-label={t("Caută produse, culori sau dimensiuni|Поиск по названию, цвету или размеру")}
-              placeholder={t("Caută produse…|Поиск товаров…")}
+              placeholder={t("Mobilă, culori, dimensiuni…|Мебель, цвет, размер…")}
+              enterKeyHint="search"
               value={search}
               onFocus={() => show("find")}
               onChange={(e) => {
@@ -1078,7 +1079,7 @@ export default function Store({
           onPointerLeave={() => setNavHover(undefined)}>
           <button
             className="green"
-            aria-expanded={panel === "menu"}
+            aria-controls="store-catalog" aria-expanded={panel === "menu"}
             onPointerEnter={() => setNavHover(undefined)}
             onClick={() => show(panel === "menu" ? "" : "menu")}
           >
@@ -1133,7 +1134,7 @@ export default function Store({
           <span className="galerie-nav-line" aria-hidden="true" />
         </nav>
         {panel === "menu" && (
-          <div className="catalog">
+          <div className="catalog" id="store-catalog">
             <div className="row">
               <strong>{t("Categorii și modele|Категории и модели")}</strong>
               <button aria-label={t("Închide|Закрыть")} onClick={clear}>
@@ -1406,13 +1407,15 @@ export default function Store({
               <>
                 <div className="salvie-front" data-ruby={ruby} data-featured={false}>
                 {ruby && <nav className="ruby-list" aria-label={t("Catalog de mobilier|Каталог мебели")}>
-                  <button className="ruby-trigger" aria-expanded={panel==="menu"} onClick={e=>{
+                  <button className="ruby-trigger" aria-controls="store-catalog" aria-expanded={panel==="menu"} onClick={e=>{
                     e.stopPropagation();show(panel==="menu"?"":"menu");
                   }}><Menu />{t("Catalog|Каталог")}</button>
+                  <div className="category-shortcuts">
                   {rubyCategories.slice(0,10).map(c=>{
                     const Icon=[Sofa,BedDouble,Layers,DoorOpen,House,Table,Armchair,Tv,Baby,LampDesk][c.id]||LayoutGrid;
                     return <a key={c.id} href={shopPath(lang,"c",c)}><Icon size={19}/><span>{t(c.title)}</span><ChevronRight size={15}/></a>
                   })}
+                  </div>
                 </nav>}
                 {defaultCampaign ? <HomeCampaign lang={lang} offline={offline} cats={cats.filter(c=>all.some(a=>a.category===c.id))} open={id=>list(all.filter(a=>a.category===id).map(a=>a.id))}/> : hero && (
                   <section className="hero" aria-label={t("Vitrina NovaMobil|Витрина NovaMobil")}>
@@ -1874,7 +1877,7 @@ export default function Store({
           <Home />
           {t("Acasă|Главная")}
         </button>
-        <button
+        <button aria-controls="store-catalog" aria-expanded={panel === "menu"}
           onClick={() => {
             window.scrollTo(0, 0);
             show(panel === "menu" ? "" : "menu");
