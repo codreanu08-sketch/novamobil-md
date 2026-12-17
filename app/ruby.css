@@ -28,7 +28,8 @@ footer.shop-footer .logo img[src*="nm-ruby"] {
   object-fit: contain;
 }
 body:has(main.salvie-storefront) .head .find {
-  background: #f5f6f8;
+  background: #fff;
+  border: 2px solid var(--ruby);
   padding-right: 5px;
 }
 body:has(main.salvie-storefront) .head .find:focus-within {
