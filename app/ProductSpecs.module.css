@@ -1,0 +1,72 @@
+.panel {
+  margin: 32px 0;
+  scroll-margin-top: 96px;
+}
+.panel .note {
+  color: #596875;
+  font-size: 14px;
+  margin: 0 0 14px;
+}
+.groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 18px 32px;
+  align-items: start;
+}
+.panel .block h3 {
+  background: #eff7f4;
+  color: #102e50;
+  font-size: 16px;
+  font-weight: 750;
+  padding: 12px;
+  border-radius: 8px;
+  margin: 0;
+}
+.panel .block dl {
+  display: block;
+  margin: 0;
+}
+.panel .block dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  padding: 12px;
+  gap: 12px;
+  border-bottom: 1px solid #e5eaf0;
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.block dd {
+  margin: 0;
+  color: #102e50;
+}
+.search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+  font-size: 14px;
+}
+.search input {
+  width: min(100%, 380px);
+  min-width: 0;
+  min-height: 44px;
+  border-radius: 8px;
+  padding: 10px;
+  border: 1px solid #bccac6;
+}
+.search button {
+  color: #007a53;
+  font-weight: 700;
+  min-height: 44px;
+}
+.search span {
+  color: #596875;
+}
+@media (max-width: 420px) {
+  .panel .block dl > div {
+    padding: 10px 4px;
+    font-size: 13px;
+  }
+}
