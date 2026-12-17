@@ -95,7 +95,7 @@ export default function HomeCampaign({
           style={{ aspectRatio: (3 * (100 - s[5])) / 100 }}
         >
           <img
-            src={"/campaign/" + s[0] + ".webp"}
+            src={"/brand/campaign/" + s[0] + ".webp"}
             style={{ width: 10000 / (100 - s[5]) + "%" }}
             alt={t(s[4])}
             fetchPriority="high"

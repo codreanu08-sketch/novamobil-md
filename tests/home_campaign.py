@@ -6,7 +6,7 @@ with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
     for width, lang in [(1440,"ro"),(320,"ru"),(768,"ru"),(390,"ro"),(360,"ro"),(430,"ru"),(1024,"ru"),(1366,"ro"),(1920,"ro")]:
         page=browser.new_page(viewport={"width":width,"height":850},
-            http_credentials={"username":"preview","password":os.getenv("PREVIEW_PASSWORD","local-only-test")})
+            )
         page.set_default_timeout(6000)
         page.add_init_script("localStorage.setItem('nova-analytics-consent','no')")
         page.goto("http://127.0.0.1:3023/"+lang,wait_until="networkidle")
