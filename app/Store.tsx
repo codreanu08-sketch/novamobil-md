@@ -2,6 +2,7 @@
 import ProductSpecs from "./ProductSpecs";
 import "./showcase.css";
 import "./catalog.css";
+import CartLines from "./CartLines";
 import {facetCounts} from "./lib/facetCounts";
 const categoryArt = ["canapele","paturi","saltele","dulapuri","dormitoare","mese","scaune","living","copii","oficiu"];
 import HomeCampaign from "./HomeCampaign";
@@ -258,6 +259,9 @@ export default function Store({
       .filter((c) => normalize(c.title.split("|")[0]) === "saltele")
       .map((c) => c.id),
   );
+  const bedLines=bag.filter(x=>cats.some(c=>c.id===get(x.id).category&&normalize(c.title.split("|")[0])==="paturi"))
+  const mattressLines=bag.filter(x=>mattressCategories.has(get(x.id).category))
+  const checkSizes=bedLines.length===1&&mattressLines.length===1&&dimension(bedLines[0].size)&&dimension(mattressLines[0].size)&&dimension(bedLines[0].size)!==dimension(mattressLines[0].size)
   const matchesForBed = target
     ? all.flatMap((item) => {
         if (
@@ -441,6 +445,9 @@ export default function Store({
       });
     } catch {}
     start(true);
+    const incomingCart=()=>{if(!offline && location.hash.startsWith("#cart="))show("bag")}
+    incomingCart()
+    window.addEventListener("hashchange",incomingCart)
     if (p && !offline) {
       const args = new URLSearchParams(location.search);
       setReturnQuery(restoredListing(location.hash,p.category,ceiling));
@@ -505,6 +512,7 @@ export default function Store({
     }
     function back() {
       if (!offline) {
+        if(location.hash.startsWith("#cart="))return;
         window.location.reload();
         return;
       }
@@ -520,6 +528,7 @@ export default function Store({
     window.addEventListener("popstate", back);
     window.addEventListener("keydown", esc);
     return () => {
+      window.removeEventListener("hashchange",incomingCart);
       window.removeEventListener("popstate", back);
       window.removeEventListener("keydown", esc);
     };
@@ -2069,69 +2078,20 @@ export default function Store({
                     )}
                   </p>
                 )}
-                {bag.map((x, i) => (
-                  <div className="line" key={i}>
-                    <img width="80" src={get(x.id).image} alt="" />
-                    <div>
-                      {t(get(x.id).title)} · {money(price(get(x.id)) * x.n)}
-                      <small>
-                        {t(x.color)} · {x.size} cm
-                      </small>
-                      <div className="flex gap-3">
-                        {[-1, 0, 1].map((d) =>
-                          d ? (
-                            <button
-                              key={d}
-                              aria-label={
-                                d > 0
-                                  ? t("Mărește cantitatea|Увеличить количество")
-                                  : x.n === 1
-                                    ? t("Elimină produsul|Удалить товар")
-                                    : t(
-                                        "Micșorează cantitatea|Уменьшить количество",
-                                      )
-                              }
-                              disabled={
-                                d > 0 &&
-                                (x.n >= 10 ||
-                                  (get(x.id).stockCount >= 0 &&
-                                    bag
-                                      .filter((y) => y.id === x.id)
-                                      .reduce((n, y) => n + y.n, 0) >=
-                                      get(x.id).stockCount))
-                              }
-                              onClick={() => {
-                                N("");
-                                save({
-                                  ...prefs,
-                                  bag: bag
-                                    .map((y) =>
-                                      x === y ? { ...y, n: y.n + d } : y,
-                                    )
-                                    .filter((y) => y.n),
-                                });
-                              }}
-                            >
-                              {d < 0 ? <Minus /> : <Plus />}
-                            </button>
-                          ) : (
-                            <span key={d}>{x.n}</span>
-                          ),
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                ))}
+                <CartLines bag={bag} get={get} build={buildBag} price={price} money={money} lang={lang} offline={offline}
+                  commit={next=>{N("");setAdded(null);save(current=>({...current,bag:next}))}}/>
                 {!!bag.length && (
                   <>
+                    {checkSizes&&<p role="status" className="nm-fit-warning">{t("Verifică dimensiunile dacă sunt pentru același set.|Проверьте размеры, если это один комплект.")} {t("Pat|Кровать")} {bedLines[0].size} · {t("Saltea|Матрас")} {mattressLines[0].size}</p>}
                     <h3>
                       {t("Total fără livrare|Итого без доставки")} ·{" "}
                       {money(
                         bag.reduce((s, x) => s + price(get(x.id)) * x.n, 0),
                       )}
                     </h3>
+                    {!previewOnly && !offline && <button className="green" type="button" onClick={()=>document.querySelector<HTMLInputElement>(".checkout-form input[name=city]")?.focus()}>{t("Continuă la comandă|Перейти к оформлению")} <ArrowRight size={16}/></button>}
                     <Sales {...salesProps}/>
-                    {previewOnly ? <p role="status">{demo}</p> : <CheckoutForm zones={data.deliveryZones??[]} destination={destination} change={setDestination}
+                    {previewOnly ? <><Delivery zones={data.deliveryZones??[]} value={destination} change={setDestination} total={bag.reduce((s,x)=>s+price(get(x.id))*x.n,0)} ru={ru}/><p role="status">{demo}</p></> : <CheckoutForm zones={data.deliveryZones??[]} destination={destination} change={setDestination}
                       cart={bag}
                       estimatedTotal={bag.reduce(
                         (total, line) => total + price(get(line.id)) * line.n,
