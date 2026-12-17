@@ -3,6 +3,8 @@ import {Plan, Finish, Contents} from "./ProductGuide";
 import ProductSpecs from "./ProductSpecs";
 import "./showcase.css";
 import "./catalog.css";
+import "./ruby.css";
+import { Sofa, BedDouble, Layers, DoorOpen, House, Table, Armchair, Tv, Baby, LampDesk, LayoutGrid } from "lucide-react";
 import CartLines from "./CartLines";
 import {facetCounts} from "./lib/facetCounts";
 const categoryArt = ["canapele","paturi","saltele","dulapuri","dormitoare","mese","scaune","living","copii","oficiu"];
@@ -893,7 +895,7 @@ export default function Store({
       : "/brand/" + s + ".svg";
   const logo = (
     <button className="logo" onClick={() => go(null)}>
-      <img src={offline ? asset("nova") : "/brand/nova-salvie.webp"} alt="NovaMobil.md" width={480} height={320} />
+      <img src={offline ? asset("nova") : "/brand/nm-ruby.webp"} alt="NovaMobil.md" width={480} height={320} />
     </button>
   );
   const scope=useMemo(()=>filter.length?filter.map(n=>byId.get(n)!).filter(Boolean):all,[filter,byId,all]);
@@ -960,6 +962,23 @@ export default function Store({
                 <option value="up">{t("Preț crescător|Сначала дешевле")}</option>
                 <option value="down">{t("Preț descrescător|Сначала дороже")}</option>
               </select>;
+  const home = !current && !filter.length && !company && !reading && !p;
+  const recommendations = useMemo(() => {
+    if (!defaultCampaign) return all.slice(0, 5);
+    const picks = [0, 1, 3, 5, 6].map(id => byId.get(id)).filter((a): a is P => !!a && a.stockCount !== 0);
+    for (const a of all) {
+      if (picks.length >= 5) break;
+      if (!picks.includes(a) && a.stockCount !== 0) picks.push(a);
+    }
+    return picks.length ? picks : all.slice(0, 5);
+  }, [all, byId, defaultCampaign]);
+  const rubyCategories = home && defaultCampaign && !offline
+    ? cats.filter(c=>all.some(a=>a.category===c.id)) : [];
+  const ruby = rubyCategories.some(c=>["Canapele","Paturi","Dulapuri","Mese"].includes(c.title.split("|")[0].trim()));
+  const panels = ["Paturi","Dulapuri"].flatMap((title, i)=>{
+    const c=rubyCategories.find(c=>c.title.split("|")[0].trim()===title);
+    return c?[{c,src:i?"pearl":"bed"}]:[];
+  });
   const demo = previewOnly
     ? t("Previzualizare publică · Nu preluăm comenzi|Публичный просмотр · Заказы не принимаются")
     : t(
@@ -986,7 +1005,7 @@ export default function Store({
           </button>
         </div>
       </div>
-      <header className="wrap">
+      <header className="wrap" data-ruby={ruby && !offers.length}>
         <div className="head">
           {logo}
           <form
@@ -1088,7 +1107,7 @@ export default function Store({
             ))}
           {offers.length > 0 && (
             <button
-              style={{ color: "#007A53" }}
+              style={{ color: "var(--ruby)" }}
               onClick={() => {
                 leaveDetail();
                 requestAnimationFrame(() =>
@@ -1154,7 +1173,7 @@ export default function Store({
         )}
       </header>
       <main
-        className="wrap salvie-storefront"
+        className="wrap salvie-storefront" data-home={home}
         onClick={() => {
           if (["menu", "find"].includes(panel)) clear();
         }}
@@ -1374,7 +1393,16 @@ export default function Store({
           <>
             {!current && (
               <>
-                <div className="salvie-front" data-featured={spotlight.length > 0}>
+                <div className="salvie-front" data-ruby={ruby} data-featured={false}>
+                {ruby && <nav className="ruby-list" aria-label={t("Catalog de mobilier|Каталог мебели")}>
+                  <button className="ruby-trigger" aria-expanded={panel==="menu"} onClick={e=>{
+                    e.stopPropagation();show(panel==="menu"?"":"menu");
+                  }}><Menu />{t("Catalog|Каталог")}</button>
+                  {rubyCategories.slice(0,10).map(c=>{
+                    const Icon=[Sofa,BedDouble,Layers,DoorOpen,House,Table,Armchair,Tv,Baby,LampDesk][c.id]||LayoutGrid;
+                    return <a key={c.id} href={shopPath(lang,"c",c)}><Icon size={19}/><span>{t(c.title)}</span><ChevronRight size={15}/></a>
+                  })}
+                </nav>}
                 {defaultCampaign ? <HomeCampaign lang={lang} offline={offline} cats={cats.filter(c=>all.some(a=>a.category===c.id))} open={id=>list(all.filter(a=>a.category===id).map(a=>a.id))}/> : hero && (
                   <section className="hero" aria-label={t("Vitrina NovaMobil|Витрина NovaMobil")}>
                     <article>
@@ -1443,122 +1471,13 @@ export default function Store({
                     </div>
                   </section>
                 )}
-                {spotlight.length > 0 && (
-                  <section className="salvie-featured" aria-labelledby="salvie-featured-title">
-                    <h2 id="salvie-featured-title">{t("În prim-plan|В центре внимания")}</h2>
-                    <div className="salvie-featured-grid">
-                      {spotlight.map(item => (
-                        <div className="salvie-featured-card galerie-duo"
-                          data-detail={detailPreview === "featured:" + item.id} key={item.id}>
-                          <a className="salvie-featured-image" href={link(item.id)} onClick={event => {
-                            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-                            event.preventDefault();
-                            go(item.id);
-                          }}>
-                            <img src={item.image} alt={t(item.title)} loading="lazy" />
-                            {item.detail && item.detail !== item.image &&
-                              <img className="galerie-texture" src={item.detail} alt="" loading="lazy" />}
-                          </a>
-                          {item.detail && item.detail !== item.image && textureButton("featured", item)}
-                          <button className="salvie-favorite" type="button"
-                            aria-pressed={fav.includes(item.id)}
-                            aria-label={t("Favorite|Избранное") + ": " + t(item.title)}
-                            onClick={() => toggle("fav", item.id)}>
-                            <Heart size={17} aria-hidden="true" />
-                          </button>
-                          <div className="salvie-featured-info">
-                            <small>{t(cats.find(c => c.id === item.category)?.title || "")}</small>
-                            <a href={link(item.id)} onClick={event => {
-                              if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-                              event.preventDefault();
-                              go(item.id);
-                            }}>{t(item.title)}</a>
-                            <span>{item.sizes.split(";")[0]} {t("cm|см")} · {t(item.material)}</span>
-                            {features(item).slice(0,1).map(f=><span key={f.name}>{t(f.name)} · {t(f.value)}</span>)}
-                            <b>{money(price(item))}</b>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </section>
-                )}
+                {ruby && panels.length>0 && <div className="ruby-panels">
+                  {panels.map(({c,src})=><a key={c.id} href={shopPath(lang,"c",c)}>
+                    <img src={"/brand/campaign/"+src+".webp"} alt="" />
+                    <span>{t(c.title)}<ArrowRight size={24}/></span>
+                  </a>)}
+                </div>}
                 </div>
-                <div className="service-strip">
-                  <button onClick={() => show("info")}>
-                    <Truck />
-                    {t("Livrare și montaj|Доставка и сборка")}
-                  </button>
-                  <button onClick={() => show("cmp")}>
-                    <ChartNoAxesColumn />
-                    {t("Compară produse|Сравнить товары")}
-                  </button>
-                  <button onClick={() => show("contact")}>
-                    <Phone />
-                    {t("Cere o consultație|Получить консультацию")}
-                  </button>
-                </div>
-                <div className="row category-title">
-                  <h2>{t("Categorii populare|Популярные категории")}</h2>
-                  {(rail.left || rail.right) && (
-                    <div className="rail-controls">
-                      {[-1, 1].map((d) => (
-                        <button
-                          key={d}
-                          aria-controls="popular-rail"
-                          aria-label={
-                            d < 0
-                              ? t("Categorii anterioare|Предыдущие категории")
-                              : t("Categorii următoare|Следующие категории")
-                          }
-                          disabled={d < 0 ? !rail.left : !rail.right}
-                          onClick={() => scrollCategories(d)}
-                        >
-                          {d < 0 ? <ChevronLeft /> : <ChevronRight />}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                  <button
-                    onClick={() => {
-                      window.scrollTo(0, 0);
-                      show("menu");
-                    }}
-                  >
-                    {t("Toate|Все")}
-                    <ArrowRight />
-                  </button>
-                </div>
-                {categories()}
-                {all.length > 0 && (
-                  <form className="budget-picker" onSubmit={event => {
-                    event.preventDefault();
-                    if (!hits) return;
-                    list(pool.map(a => a.id));
-                    setNumber(1);limit({...blank, max:cap});
-                  }}>
-                    <h2>{t("Mobilă pentru bugetul tău|Мебель по бюджету")}</h2>
-                    <label>{t("Categorie|Категория")}
-                      <select value={pick} onChange={e=>pickCategory(e.target.value)}>
-                        <option value="">{t("Toate categoriile|Все категории")}</option>
-                        {cats.filter(c=>all.some(a=>a.category===c.id)).map(c=>
-                          <option key={c.id} value={c.id}>{t(c.title)}</option>)}
-                      </select>
-                    </label>
-                    <label>{t("Buget maxim, MDL|Бюджет до, MDL")}
-                      <input inputMode="numeric" maxLength={9} value={pickerBudget}
-                        placeholder={t("Fără limită|Без ограничений")}
-                        onChange={e=>{const v=e.target.value.replace(/\s/g,"");if(/^\d*$/.test(v))setBudget(v)}}/>
-                    </label>
-                    <button className="green" disabled={!hits}>
-                      <span aria-live="polite">{t("Vezi produse|Показать товары")} ({hits})</span>
-                      <ArrowRight size={18}/>
-                    </button>
-                    {!hits && pool.length>0 && <div role="status">
-                      {t("Prețurile încep de la|Цены от")} {money(Math.min(...pool.map(price)))}.{" "}
-                      <button type="button" onClick={()=>setBudget("")}>{t("Elimină limita|Снять ограничение")}</button>
-                    </div>}
-                  </form>
-                )}
               </>
             )}
             {current && (
@@ -1691,7 +1610,7 @@ export default function Store({
                 )}
               </p>
             )}
-            {cards(fromDb ? selected : filter.length ? selected.slice((shown-1)*pageSize,shown*pageSize) : all.slice(0, 4))}
+            {cards(fromDb ? selected : filter.length ? selected.slice((shown-1)*pageSize,shown*pageSize) : recommendations)}
             {!!filter.length&&pages(resultCount,shown)}
             <button className="more" onClick={() => list(all.map((a) => a.id))}>
               {t("Toate produsele|Все товары")}
@@ -1699,6 +1618,121 @@ export default function Store({
             </button>
             {!current && !filter.length && (
               <>
+                {spotlight.length > 0 && (
+                  <section className="salvie-featured" aria-labelledby="salvie-featured-title">
+                    <h2 id="salvie-featured-title">{t("În prim-plan|В центре внимания")}</h2>
+                    <div className="salvie-featured-grid">
+                      {spotlight.map(item => (
+                        <div className="salvie-featured-card galerie-duo"
+                          data-detail={detailPreview === "featured:" + item.id} key={item.id}>
+                          <a className="salvie-featured-image" href={link(item.id)} onClick={event => {
+                            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                            event.preventDefault();
+                            go(item.id);
+                          }}>
+                            <img src={item.image} alt={t(item.title)} loading="lazy" />
+                            {item.detail && item.detail !== item.image &&
+                              <img className="galerie-texture" src={item.detail} alt="" loading="lazy" />}
+                          </a>
+                          {item.detail && item.detail !== item.image && textureButton("featured", item)}
+                          <button className="salvie-favorite" type="button"
+                            aria-pressed={fav.includes(item.id)}
+                            aria-label={t("Favorite|Избранное") + ": " + t(item.title)}
+                            onClick={() => toggle("fav", item.id)}>
+                            <Heart size={17} aria-hidden="true" />
+                          </button>
+                          <div className="salvie-featured-info">
+                            <small>{t(cats.find(c => c.id === item.category)?.title || "")}</small>
+                            <a href={link(item.id)} onClick={event => {
+                              if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                              event.preventDefault();
+                              go(item.id);
+                            }}>{t(item.title)}</a>
+                            <span>{item.sizes.split(";")[0]} {t("cm|см")} · {t(item.material)}</span>
+                            {features(item).slice(0,1).map(f=><span key={f.name}>{t(f.name)} · {t(f.value)}</span>)}
+                            <b>{money(price(item))}</b>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+                )}
+                <div className="service-strip">
+                  <button onClick={() => show("info")}>
+                    <Truck />
+                    {t("Livrare și montaj|Доставка и сборка")}
+                  </button>
+                  <button onClick={() => show("cmp")}>
+                    <ChartNoAxesColumn />
+                    {t("Compară produse|Сравнить товары")}
+                  </button>
+                  <button onClick={() => show("contact")}>
+                    <Phone />
+                    {t("Cere o consultație|Получить консультацию")}
+                  </button>
+                </div>
+                <div className="row category-title">
+                  <h2>{t("Categorii populare|Популярные категории")}</h2>
+                  {(rail.left || rail.right) && (
+                    <div className="rail-controls">
+                      {[-1, 1].map((d) => (
+                        <button
+                          key={d}
+                          aria-controls="popular-rail"
+                          aria-label={
+                            d < 0
+                              ? t("Categorii anterioare|Предыдущие категории")
+                              : t("Categorii următoare|Следующие категории")
+                          }
+                          disabled={d < 0 ? !rail.left : !rail.right}
+                          onClick={() => scrollCategories(d)}
+                        >
+                          {d < 0 ? <ChevronLeft /> : <ChevronRight />}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  <button
+                    onClick={() => {
+                      window.scrollTo(0, 0);
+                      show("menu");
+                    }}
+                  >
+                    {t("Toate|Все")}
+                    <ArrowRight />
+                  </button>
+                </div>
+                {categories()}
+                {all.length > 0 && (
+                  <form className="budget-picker" onSubmit={event => {
+                    event.preventDefault();
+                    if (!hits) return;
+                    list(pool.map(a => a.id));
+                    setNumber(1);limit({...blank, max:cap});
+                  }}>
+                    <h2>{t("Mobilă pentru bugetul tău|Мебель по бюджету")}</h2>
+                    <label>{t("Categorie|Категория")}
+                      <select value={pick} onChange={e=>pickCategory(e.target.value)}>
+                        <option value="">{t("Toate categoriile|Все категории")}</option>
+                        {cats.filter(c=>all.some(a=>a.category===c.id)).map(c=>
+                          <option key={c.id} value={c.id}>{t(c.title)}</option>)}
+                      </select>
+                    </label>
+                    <label>{t("Buget maxim, MDL|Бюджет до, MDL")}
+                      <input inputMode="numeric" maxLength={9} value={pickerBudget}
+                        placeholder={t("Fără limită|Без ограничений")}
+                        onChange={e=>{const v=e.target.value.replace(/\s/g,"");if(/^\d*$/.test(v))setBudget(v)}}/>
+                    </label>
+                    <button className="green" disabled={!hits}>
+                      <span aria-live="polite">{t("Vezi produse|Показать товары")} ({hits})</span>
+                      <ArrowRight size={18}/>
+                    </button>
+                    {!hits && pool.length>0 && <div role="status">
+                      {t("Prețurile încep de la|Цены от")} {money(Math.min(...pool.map(price)))}.{" "}
+                      <button type="button" onClick={()=>setBudget("")}>{t("Elimină limita|Снять ограничение")}</button>
+                    </div>}
+                  </form>
+                )}
                 <div className="promos">
                   {promo(1, "Pentru dormitor|Для спальни")}
                   {promo(5, "Pentru sufragerie|Для столовой")}

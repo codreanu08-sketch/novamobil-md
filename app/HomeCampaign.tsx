@@ -7,7 +7,7 @@ const slides = [
     "sofa",
     "Canapele",
     "Canapele|Диваны",
-    "Te așezi și uiți de timp|Сядьте и забудьте о времени",
+    "Confort în fiecare zi|Комфорт каждый день",
     "Canapea de colț verde cu șezlong|Зелёный угловой диван с оттоманкой",
     28,
   ],
@@ -69,7 +69,7 @@ export default function HomeCampaign({
   const shift = (d: number) => set((i + d + list.length) % list.length);
   return (
     <section
-      className={styles.frame}
+      className={styles.frame+" ruby-campaign"}
       aria-label={t("Colecții NovaMobil|Коллекции NovaMobil")}
       onTouchStart={(e) => (start.current = e.touches[0].clientX)}
       onTouchEnd={(e) => {
@@ -105,7 +105,7 @@ export default function HomeCampaign({
           <div className={styles.label}>{t(s[2])}</div>
           <h1>{t(s[3])}</h1>
           <span>
-            {t("Descoperă colecția|Смотреть коллекцию")}{" "}
+            {t("Vezi colecția|Смотреть коллекцию")}{" "}
             <ChevronRight size={18} />
           </span>
         </div>

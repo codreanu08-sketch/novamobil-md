@@ -1,0 +1,482 @@
+/* NovaMobil 01 – storefront, independent of the administration theme. */
+body:has(main.salvie-storefront) {
+  --ruby: #cf0024;
+  --ruby-ink: #aa001e;
+  --ruby-soft: #fff0f2;
+  --galerie-emerald: var(--ruby);
+  --galerie-emerald-hover: var(--ruby-ink);
+  --g: #191a1f;
+  --a: var(--ruby);
+  --b: #e4e7eb;
+  --s: #f3f5f7;
+}
+body:has(main[data-home="true"]) {
+  background: #f3f5f7;
+}
+body:has(main.salvie-storefront) header.wrap .head::before {
+  background: white;
+  box-shadow: 0 0 0 100vmax white;
+}
+body:has(main.salvie-storefront) header.wrap .head {
+  padding-block: 6px;
+}
+header.wrap .head .logo img[src*="nm-ruby"],
+footer.shop-footer .logo img[src*="nm-ruby"] {
+  width: clamp(140px, 13.44vw, 202px);
+  height: auto;
+  aspect-ratio: 1.5;
+  object-fit: contain;
+}
+body:has(main.salvie-storefront) .head .find {
+  background: #f5f6f8;
+  padding-right: 5px;
+}
+body:has(main.salvie-storefront) .head .find:focus-within {
+  border-color: var(--ruby);
+  box-shadow: 0 0 0 3px #cf002411;
+}
+header .head .find > button {
+  background: var(--ruby);
+  color: white;
+  border-radius: 30px;
+  display: grid;
+  place-items: center;
+  min-height: 38px;
+  min-width: 51px;
+}
+header .head .find > button svg {
+  color: white;
+  width: 20px;
+}
+body:has(main.salvie-storefront) .strip .row > button:first-of-type svg {
+  background: var(--ruby-soft);
+  color: var(--ruby);
+}
+body:has(main.salvie-storefront) .strip button:hover,
+header .head .contact:hover,
+header .head .action:hover {
+  color: var(--ruby);
+}
+header .head .action em,
+body:has(main.salvie-storefront) .galerie-nav-line {
+  background: var(--ruby);
+}
+body:has(main.salvie-storefront)
+  .galerie-nav
+  .nav-category:is(:hover, .is-selected) {
+  color: var(--ruby);
+}
+header.wrap .galerie-nav {
+  background: white;
+  border-radius: 0 0 12px 12px;
+}
+main.salvie-storefront .salvie-front[data-ruby="true"] {
+  display: grid;
+  grid-template-columns: clamp(214px, 17vw, 250px) minmax(0, 1fr) 25%;
+  gap: 14px;
+  margin: 16px 0 0;
+}
+main .salvie-front[data-ruby="true"]:not(:has(.ruby-panels)) {
+  grid-template-columns: 235px minmax(0, 1fr);
+}
+.ruby-list {
+  display: flex;
+  flex-direction: column;
+  border-radius: 12px;
+  background: white;
+  overflow: hidden;
+  padding-bottom: 5px;
+}
+.ruby-list > a,
+.ruby-trigger {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: 750;
+  line-height: 1.25;
+}
+.ruby-list > a {
+  flex: 1;
+  color: #191a1f;
+  min-height: 40px;
+  border-bottom: 1px solid #eff0f3;
+}
+.ruby-list a svg {
+  flex-shrink: 0;
+}
+.ruby-list a svg:last-child {
+  margin-left: auto;
+  color: #737780;
+}
+.ruby-list a:is(:hover, :focus-visible) {
+  background: var(--ruby-soft);
+  color: var(--ruby);
+}
+.ruby-trigger {
+  background: var(--ruby);
+  color: white;
+  font-weight: 800;
+  font-size: 17px;
+  min-height: 49px;
+  justify-content: start;
+}
+.ruby-trigger:hover {
+  background: var(--ruby-ink);
+}
+.ruby-panels {
+  display: grid;
+  gap: 14px;
+  grid-auto-rows: 1fr;
+}
+.ruby-panels a {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  border-radius: 13px;
+  padding: 6%;
+  min-height: 145px;
+  color: #191a1f;
+}
+.ruby-panels img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 74% center;
+  z-index: -2;
+}
+.ruby-panels a:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    #f7f3ee 0%,
+    #f7f3eed6 27%,
+    transparent 70%
+  );
+  z-index: -1;
+}
+.ruby-panels span {
+  display: grid;
+  gap: 15px;
+  font-size: clamp(18px, 1.65vw, 26px);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+}
+.ruby-panels svg {
+  color: var(--ruby);
+}
+.ruby-panels a:hover span {
+  color: var(--ruby);
+}
+.salvie-front .ruby-campaign {
+  background: #f7f3ee;
+  min-width: 0;
+}
+main .ruby-campaign > a {
+  position: relative;
+  height: 100%;
+  min-height: 340px;
+}
+main .ruby-campaign > a > div:first-child {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto !important;
+  mask-image: none;
+}
+main .ruby-campaign > a > div:first-child img {
+  width: 100% !important;
+  height: 100%;
+  object-fit: cover;
+  object-position: 70% center;
+}
+main .ruby-campaign > a > div:first-child:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    #f7f3eefc 0%,
+    #f7f3eedb 25%,
+    transparent 69%
+  );
+}
+main .ruby-campaign > a > div:last-child {
+  position: absolute;
+  top: 46%;
+  left: 5%;
+  width: 60%;
+  text-align: left;
+  transform: translateY(-50%);
+  padding: 0;
+}
+main .ruby-campaign > a > div:last-child > div {
+  color: var(--ruby-ink);
+  justify-content: start;
+  font-size: 12px;
+}
+main .ruby-campaign > a > div:last-child > div:before {
+  display: none;
+}
+main .ruby-campaign > a > div:last-child h1 {
+  display: block;
+  min-height: 0;
+  font-size: clamp(30px, 6.2cqw, 54px);
+  line-height: 1.06;
+  letter-spacing: -0.045em;
+  margin: 12px 0 22px;
+  color: #15161a;
+  font-weight: 800;
+}
+main .ruby-campaign > a > div:last-child span {
+  background: var(--ruby);
+  width: auto;
+}
+main .ruby-campaign > a:hover > div:last-child span {
+  background: var(--ruby-ink);
+}
+main .ruby-campaign > div:last-child {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  right: auto;
+  bottom: 10px;
+  margin: 0;
+  background: white;
+  width: max-content;
+}
+main .ruby-campaign button[aria-pressed] {
+  width: 29px;
+}
+main .ruby-campaign button[aria-pressed="true"] i {
+  background: var(--ruby);
+}
+main .ruby-campaign button:hover {
+  color: var(--ruby);
+}
+main[data-home="true"] #results {
+  margin: 24px 0 14px;
+}
+main[data-home="true"] #results h2 {
+  color: #17181c;
+  letter-spacing: -0.04em;
+  font-weight: 800;
+}
+main[data-home="true"] #results button {
+  color: var(--ruby);
+}
+main[data-home="true"] .cards .card {
+  padding: 10px;
+  background: white;
+  border: 0;
+  border-radius: 13px;
+}
+main[data-home="true"] .cards .card .photo a {
+  aspect-ratio: 1.38;
+}
+main[data-home="true"] .cards .card :is(.name, .row b) {
+  color: #191a1f;
+}
+main[data-home="true"] .cards .card .name {
+  margin-top: 10px;
+}
+main[data-home="true"] .cards {
+  gap: 14px;
+}
+main[data-home="true"] .salvie-featured {
+  padding: 0;
+  background: none;
+  border: 0;
+  margin: 28px 0;
+}
+main[data-home="true"] .salvie-featured h2 {
+  font:
+    800 clamp(22px, 2vw, 30px)/1.25 "Manrope Variable",
+    sans-serif;
+  margin-bottom: 16px;
+}
+main.salvie-storefront .salvie-featured-info small,
+main.salvie-storefront .nm-jump button,
+main.salvie-storefront .nm-category b,
+main.salvie-storefront .nm-category button,
+main.salvie-storefront #results .nm-filter-switch,
+main.salvie-storefront .media-caption span {
+  color: var(--ruby-ink);
+}
+main.salvie-storefront .nm-more-size,
+main.salvie-storefront .variant .flex button[aria-pressed="true"] {
+  color: var(--ruby-ink);
+  background: var(--ruby-soft);
+  border-color: var(--ruby);
+  box-shadow: none;
+}
+@media (min-width: 1150px) {
+  main[data-home="true"] #results ~ .cards:nth-child(1 of .cards) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+header.wrap[data-ruby="true"] .galerie-nav {
+  display: none;
+}
+@media (max-width: 1023px) {
+  main.salvie-storefront .salvie-front[data-ruby="true"] {
+    grid-template-columns: minmax(0, 1fr) 30%;
+    margin-top: 10px;
+  }
+  .ruby-list {
+    display: none;
+  }
+  main .salvie-front[data-ruby="true"]:not(:has(.ruby-panels)) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 760px) {
+  header.wrap .head .logo img[src*="nm-ruby"] {
+    width: clamp(100px, 33.33vw, 130px);
+  }
+  body:has(main.salvie-storefront) header.wrap .head {
+    grid-template-columns: auto 1fr auto;
+    gap: 4px 14px;
+    padding-bottom: 10px;
+  }
+  header .head .find {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  header .head .contact {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  body:has(main.salvie-storefront) header.wrap .galerie-nav {
+    margin-bottom: 0;
+  }
+  main.salvie-storefront .salvie-front[data-ruby="true"] {
+    grid-template-columns: 100%;
+    gap: 10px;
+  }
+  .ruby-panels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .ruby-panels a {
+    min-height: 118px;
+  }
+  .ruby-panels span {
+    font-size: 15px;
+  }
+  main .ruby-campaign > a {
+    min-height: 265px;
+  }
+  main .ruby-campaign > a > div:last-child h1 {
+    font-size: clamp(25px, 7vw, 36px);
+    margin: 8px 0 14px;
+  }
+  main .ruby-campaign > a > div:last-child span {
+    padding: 0 10px;
+    font-size: 12px;
+    min-height: 42px;
+    gap: 4px;
+  }
+  main .ruby-campaign > div:last-child {
+    bottom: 6px;
+  }
+  main[data-home="true"] .cards {
+    gap: 10px;
+  }
+  main[data-home="true"] .cards .card {
+    padding: 6px;
+  }
+  main[data-home="true"] .cards .card .photo a {
+    aspect-ratio: 1.05;
+  }
+}
+nav.ruby-list {
+  align-items: stretch;
+  gap: 0;
+  padding: 0;
+  border: 0;
+  justify-content: start;
+}
+nav.ruby-list a {
+  white-space: normal;
+  min-height: 38px;
+  overflow-wrap: anywhere;
+}
+main[data-home="true"] #results h2 {
+  margin: 0;
+}
+main[data-home="true"] #results {
+  padding-block: 0;
+}
+header.wrap .head .contact {
+  color: var(--g);
+  font-weight: 800;
+}
+main.salvie-storefront .stock[data-stock="1"]:before {
+  background: #007a53;
+}
+@media (max-width: 1023px) {
+  main.salvie-storefront .salvie-front[data-ruby="true"] .ruby-list {
+    display: grid;
+    grid-column: 1/-1;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  nav.ruby-list .ruby-trigger {
+    grid-column: 1/-1;
+    min-height: 44px;
+    font-size: 15px;
+  }
+  nav.ruby-list a {
+    font-size: 13px;
+    gap: 7px;
+    padding: 6px 9px;
+  }
+  nav.ruby-list a svg:last-child {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  main.salvie-storefront .salvie-front[data-ruby="true"] .ruby-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  nav.ruby-list a {
+    font-size: 12px;
+    min-height: 36px;
+  }
+  header.wrap .head .contact span {
+    display: inline;
+    font-size: 13px;
+  }
+  header.wrap .head .contact {
+    width: auto;
+  }
+}
+@media (max-width: 430px) {
+  main .ruby-campaign > a {
+    min-height: 282px;
+  }
+  main .ruby-campaign > a > div:last-child {
+    top: 41%;
+    width: 76%;
+  }
+  main .ruby-campaign > a > div:first-child:after {
+    background: linear-gradient(
+      90deg,
+      #f7f3eefc,
+      #f7f3eebd 40%,
+      transparent 87%
+    );
+  }
+  main .ruby-campaign > a > div:last-child h1 {
+    max-width: 90%;
+  }
+}
