@@ -7,7 +7,7 @@
 .salvie-front .salvie-featured h2 {
   color: #102e50;
   font:
-    750 clamp(22px, 2vw, 30px)/1.25 Manrope,
+    750 clamp(22px, 2vw, 30px)/1.25 "Manrope Variable",
     sans-serif;
   letter-spacing: -0.035em;
   margin: 0 0 16px;
@@ -17,7 +17,7 @@
   border: 0;
   border-radius: 14px;
   display: grid;
-  grid-template-columns: 54% 1fr;
+  grid-template-columns: 52% minmax(0, 1fr);
   align-items: stretch;
 }
 .salvie-featured .salvie-featured-card:nth-child(even) {
@@ -54,8 +54,8 @@
   margin-top: 6px;
 }
 .salvie-featured-card .salvie-featured-image img {
-  height: 100%;
-  min-height: 185px;
+  height: clamp(240px, 20vw, 310px);
+  min-height: 100%;
   object-fit: cover;
 }
 .salvie-storefront .cards .card {
@@ -105,7 +105,7 @@
     grid-template-rows: auto 1fr;
   }
   .salvie-featured-card .salvie-featured-image img {
-    height: clamp(116px, 31vw, 240px);
+    height: clamp(122px, 35vw, 260px);
     min-height: 0;
   }
   .salvie-featured-card .salvie-featured-info {
@@ -132,4 +132,12 @@
     padding: 10px;
     font-size: 12px;
   }
+}
+
+.salvie-featured .salvie-featured-grid {gap: clamp(12px, 1.6vw, 24px)}
+.salvie-featured-card .salvie-featured-info {line-height: 1.45}
+.salvie-featured-card .salvie-featured-info b {font-variant-numeric: tabular-nums}
+@media (max-width:1050px) {
+  .salvie-featured-card .salvie-featured-info {grid-template-rows:auto auto auto 1fr auto}
+  .salvie-featured-card .salvie-featured-info b {grid-row:5;align-self:end}
 }
