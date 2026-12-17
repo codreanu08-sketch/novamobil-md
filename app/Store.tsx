@@ -1,4 +1,5 @@
 "use client";
+import "./showcase.css";
 const categoryArt = ["canapele","paturi","saltele","dulapuri","dormitoare","mese","scaune","living","copii","oficiu"];
 import HomeCampaign from "./HomeCampaign";
 import Journal,{Routes,StoryLinks} from "./Journal";
@@ -713,6 +714,7 @@ export default function Store({
               {a.sizes.includes(";") && <button className="nm-more-size" onClick={()=>openQuick(a)}>+{a.sizes.split(";").length-1} {t("dim.|разм.")}</button>}
               <small>{t(a.material)}</small>
             </div>
+            {features(a).length>0 && <dl className="nm-highlights">{features(a).slice(0,2).map(f=><div key={f.name}><dt>{t(f.name)}</dt><dd>{t(f.value)}</dd></div>)}</dl>}
             {swatches(a)}
             {price(a) < a.price && <del>{money(a.price)}</del>}
             <div className="row">
@@ -1302,7 +1304,7 @@ export default function Store({
                   [t("Material|Материал"), t(p.material)],
                   [
                     t("Dimensiuni selectate|Выбранный размер"),
-                    p.sizes.split(";")[size] + " cm",
+                    p.sizes.split(";")[size] + t(" cm| см"),
                   ],
                   [
                     t("Culoare selectată|Выбранный цвет"),
@@ -1436,6 +1438,8 @@ export default function Store({
                               event.preventDefault();
                               go(item.id);
                             }}>{t(item.title)}</a>
+                            <span>{item.sizes.split(";")[0]} {t("cm|см")} · {t(item.material)}</span>
+                            {features(item).slice(0,1).map(f=><span key={f.name}>{t(f.name)} · {t(f.value)}</span>)}
                             <b>{money(price(item))}</b>
                           </div>
                         </div>

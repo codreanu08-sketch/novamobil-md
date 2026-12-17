@@ -3,6 +3,7 @@ import {
   features,
   featureOptions,
   presets,
+  commonFeatures,
   validFeatures,
   type Feature,
 } from "../lib/features";
@@ -32,7 +33,11 @@ export default function FeatureEditor({
     open ? products.filter((p) => p.category === product.category) : [],
   );
   const names = [
-    ...new Set([...(presets[category] || []), ...options.keys()]),
+    ...new Set([
+      ...(presets[category] || []),
+      ...commonFeatures,
+      ...options.keys(),
+    ]),
   ].filter((n) => !list.some((f) => f.name === n));
   function update(i: number, v: Partial<Feature>) {
     change(list.map((f, k) => (k === i ? { ...f, ...v } : f)));
@@ -42,7 +47,7 @@ export default function FeatureEditor({
       className="feature-editor"
       onToggle={(e) => show(e.currentTarget.open)}
     >
-      <summary>Caracteristici și filtre · {list.length}</summary>
+      <summary>Caracteristici și filtre · {list.length} din 24</summary>
       {open && (
         <>
           <p>
@@ -50,16 +55,20 @@ export default function FeatureEditor({
             produsului și în filtrele categoriei. Pentru valori numerice
             folosește aceeași cifră în ambele limbi.
           </p>
+          <p>
+            Primele două caracteristici apar pe card. Prima apare și în „În
+            prim-plan”. Completează doar informații confirmate de furnizor.
+          </p>
           {list.length < 24 && (
             <select
-              aria-label="Adaugă filtru"
+              aria-label="Adaugă o caracteristică"
               value=""
               onChange={(e) => {
                 if (e.target.value)
                   change([...list, { name: e.target.value, value: "|" }]);
               }}
             >
-              <option value="">Adaugă filtru</option>
+              <option value="">Adaugă o caracteristică</option>
               {names.map((n) => (
                 <option key={n} value={n}>
                   {n.split("|")[0]}
@@ -101,6 +110,14 @@ export default function FeatureEditor({
                     </label>
                   );
                 }),
+              )}
+              {i > 0 && (
+                <button
+                  type="button"
+                  onClick={() => change([f, ...list.filter((_, k) => i !== k)])}
+                >
+                  Afișează prima
+                </button>
               )}
               <button
                 type="button"

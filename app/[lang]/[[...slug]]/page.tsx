@@ -13,7 +13,7 @@ import {
 } from "../../lib/listing";
 import Store from "../../Store";
 import { storefront } from "../../db";
-import { seed } from "../../data";
+import { previewCatalog } from "../../lib/demoSpecs";
 import { notFound, permanentRedirect } from "next/navigation";
 import { shopPath, siteOrigin, titleOf } from "../../paths";
 export const dynamic = "force-dynamic";
@@ -42,7 +42,7 @@ async function resolve({ params: routeParams, searchParams }: Args) {
   const categoryId =
     kind === "c" && key && /^\d{1,9}$/.test(key) ? Number(key) : null;
   const { value: data, page: initialPage } = previewOnly
-    ? { value: seed, page: undefined }
+    ? { value: previewCatalog, page: undefined }
     : await storefront(categoryId, JSON.stringify(criteria));
   const story =
     kind === "blog" && slug?.length === 2
