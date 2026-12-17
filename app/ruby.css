@@ -827,3 +827,81 @@ main.salvie-storefront .product {
     scroll-margin-bottom: 160px;
   }
 }
+
+/* Cart and checkout */
+.overlay aside.bag-panel {
+  width: min(100%, 520px);
+  padding: 20px clamp(14px, 4vw, 26px) calc(24px + env(safe-area-inset-bottom));
+  overscroll-behavior: contain;
+  color: #191a1f;
+  overflow-wrap: anywhere;
+}
+.bag-panel .line {
+  gap: 12px;
+}
+.bag-panel .line select,
+.bag-panel .checkout-form :is(input, textarea, select) {
+  font-size: 16px;
+  color: #191a1f;
+  min-width: 0;
+}
+.bag-panel .line select { text-overflow: ellipsis; }
+.bag-panel .line b, .bag-panel .bag-summary strong { font-variant-numeric: tabular-nums; }
+.bag-panel .bag-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 16px 0;
+  border-top: 1px solid #e3e5e9;
+  font-weight: 650;
+}
+.bag-panel .bag-summary strong { font-size: 21px; }
+.bag-panel .bag-summary small {
+  flex-basis: 100%;
+  color: #535b65;
+  font-weight: 450;
+  line-height: 1.5;
+}
+.bag-panel .bag-back, .bag-panel .bag-next, .bag-panel .checkout-form > button.green {
+  width: 100%;
+  min-height: 48px;
+  border-radius: 999px;
+  justify-content: center;
+  font-weight: 700;
+}
+.bag-panel .bag-back { color: var(--ruby-ink); }
+.bag-panel .bag-empty { padding-block: 48px; text-align: center; }
+.bag-panel .bag-empty svg { margin-inline: auto; }
+.bag-panel .nm-delivery, .bag-panel .recovery-consents {
+  background: white;
+  min-width: 0;
+  border-color: #dce0e6;
+}
+.bag-panel .nm-delivery legend, .bag-panel .delivery-costs strong,
+.bag-panel .checkout-form label { color: #25282e; }
+.bag-panel .nm-delivery legend svg { color: var(--ruby); }
+.bag-panel input[type=checkbox] { accent-color: var(--ruby); flex-shrink: 0; }
+.bag-panel .checkout-form { grid-template-columns: minmax(0,1fr); }
+.bag-panel .checkout-form h4 { font-size: 17px; margin: 0; }
+.bag-panel .checkout-estimate { background: #f5f6f8; }
+.bag-panel :is(input, select, textarea, button):focus-visible {
+  outline: 2px solid var(--ruby-ink);
+  outline-offset: 2px;
+}
+.bag-panel .galerie-added {
+  background: #f5f6f8;
+  color: #191a1f;
+}
+.bag-panel .galerie-added svg { color: var(--ruby); }
+
+/* The consent prompt lives inside the ruby footer, on its own white surface. */
+body:has(main.salvie-storefront) .analytics-consent,
+body:has(main.salvie-storefront) .analytics-consent :is(p,button:not(.green)) {
+  color: #191a1f;
+}
+body:has(main.salvie-storefront) .analytics-consent button:not(.green) {
+  border-color: #787e86;
+}
+body:has(.overlay .bag-panel) .analytics-consent { display: none; }

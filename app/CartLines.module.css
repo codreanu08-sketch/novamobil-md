@@ -1,5 +1,5 @@
 .cart {
-  color: #102e50;
+  color: #191a1f;
   overflow-wrap: anywhere;
 }
 .cart .row {
@@ -43,8 +43,8 @@
   background: white;
   border: 1px solid #d4dedb;
   border-radius: 8px;
-  min-height: 38px;
-  color: #102e50;
+  min-height: 44px;
+  color: #191a1f;
   font-size: 14px;
 }
 .cart button {
@@ -52,10 +52,10 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 40px;
+  min-height: 44px;
   padding: 6px 9px;
   border-radius: 8px;
-  color: #007a53;
+  color: #aa001e;
   font-size: 14px;
   font-weight: 650;
 }
@@ -64,7 +64,7 @@
 }
 .controls button {
   background: #f5f8fa;
-  min-width: 38px;
+  min-width: 44px;
 }
 .controls b {
   min-width: 22px;
@@ -80,7 +80,7 @@
   justify-content: space-between;
 }
 .cart button:hover:not(:disabled) {
-  background: #eaf8f2;
+  background: #fff0f2;
 }
 .preview {
   background: #fff;

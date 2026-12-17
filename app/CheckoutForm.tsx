@@ -98,17 +98,18 @@ export default function CheckoutForm({
   return (
     <form className="checkout-form" onSubmit={submit}>
       <h3>{ru ? "Оформление заказа" : "Date pentru comandă"}</h3>
-      <p>{ru ? "Оплаты онлайн нет; заказ подтвердим по телефону." : "Plata online nu este activă; confirmăm comanda telefonic."}</p>
+      <p>{ru ? "Подтвердим заказ по телефону. Онлайн-оплата недоступна." : "Confirmăm comanda telefonic. Plata online nu este disponibilă."}</p>
       <p className="checkout-estimate">
         {ru ? "Ориентировочная сумма без промокода:" : "Subtotal estimat, înainte de cupon:"} <strong>{estimatedTotal.toLocaleString("fr-FR")} MDL</strong>
       </p>
       <Delivery zones={zones} value={destination} change={change} total={estimatedTotal} ru={ru} checkout/>
+      <h4>{ru ? "Контактные данные" : "Date de contact"}</h4>
       {(["name", "phone", "email", "address", "notes"] as const).map((field) => (
         <label key={field}>
           {({
             name: ru ? "Имя" : "Nume",
             phone: ru ? "Телефон" : "Telefon",
-            email: "Email",
+            email: ru ? "Эл. почта (необязательно)" : "Email (opțional)",
             city: ru ? "Город" : "Localitate",
             address: ru ? "Адрес (необязательно)" : "Adresă (opțional)",
             notes: ru ? "Комментарий (необязательно)" : "Notă (opțional)",
@@ -125,7 +126,7 @@ export default function CheckoutForm({
               type={field === "email" ? "email" : field === "phone" ? "tel" : "text"}
               required={["name", "phone", "city"].includes(field)}
               maxLength={field === "address" ? 300 : field === "email" ? 254 : 100}
-              autoComplete={field === "name" ? "name" : field === "phone" ? "tel" : field === "email" ? "email" : ""}
+              autoComplete={field === "name" ? "name" : field === "phone" ? "tel" : field === "email" ? "email" : "street-address"}
               value={values[field]}
               onChange={(event) => setValues({ ...values, [field]: event.target.value })}
               onBlur={() => void saveRecoveryContact()}
@@ -134,7 +135,7 @@ export default function CheckoutForm({
         </label>
       ))}
       <label>
-        {ru ? "Промокод" : "Cod promoțional"}
+        {ru ? "Промокод (необязательно)" : "Cod promoțional (opțional)"}
         <input value={couponCode} maxLength={32} onChange={(event) => setCouponCode(event.target.value.toUpperCase())} />
       </label>
       <label className="checkout-consent">

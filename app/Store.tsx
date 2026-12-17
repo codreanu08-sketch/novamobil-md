@@ -952,6 +952,7 @@ export default function Store({
                 <option value="up">{t("Preț crescător|Сначала дешевле")}</option>
                 <option value="down">{t("Preț descrescător|Сначала дороже")}</option>
               </select>;
+  const bagSubtotal = panel === "bag" ? bag.reduce((sum,line)=>sum + price(get(line.id))*line.n, 0) : 0;
   const home = !current && !filter.length && !company && !reading && !p;
   const recommendations = useMemo(() => {
     if (!defaultCampaign) return all.slice(0, 5);
@@ -1968,7 +1969,7 @@ export default function Store({
       {panel && !["menu", "find"].includes(panel) && (
         <div className="overlay" onClick={clear}>
           <aside
-            className={panel==="cmp"?"compare-panel":undefined}
+            className={panel==="cmp"?"compare-panel":panel==="bag"?"bag-panel":undefined}
             aria-labelledby="store-panel-title"
             role="dialog"
             aria-modal="true"
@@ -2120,7 +2121,7 @@ export default function Store({
                     <Check size={17} aria-hidden="true" /> {t("Adăugat în coș|Добавлено в корзину")}
                   </p>}
                 </div>
-                {!bag.length && (note?<p className="checkout-result" role="status">{note}</p>:t("Coșul este gol|Корзина пуста"))}
+                {!bag.length && (note?<p className="checkout-result" role="status">{note}</p>:<div className="bag-empty"><ShoppingBag size={32}/><p>{t("Coșul este gol|Корзина пуста")}</p><button className="bag-back" onClick={clear}>{t("Înapoi la magazin|Вернуться в магазин")}</button></div>)}
                 {bag.length >= 30 && (
                   <p role="status">
                     {t(
@@ -2133,20 +2134,24 @@ export default function Store({
                 {!!bag.length && (
                   <>
                     {checkSizes&&<p role="status" className="nm-fit-warning">{t("Verifică dimensiunile dacă sunt pentru același set.|Проверьте размеры, если это один комплект.")} {t("Pat|Кровать")} {bedLines[0].size} · {t("Saltea|Матрас")} {mattressLines[0].size}</p>}
-                    <h3>
-                      {t("Total fără livrare|Итого без доставки")} ·{" "}
-                      {money(
-                        bag.reduce((s, x) => s + price(get(x.id)) * x.n, 0),
-                      )}
-                    </h3>
-                    {!previewOnly && !offline && <button className="green" type="button" onClick={()=>document.querySelector<HTMLInputElement>(".checkout-form input[name=city]")?.focus()}>{t("Continuă la comandă|Перейти к оформлению")} <ArrowRight size={16}/></button>}
+                    <div className="bag-summary" aria-live="polite" aria-atomic="true">
+                      <span>{t("Produse|Товары")} ({bag.reduce((sum, line) => sum + line.n, 0)})</span>
+                      <strong>{money(bagSubtotal)}</strong>
+                      <small>{t("Livrarea și montajul se calculează separat.|Доставка и сборка рассчитываются отдельно.")}</small>
+                    </div>
+                    {!offline && <button className="green bag-next" type="button" onClick={event => {
+                      const city = event.currentTarget.closest("aside")?.querySelector<HTMLInputElement>(".nm-delivery input[name=city]");
+                      city?.focus({preventScroll:true});
+                      city?.scrollIntoView({block:"center"});
+                    }}>
+                      {previewOnly ? t("Calculează livrarea|Рассчитать доставку") : t("Continuă la comandă|Перейти к оформлению")}
+                      <ArrowRight size={18}/>
+                    </button>}
+                    <button type="button" className="bag-back" onClick={clear}>{t("Continuă cumpărăturile|Продолжить покупки")}</button>
                     <Sales {...salesProps}/>
-                    {previewOnly ? <><Delivery zones={data.deliveryZones??[]} value={destination} change={setDestination} total={bag.reduce((s,x)=>s+price(get(x.id))*x.n,0)} ru={ru}/><p role="status">{demo}</p></> : <CheckoutForm zones={data.deliveryZones??[]} destination={destination} change={setDestination}
+                    {previewOnly ? <><Delivery zones={data.deliveryZones??[]} value={destination} change={setDestination} total={bagSubtotal} ru={ru}/><p role="status">{demo}</p></> : <CheckoutForm zones={data.deliveryZones??[]} destination={destination} change={setDestination}
                       cart={bag}
-                      estimatedTotal={bag.reduce(
-                        (total, line) => total + price(get(line.id)) * line.n,
-                        0,
-                      )}
+                      estimatedTotal={bagSubtotal}
                       lang={lang}
                       onComplete={receipt=>{
                         N(receipt);setDestination(initialDestination);
