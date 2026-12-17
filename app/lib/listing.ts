@@ -28,7 +28,7 @@ export function readListing(q: Query, ceiling: number) {
   };
   return {
     limits,
-    sort: ["up", "down"].includes(str("sort")) ? str("sort") : "",
+    sort: ["up", "down", "relevance"].includes(str("sort")) ? str("sort") : "",
     number: Math.max(1, num("page", 1)),
   };
 }
@@ -73,7 +73,8 @@ export function listing(
       )
     );
   });
-  if (sort)
+  if (sort === "relevance") result.sort((a, b) => stockRank(b) - stockRank(a));
+  else if (sort === "up" || sort === "down")
     result.sort((a, b) => (sort === "down" ? -1 : 1) * (price(a) - price(b)));
   return result;
 }
@@ -135,4 +136,57 @@ export function unpack(index: ReturnType<typeof pack>): Item[] {
     if (row.id === index.active && index.gallery) row.gallery = index.gallery;
     return row as Item;
   });
+}
+
+export function stockRank(p: Item) {
+  return p.stockCount > 0 ? 2 : p.stockCount === 0 ? 0 : 1;
+}
+// The input already matches every term. Score title matches once per item.
+export function rankMatches(
+  rows: Item[],
+  words: string[],
+  clean: (text: string) => string,
+) {
+  const phrase = words.join(" ");
+  return rows
+    .map((p) => {
+      const names = p.title.split("|").map(clean);
+      const score = phrase
+        ? Math.max(
+            ...names.map(
+              (n) =>
+                (n === phrase
+                  ? 1000
+                  : n.startsWith(phrase)
+                    ? 500
+                    : n.includes(phrase)
+                      ? 250
+                      : 0) +
+                words.reduce(
+                  (v, w) =>
+                    v +
+                    (n.split(/\s+/).includes(w) ? 10 : n.includes(w) ? 3 : 0),
+                  0,
+                ),
+            ),
+          )
+        : 0;
+      return { p, score };
+    })
+    .sort((a, b) => b.score - a.score || stockRank(b.p) - stockRank(a.p))
+    .map((r) => r.p);
+}
+
+export function restoredListing(
+  hash: string,
+  category: number,
+  ceiling: number,
+) {
+  const prefix = "#catalog-" + category + "?";
+  if (!hash.startsWith(prefix)) return "";
+  const params = Object.fromEntries(
+    new URLSearchParams(hash.slice(prefix.length)),
+  );
+  const { limits, sort, number } = readListing(params, ceiling);
+  return listingQuery(limits, sort, number, ceiling);
 }
