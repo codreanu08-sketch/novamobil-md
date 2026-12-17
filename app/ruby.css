@@ -728,3 +728,102 @@ main[data-home="true"] .cards .card .row button.green {
     justify-items: start;
   }
 }
+
+/* Product selection and delivery */
+main.salvie-storefront .product {
+  --product-line: #e3e5e9;
+}
+.product .details .product-title h1 {
+  letter-spacing: -.035em;
+  font-weight: 750;
+  line-height: 1.16;
+}
+.product .details .nm-price-stock {
+  padding-bottom: 14px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--product-line);
+}
+.product .price-line strong {
+  color: #191a1f;
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(24px, 2.2vw, 32px);
+}
+.product .details .variant {
+  margin: 10px 0;
+  scroll-margin-block: 96px 160px;
+}
+.product .variant .flex button {
+  color: #25262b;
+  border-radius: 8px;
+  font-weight: 600;
+  border-color: #cbd0d6;
+  gap: 8px;
+}
+.product .variant .flex button i {
+  width: 21px;
+  height: 21px;
+}
+.product .variant button:focus-visible,
+.product .media-strip button:focus-visible {
+  outline: 2px solid #222;
+  outline-offset: 1px;
+}
+.product .details .nm-jump {
+  border-top: 1px solid var(--product-line);
+  margin: 6px 0;
+  gap: 0 14px;
+}
+.product .details .nm-jump button {
+  min-height: 44px;
+  font-size: 14px;
+}
+.product .details .nm-delivery {
+  background: white;
+  border-color: var(--product-line);
+  color: #26282d;
+}
+.product .nm-delivery legend,
+.product .nm-delivery .delivery-costs strong {
+  color: #191a1f;
+}
+.product .nm-delivery legend svg {
+  color: var(--ruby);
+}
+.product .nm-delivery label.nm-check input {
+  accent-color: var(--ruby);
+}
+.product .details .buy {
+  border-radius: 999px;
+  min-height: 48px;
+}
+@media (max-width: 760px) {
+  .product .media-gallery:has(.media-strip) {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) auto;
+    gap: 8px;
+    align-items: center;
+  }
+  .product .media-gallery .media-stage {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+  .product .media-strip {
+    grid-row: 2;
+    margin: 0;
+    min-width: 0;
+  }
+  .product .media-strip button {
+    flex-basis: 54px;
+    height: 54px;
+  }
+  .product .media-gallery:has(.media-strip) .media-caption {
+    max-width: 38vw;
+    font-size: 12px;
+    gap: 6px;
+    margin: 0;
+    flex-wrap: wrap;
+  }
+  .product :is(.variant button,.nm-jump button,.media-strip button,.nm-measure summary) {
+    scroll-margin-bottom: 160px;
+  }
+}

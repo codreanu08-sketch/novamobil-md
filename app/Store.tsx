@@ -1224,20 +1224,20 @@ export default function Store({
                     : t(p.stock)}
                 </p>
                 </div>
-                <div className="nm-facts" aria-live="polite">
+                <div className="sr-only" aria-live="polite">
                   <span>{t("Dimensiuni|Размеры")}<b>{p.sizes.split(";")[size]} {t("cm|см")}</b></span>
                   <span>{t("Material|Материал")}<b>{t(p.material)}</b></span>
                   <span>{t("Culoare|Цвет")}<b>{t(p.colors.split(";")[color])}</b></span>
                 </div>
+                <Finish key={p.id} p={p} t={t} all={all} link={link}/>
+                {choices(p)}
                 <div className="nm-jump">
                   <button onClick={()=>jumpToProductInfo(".product .delivery-box input")}>{t("Calculează livrarea|Рассчитать доставку")} <ArrowRight size={15}/></button>
                   <button onClick={()=>jumpToProductInfo(".specifications")}>{t("Caracteristici|Характеристики")} <ArrowRight size={15}/></button>
                 </div>
-                <Finish key={p.id} p={p} t={t} all={all} link={link}/>
-                {choices(p)}
                 <Contents key={"contents"+p.id} p={p} t={t} bed={isBed}/>
                 <details className="nm-measure" key={p.id}>
-                  <summary>{t("Schiță și măsurători · Încape?|Схема и размеры · Поместится ли?")}</summary>
+                  <summary>{t("Schiță și dimensiuni|Схема и размеры")}</summary>
                   <Plan p={p} size={size} t={t}/>
                   <p>{t(roomTip)}</p>
                 </details>
