@@ -559,3 +559,55 @@ footer.shop-footer :is(a,button):focus-visible {
   outline: 2px solid white;
   outline-offset: 3px;
 }
+
+/* 12 — selective outlines for product cards and quote requests. */
+body:has(main.salvie-storefront) :is(
+  main.salvie-storefront .cards .card .row button.green,
+  main.salvie-storefront .advice button.green,
+  main.salvie-storefront button.kit-quote,
+  footer.shop-footer .footlinks button.emerald-action
+) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  max-width: 100%;
+  border: 1px solid var(--ruby);
+  border-radius: 999px;
+  background: white;
+  color: var(--ruby);
+  box-shadow: none;
+  text-align: center;
+  font-weight: 700;
+}
+body:has(main.salvie-storefront) main.salvie-storefront .cards .card .row button.green {
+  border-color: #c6cacf;
+  color: #202329;
+  flex-direction: row-reverse;
+}
+body:has(main.salvie-storefront) main.salvie-storefront .cards .card .row button.green svg {
+  color: inherit;
+}
+body:has(main.salvie-storefront) :is(.advice button.green,button.kit-quote,footer.shop-footer .footlinks button.emerald-action) svg {
+  flex-shrink: 0;
+  color: inherit;
+}
+body:has(main.salvie-storefront) :is(main.salvie-storefront .cards .card .row button.green, main.salvie-storefront .advice button.green, main.salvie-storefront button.kit-quote, footer.shop-footer .footlinks button.emerald-action):enabled:is(:hover,:focus-visible) {
+  background: var(--ruby-soft);
+  border-color: var(--ruby);
+  color: var(--ruby-ink);
+}
+main.salvie-storefront .cards .card .row .basket-caption {
+  display: inline;
+  font-size: 13px;
+}
+@media (max-width: 420px) {
+  main.salvie-storefront .service-strip {
+    flex-direction: column;
+  }
+  body:has(.salvie-storefront) main.salvie-storefront .service-strip button {
+    flex-direction: row;
+    text-align: center;
+  }
+}

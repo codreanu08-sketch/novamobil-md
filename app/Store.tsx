@@ -770,7 +770,7 @@ export default function Store({
                 disabled={a.stockCount === 0}
                 onClick={() => (configured(a) ? openQuick(a) : add(a))}
               >
-                <ShoppingBag size={18} />
+                {configured(a) ? <Plus size={18} /> : <ShoppingBag size={18} />}
                 <span className="basket-caption">
                   {added?.item === a.id ? t("Adăugat ✓|Добавлено ✓") :
                     configured(a) ? t("Alege|Выбрать") : t("În coș|В корзину")}
@@ -1362,7 +1362,7 @@ export default function Store({
                 {!isBed && (
                   <button className="kit-quote" onClick={() => show("quote")}>
                     {t("Solicită o ofertă|Оставить заявку")}
-                    <ArrowRight size={16} />
+                    <ArrowUpRight size={16} />
                   </button>
                 )}
                 <ContactLinks phone={contact.phone} message={inquiry}/>
@@ -1748,7 +1748,7 @@ export default function Store({
                 </div>
                 <button className="green" onClick={() => show("quote")}>
                   {t("Solicită o ofertă|Оставить заявку")}
-                  <ArrowRight size={18} />
+                  <ArrowUpRight size={18} />
                 </button>
               </section>
               </>
@@ -1936,6 +1936,7 @@ export default function Store({
             )}
             <button className="emerald-action" onClick={() => show("quote")}>
               {t("Solicită o ofertă|Оставить заявку")}
+              <ArrowUpRight size={18} />
             </button>
             <button onClick={() => show("info")}>
               {t("Costul livrării|Стоимость доставки")}
