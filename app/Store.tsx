@@ -1,4 +1,5 @@
 "use client";
+const categoryArt = ["canapele","paturi","saltele","dulapuri","dormitoare","mese","scaune","living","copii","oficiu"];
 import HomeCampaign from "./HomeCampaign";
 import Journal,{Routes,StoryLinks} from "./Journal";
 import {blogPath,cityPath} from "./lib/journal";
@@ -805,7 +806,9 @@ export default function Store({
                   width={160}
                   height={160}
                   src={
-                    c.menuImage || all.find((a) => a.category === c.id)?.image
+                    !menu && categoryArt[c.id] && c.menuImage === "/" + c.id + ".webp"
+                      ? "/brand/categories/" + categoryArt[c.id] + ".webp"
+                      : c.menuImage || all.find((a) => a.category === c.id)?.image
                   }
                   alt=""
                 />
