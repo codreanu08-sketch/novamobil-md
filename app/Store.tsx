@@ -2,6 +2,7 @@
 import ProductSpecs from "./ProductSpecs";
 import "./showcase.css";
 import "./catalog.css";
+import {facetCounts} from "./lib/facetCounts";
 const categoryArt = ["canapele","paturi","saltele","dulapuri","dormitoare","mese","scaune","living","copii","oficiu"];
 import HomeCampaign from "./HomeCampaign";
 import Journal,{Routes,StoryLinks} from "./Journal";
@@ -888,6 +889,8 @@ export default function Store({
   const scope=useMemo(()=>filter.length?filter.map(n=>byId.get(n)!).filter(Boolean):all,[filter,byId,all]);
   const optionsByFacet=useMemo(()=>Object.fromEntries(facets.map(k=>[k,Array.from(new Set(scope.flatMap(x=>x[k].split(";"))))])) as Record<typeof facets[number],string[]>,[scope]);
   const attributes=useMemo(()=>scope.length&&scope.every(x=>x.category===scope[0].category)?featureOptions(scope):new Map<string,Set<string>>(),[scope]);
+  const showFacets=filtersOpen||(!current&&filter.length>0)
+  const countFor=useMemo(()=>showFacets&&!p?facetCounts(scope,limits,price,attributes.size>0):null,[showFacets,p,scope,limits,price,attributes])
   const fromDb=current && sort!=="relevance" && initialPage && limits===first.limits && number===first.number && sort===first.sort ? initialPage : undefined;
   const selected=useMemo(()=>fromDb?fromDb.ids.map(id=>byId.get(id)!).filter(Boolean):filter.length?listing(scope,limits,ranked&&sort==="relevance"?"":sort,price):[],[fromDb,byId,scope,filter,limits,sort,price,ranked]);
   const resultCount=fromDb?.count??selected.length;
@@ -1597,7 +1600,7 @@ export default function Store({
             <div
               id="shop-filters"
               className="filters"
-              hidden={ (!!current || !filter.length) && !filtersOpen}
+              hidden={!showFacets}
             >
               <label>
                 <span>
@@ -1641,9 +1644,8 @@ export default function Store({
                   >
                     <option value="">{title}</option>
                     {optionsByFacet[k].map((v) => (
-                      <option value={v} key={v}>
-                        {t(v)}
-                        {i === 0 ? " cm" : ""}
+                      <option value={v} key={v} disabled={limits[k]!==v && countFor?.(k,v)===0}>
+                        {t(v)}{i===0?t(" cm| см"):""}{countFor?" ("+countFor(k,v)+")":""}
                       </option>
                     ))}
                   </select>
@@ -1653,7 +1655,7 @@ export default function Store({
                 <select key={key} className="feature-filter" aria-label={t(key)} value={limits.attributes[key]||""}
                   onChange={e=>apply({attributes:{...limits.attributes,[key]:e.target.value}})}>
                   <option value="">{t(key)}</option>
-                  {Array.from(values,v=><option key={v} value={v}>{t(key)} · {t(v)}</option>)}
+                  {Array.from(values,v=><option key={v} value={v} disabled={limits.attributes[key]!==v && countFor?.("f."+key,v)===0}>{t(key)} · {t(v)}{countFor?" ("+countFor("f."+key,v)+")":""}</option>)}
                 </select>
               ))}
               {!current && sorting}
