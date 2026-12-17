@@ -1,0 +1,118 @@
+.cart {
+  color: #102e50;
+  overflow-wrap: anywhere;
+}
+.cart .row {
+  display: grid;
+  grid-template-columns: 85px minmax(0, 1fr);
+  align-items: start;
+  padding: 16px 0;
+  border-bottom: 1px solid #e5eaf0;
+}
+.cart .row img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 10px;
+}
+.info {
+  display: grid;
+  gap: 9px;
+  min-width: 0;
+}
+.fields,
+.actions,
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.fields label {
+  font-size: 12px;
+  color: #596875;
+  flex: 1 1 108px;
+  min-width: 0;
+}
+.fields select,
+.cart input {
+  display: block;
+  width: 100%;
+  padding: 6px 4px;
+  background: white;
+  border: 1px solid #d4dedb;
+  border-radius: 8px;
+  min-height: 38px;
+  color: #102e50;
+  font-size: 14px;
+}
+.cart button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 6px 9px;
+  border-radius: 8px;
+  color: #007a53;
+  font-size: 14px;
+  font-weight: 650;
+}
+.cart button:disabled {
+  opacity: 0.45;
+}
+.controls button {
+  background: #f5f8fa;
+  min-width: 38px;
+}
+.controls b {
+  min-width: 22px;
+  text-align: center;
+}
+.controls button:last-child {
+  margin-left: auto;
+  color: #934032;
+  background: white;
+}
+.actions {
+  margin: 8px 0;
+  justify-content: space-between;
+}
+.cart button:hover:not(:disabled) {
+  background: #eaf8f2;
+}
+.preview {
+  background: #eff7f4;
+  border-radius: 10px;
+  padding: 12px;
+  margin: 8px 0;
+  font-size: 14px;
+}
+.preview summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+.preview p {
+  margin: 8px 0;
+}
+.preview b {
+  display: block;
+}
+@media (max-width: 400px) {
+  .cart .row {
+    grid-template-columns: 60px minmax(0, 1fr);
+    gap: 8px;
+  }
+  .controls {
+    gap: 3px;
+  }
+}
+:global(.overlay) .cart ~ :global(.nm-fit-warning) {
+  padding: 12px;
+  background: #fff4de;
+  color: #754015;
+  border-radius: 8px;
+  margin: 10px 0;
+  line-height: 1.45;
+}
