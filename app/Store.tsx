@@ -1,4 +1,5 @@
 "use client";
+import ProductSpecs from "./ProductSpecs";
 import "./showcase.css";
 const categoryArt = ["canapele","paturi","saltele","dulapuri","dormitoare","mese","scaune","living","copii","oficiu"];
 import HomeCampaign from "./HomeCampaign";
@@ -1297,29 +1298,7 @@ export default function Store({
               </div>
             </div>
             {ready&&<Sales {...salesProps} primary={[{item:p,index:size,tone:color},...(extra?[{...extra,tone:fabricIndex}]:[])]}/>}
-            <section className="specifications" tabIndex={-1}>
-              <h2>{t("Caracteristici|Характеристики")}</h2>
-              <dl>
-                {[
-                  [t("Material|Материал"), t(p.material)],
-                  [
-                    t("Dimensiuni selectate|Выбранный размер"),
-                    p.sizes.split(";")[size] + t(" cm| см"),
-                  ],
-                  [
-                    t("Culoare selectată|Выбранный цвет"),
-                    t(p.colors.split(";")[color]),
-                  ],
-                  ...features(p).map(f=>[t(f.name),t(f.value)]),
-                  [t("Cod produs|Код товара"), String(p.id)],
-                ].map(([label, value]) => (
-                  <div key={label}>
-                    <dt>{label}</dt>
-                    <dd>{value}</dd>
-                  </div>
-                ))}
-              </dl>
-            </section>
+            <ProductSpecs key={p.id} product={p} ru={ru} size={size} color={color} demo={previewOnly}/>
             {!offline&&parentCategory&&<StoryLinks lang={lang} category={parentCategory}/>}
             <h2>{t("Produse similare|Похожие товары")}</h2>
             {cards(
@@ -1918,9 +1897,10 @@ export default function Store({
                 <img src={sample.image} alt={t(sample.title)} />
                 <h2>{t(sample.title)}</h2>
                 <p>
-                  {sample.sizes.split(";").join(" / ")} cm ·{" "}
+                  {sample.sizes.split(";")[quickSize]} {t("cm|см")} ·{" "}
                   {t(sample.material)}
                 </p>
+                {features(sample).length>0 && <dl className="nm-highlights">{features(sample).slice(0,2).map(f=><div key={f.name}><dt>{t(f.name)}</dt><dd>{t(f.value)}</dd></div>)}</dl>}
                 {choices(sample, true)}
                 <h3>{money(price(sample))}</h3>
                 {atLimit(sample, quickSize, quickColor) && (
