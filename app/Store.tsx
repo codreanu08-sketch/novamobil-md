@@ -1,6 +1,7 @@
 "use client";
 import ProductSpecs from "./ProductSpecs";
 import "./showcase.css";
+import "./catalog.css";
 const categoryArt = ["canapele","paturi","saltele","dulapuri","dormitoare","mese","scaune","living","copii","oficiu"];
 import HomeCampaign from "./HomeCampaign";
 import Journal,{Routes,StoryLinks} from "./Journal";
@@ -8,7 +9,7 @@ import {blogPath,cityPath} from "./lib/journal";
 import {productSeo} from "./lib/seo";
 import Company from "./CompanyPage";
 import {companyPath,sections,keys,type Section} from "./company";
-import { facets, listing, listingQuery, pageSize, priceLookup, readListing, unpack, type Query } from "./lib/listing";
+import { rankMatches,restoredListing, facets, listing, listingQuery, pageSize, priceLookup, readListing, unpack, type Query } from "./lib/listing";
 import { useMemo, useState as state, useEffect, useRef } from "react";
 import {
   Check,
@@ -226,6 +227,7 @@ export default function Store({
   const cap = pickerBudget === "" ? ceiling : Math.min(ceiling, Number(pickerBudget));
   const hits = pool.filter(a => price(a) <= cap).length;
   function reset() {
+    setRanked(false);
     pickCategory("");
     setBudget("");
     set(categoryIds);
@@ -237,6 +239,8 @@ export default function Store({
   const [quickSize, fit] = state(0);
   const [quickColor, tint] = state(0);
 
+  const [ranked,setRanked]=state(false);
+  const [returnQuery,setReturnQuery]=state("");
   const parentCategory = cats.find((c) => c.id === p?.category);
   // Only a size match. The catalog has no certified bed/mattress relationships.
   function dimension(value: string) {
@@ -381,15 +385,26 @@ export default function Store({
     query("");
     N("");
   }
+  function returnHash(n:number|null){
+    if(n===null||offline)return "";
+    if(current&&get(n)?.category===current.id&&queryString)return "#catalog-"+current.id+queryString;
+    if(p&&p.id===n&&returnQuery)return "#catalog-"+p.category+returnQuery;
+    return "";
+  }
   function go(n: number | null, l = lang, push = true) {
     const fromQuick = panel === "peek" && n === peek;
     const preserve = n !== null && (fromQuick || n === id);
     const nextSize = fromQuick ? quickSize : size,
       nextColor = fromQuick ? quickColor : color;
     if (push && !offline) {
+      if(n!==null&&!current&&!p&&!reading&&!company){
+        try{
+          history.replaceState({...history.state,novaList:filter.length?{ids:filter,ranked,query:queryString,y:window.scrollY}:null},"")
+        }catch{}
+      }
       window.location.assign(
         reading&&n===null&&l!==lang?(reading.zone?cityPath(l,reading.zone):blogPath(l,reading.story<0?undefined:reading.story)):company && n===null && l!==lang?companyPath(company,l):current && n === null && l !== lang
-          ? shopPath(l, "c", current)
+          ? shopPath(l, "c", current)+queryString
           : link(n, l) +
               (preserve
                 ? "?size=" +
@@ -397,7 +412,7 @@ export default function Store({
                   "&color=" +
                   nextColor +
                   (fromQuick ? "" : bundleQuery)
-                : ""),
+                : "") + returnHash(n),
       );
       return;
     }
@@ -427,6 +442,7 @@ export default function Store({
     start(true);
     if (p && !offline) {
       const args = new URLSearchParams(location.search);
+      setReturnQuery(restoredListing(location.hash,p.category,ceiling));
       const valid = (key: string, options: string) => {
         const i = Number(args.get(key));
         return Number.isInteger(i) && i >= 0 && i < options.split(";").length
@@ -450,6 +466,16 @@ export default function Store({
       ? new URLSearchParams(location.search).get("recover")
       : null;
     if(!offline&&!recoveryId&&!p&&!current){
+      const previous=history.state?.novaList;
+      if(!company&&!reading&&Array.isArray(previous?.ids)){
+        const ids=previous.ids.filter((n:number)=>byId.has(n))
+        if(ids.length){
+          const saved=readListing(Object.fromEntries(new URLSearchParams(previous.query)),ceiling)
+          set(ids);setRanked(!!previous.ranked);limit(saved.limits);order(saved.sort);setNumber(saved.number)
+          requestAnimationFrame(()=>window.scrollTo(0,previous.y))
+        }
+        history.replaceState({...history.state,novaList:null},"")
+      }
       const value=new URLSearchParams(location.search).get("compare")||"";
       if(/^\d{1,16}(,\d{1,16}){0,29}$/.test(value)){
         const ids=Array.from(new Set(value.split(",").map(Number).filter(n=>byId.has(n))));
@@ -611,7 +637,7 @@ export default function Store({
     .split(/\s+/)
     .filter(Boolean);
   const matches = useMemo(()=>term
-    ? all.filter((a) => {
+    ? rankMatches(all.filter((a) => {
         if (budget && price(a) > Number(budget[1].replace(/ /g, "")))
           return false;
         const haystack = clean(
@@ -625,9 +651,10 @@ export default function Store({
           ].join(" "),
         );
         return words.every((w) => haystack.includes(w));
-      })
+      }),words,clean)
     : [],[term,all,cats,price]);
   function list(ids: number[]) {
+    setRanked(false);
     leaveDetail();
     clear();
     setNumber(1);limit(blank);
@@ -686,7 +713,7 @@ export default function Store({
           <div className="card" key={a.id}>
             <div className="photo galerie-duo" data-detail={detailPreview === "grid:" + a.id}>
               <a
-                href={link(a.id)}
+                href={link(a.id)+returnHash(a.id)}
                 onClick={(e) => {
                   e.preventDefault();
                   go(a.id);
@@ -861,8 +888,8 @@ export default function Store({
   const scope=useMemo(()=>filter.length?filter.map(n=>byId.get(n)!).filter(Boolean):all,[filter,byId,all]);
   const optionsByFacet=useMemo(()=>Object.fromEntries(facets.map(k=>[k,Array.from(new Set(scope.flatMap(x=>x[k].split(";"))))])) as Record<typeof facets[number],string[]>,[scope]);
   const attributes=useMemo(()=>scope.length&&scope.every(x=>x.category===scope[0].category)?featureOptions(scope):new Map<string,Set<string>>(),[scope]);
-  const fromDb=current && initialPage && limits===first.limits && number===first.number && sort===first.sort ? initialPage : undefined;
-  const selected=useMemo(()=>fromDb?fromDb.ids.map(id=>byId.get(id)!).filter(Boolean):filter.length?listing(scope,limits,sort,price):[],[fromDb,byId,scope,filter,limits,sort,price]);
+  const fromDb=current && sort!=="relevance" && initialPage && limits===first.limits && number===first.number && sort===first.sort ? initialPage : undefined;
+  const selected=useMemo(()=>fromDb?fromDb.ids.map(id=>byId.get(id)!).filter(Boolean):filter.length?listing(scope,limits,ranked&&sort==="relevance"?"":sort,price):[],[fromDb,byId,scope,filter,limits,sort,price,ranked]);
   const resultCount=fromDb?.count??selected.length;
   const last=Math.max(1,Math.ceil(resultCount/pageSize));
   const shown=Math.min(last,number);
@@ -907,6 +934,19 @@ export default function Store({
     el?.focus({preventScroll:true});
     el?.scrollIntoView({block:"center"});
   }
+  const sorting = <select
+                aria-label={t("Sortare|Сортировка")}
+                value={sort}
+                onChange={(e) => {
+                  setNumber(1);order(e.target.value);
+                  if (!filter.length) set(every);
+                }}
+              >
+                <option value="">{t("Ordinea catalogului|Порядок каталога")}</option>
+                <option value="relevance">{t("Relevanță|По релевантности")}</option>
+                <option value="up">{t("Preț crescător|Сначала дешевле")}</option>
+                <option value="down">{t("Preț descrescător|Сначала дороже")}</option>
+              </select>;
   const demo = previewOnly
     ? t("Previzualizare publică · Nu preluăm comenzi|Публичный просмотр · Заказы не принимаются")
     : t(
@@ -940,7 +980,7 @@ export default function Store({
             className="find"
             onSubmit={(e) => {
               e.preventDefault();
-              if (matches.length) list(matches.map((a) => a.id));
+              if (matches.length) {list(matches.map((a) => a.id));setRanked(true);order("relevance");}
               else show("find");
             }}
           >
@@ -1109,14 +1149,14 @@ export default function Store({
         {reading?<Journal lang={lang} story={reading.story} zone={reading.zone} cats={cats.filter(c=>all.some(p=>p.category===c.id))}/>:company?<><Company section={company} lang={lang} contact={contact} preview={previewOnly}/>{company==="delivery"&&<Routes lang={lang} zones={data.deliveryZones}/>}</>:p ? (
           <>
             <div className="product-path">
-              <button className="back" onClick={() => go(null)}>
+              {returnQuery&&parentCategory?<a className="back nm-return" href={shopPath(lang,"c",parentCategory)+returnQuery+"#results"}><ChevronLeft/>{t("Înapoi la rezultate|К результатам")}</a>:<button className="back" onClick={() => go(null)}>
                 <ChevronLeft />
                 {t("Acasă|Главная")}
-              </button>
+              </button>}
               {parentCategory && !offline && (
                 <>
                   <span>/</span>
-                  <a href={shopPath(lang, "c", parentCategory)}>
+                  <a href={shopPath(lang, "c", parentCategory)+returnQuery+(returnQuery?"#results":"")}>
                     {t(parentCategory.title)}
                   </a>
                 </>
@@ -1510,9 +1550,21 @@ export default function Store({
                 <div>
                   <button onClick={()=>go(null)}>{t("Acasă|Главная")}</button> <span aria-hidden="true">/</span> {t("Catalog|Каталог")}
                   <h1 className="category-heading">{t(current.title)}</h1>
+                  <div className="nm-buy-tip">{t(([
+                    "Compară adâncimea șezutului și spațiul de dormit.|Сравните глубину сиденья и размер спального места.",
+                    "Verifică dimensiunea saltelei și dacă somiera este inclusă.|Уточните размер матраса и входит ли основание в комплект.",
+                    "Alege după fermitate, înălțime și tipul de susținere.|Учитывайте жёсткость, высоту и тип поддержки.",
+                    "Măsoară înălțimea camerei și spațiul pentru deschiderea ușilor.|Измерьте высоту комнаты и место для открывания дверей.",
+                    "Compară piesele incluse în fiecare set.|Сравните состав каждого гарнитура.",
+                    "Lasă loc pentru scaune și măsoară masa și în poziție extinsă.|Оставьте место для стульев и учтите длину разложенного стола.",
+                    "Verifică înălțimea șezutului în raport cu blatul mesei.|Сравните высоту сиденья с высотой стола.",
+                    "Verifică spațiul pentru televizor și cabluri.|Проверьте место для телевизора и кабелей.",
+                    "Verifică vârsta recomandată și sistemele de fixare.|Уточните рекомендуемый возраст и тип креплений.",
+                    "Măsoară zona de lucru și spațiul pentru scaun.|Измерьте рабочую зону и место для кресла."
+                  ][["canapele","paturi","saltele","dulapuri","dormitoare","mese","scaune","living","mobila pentru copii","mobila pentru oficiu"].indexOf(normalize(current.title.split("|")[0]))]) || "")}</div>
                   {scope.length>0 && <p>{t("Modele|Модели")} · {scope.length} <b>{scope.length>1 && t("De la |От ")}{money(Math.min(...scope.map(price)))}</b></p>}
                 </div>
-                {scope[0] && <img src={scope[0].image} alt=""/>}
+                {scope[0] && <img src={categoryArt[current.id]&&current.menuImage==="/"+current.id+".webp"?"/brand/categories/"+categoryArt[current.id]+".webp":current.menuImage||scope[0].image} alt=""/>}
               </div>
             )}
             <div id="results" className="row">
@@ -1534,6 +1586,7 @@ export default function Store({
                   {t("Filtre|Фильтры")}
                 </button>
               )}
+              {current && <label className="nm-order">{t("Sortare|Сортировка")}{sorting}</label>}
               {filter.length > 0 && (!current || active || sort) && (
                 <button onClick={reset}>
                   <X />
@@ -1603,19 +1656,9 @@ export default function Store({
                   {Array.from(values,v=><option key={v} value={v}>{t(key)} · {t(v)}</option>)}
                 </select>
               ))}
-              <select
-                aria-label="Sort"
-                value={sort}
-                onChange={(e) => {
-                  setNumber(1);order(e.target.value);
-                  if (!filter.length) set(every);
-                }}
-              >
-                <option value="">{t("Sortare|Сортировка")}</option>
-                <option value="up">MDL ↑</option>
-                <option value="down">MDL ↓</option>
-              </select>
+              {!current && sorting}
             </div>
+            {current&&sort==="relevance"&&<p className="nm-order-note">{t("Mai întâi produsele în stoc, apoi cele de confirmat, la final cele indisponibile.|Сначала товары в наличии, затем с уточнением наличия и в конце отсутствующие.")}</p>}
             {filter.length > 0 && (
               <div className="nm-applied">
                 {(limits.min>0||limits.max<ceiling)&&<button onClick={()=>apply({min:0,max:ceiling})}>{limits.min} – {money(limits.max)} <X size={15}/></button>}

@@ -1,0 +1,98 @@
+.salvie-storefront .nm-category {
+  border-radius: 16px;
+  background: #f8f3eb;
+  isolation: isolate;
+  position: relative;
+  min-height: 180px;
+}
+.salvie-storefront .nm-category > div {
+  width: 64%;
+  padding: clamp(16px, 3vw, 40px);
+  overflow-wrap: anywhere;
+}
+.salvie-storefront .nm-category img {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 36%;
+  height: 100%;
+  object-fit: contain;
+  background: #f1eade;
+  mask-image: linear-gradient(90deg, transparent, black 18%);
+}
+.salvie-storefront .nm-category h1.category-heading {
+  font-size: clamp(28px, 4vw, 52px);
+  letter-spacing: -0.04em;
+  font-weight: 750;
+  color: #102e50;
+  margin: 12px 0;
+}
+.salvie-storefront .nm-category p b {
+  color: #007a53;
+}
+.nm-category + #results {
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e5eaf0;
+}
+#results .nm-order {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+  color: #596875;
+  font-size: 14px;
+  max-width: 100%;
+}
+#results .nm-order select {
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid #d2dfdc;
+  font-weight: 600;
+  color: #102e50;
+  background: white;
+  min-width: 0;
+  max-width: 100%;
+}
+.nm-order-note {
+  color: #596875;
+  font-size: 14px;
+  margin: 8px 0 16px;
+}
+.product-path .nm-return {
+  color: #007a53;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+}
+@media (max-width: 760px) {
+  .salvie-storefront .nm-category {
+    min-height: 145px;
+  }
+  .salvie-storefront .nm-category > div {
+    padding: 14px;
+    width: 61%;
+  }
+  .salvie-storefront .nm-category img {
+    width: 39%;
+    mask-image: none;
+  }
+  .salvie-storefront .nm-category h1.category-heading {
+    font-size: clamp(21px, 5vw, 30px);
+  }
+  #results .nm-order {
+    width: 100%;
+    order: 3;
+    justify-content: space-between;
+  }
+  #results .nm-order select {
+    flex: 1;
+  }
+}
+.nm-category .nm-buy-tip{font-size:15px;line-height:1.5;margin-bottom:16px;color:#465664;max-width:52ch}
+.salvie-storefront .nm-category img {width:auto;max-width:42%;aspect-ratio:1;object-fit:cover;mask-image:linear-gradient(90deg,transparent,black 15%)}
+@media(max-width:760px){
+.nm-category .nm-buy-tip{display:none}
+.salvie-storefront .nm-category img{width:39%;mask-image:none}
+}
