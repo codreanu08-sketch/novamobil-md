@@ -14,7 +14,8 @@
   align-items: start;
 }
 .panel .block h3 {
-  background: #eff7f4;
+  background: #fff;
+  border: 1px solid #e5e9ee;
   color: #102e50;
   font-size: 16px;
   font-weight: 750;
