@@ -507,3 +507,55 @@ main.salvie-storefront :is(.budget-picker, .room-limit, .room-balance) :is(input
 main.salvie-storefront .budget-picker button.green span {
   color: inherit;
 }
+
+/* Ruby footer: keep the wood logo and contact controls on white. */
+footer.shop-footer {
+  background: var(--ruby, #cf0024);
+  color: white;
+  border-top: 0;
+  --galerie-emerald: #fff;
+  --galerie-emerald-hover: #fff0f2;
+}
+footer.shop-footer .logo {
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+}
+footer.shop-footer .logo img[src*="nm-ruby"] {
+  width: clamp(126px, 11vw, 158px);
+  mix-blend-mode: normal;
+}
+footer.shop-footer :is(.footlinks, .nm-guide-links),
+footer.shop-footer .footlinks > div:last-child {
+  border-color: #ffffff52;
+}
+footer.shop-footer .row > :is(a,button),
+footer.shop-footer .footlinks > div > :is(a,button:not(.emerald-action),strong,p),
+footer.shop-footer .nm-guide-links a,
+footer.shop-footer .legal small {
+  color: white;
+}
+footer.shop-footer .legal {
+  background: var(--ruby-ink, #aa001e);
+  color: white;
+  border: 0;
+}
+body:has(main.salvie-storefront) footer.shop-footer .footlinks button.emerald-action {
+  color: var(--ruby-ink);
+  font-weight: 750;
+}
+footer.shop-footer .footlinks .shop-channels a {
+  color: #191a1f;
+  border-color: white;
+}
+footer.shop-footer :is(a,button):hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+footer.shop-footer .footlinks .shop-channels a:hover {
+  background: var(--ruby-soft);
+}
+footer.shop-footer :is(a,button):focus-visible {
+  outline: 2px solid white;
+  outline-offset: 3px;
+}
