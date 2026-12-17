@@ -688,3 +688,43 @@ main[data-home="true"] .cards .card .row b {
   font-variant-numeric: tabular-nums;
   font-size: clamp(16px,1.45vw,21px);
 }
+
+/* Align product details and actions across the home selection. */
+main[data-home="true"] .cards .card .nm-card-info {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  margin-top: 6px;
+  line-height: 1.4;
+}
+main[data-home="true"] .nm-card-info > span {
+  font-weight: 650;
+  color: #282b31;
+}
+main[data-home="true"] .nm-card-info > small {
+  grid-column: 1 / -1;
+}
+main[data-home="true"] .cards .card .nm-more-size {
+  background: white;
+  border: 1px solid #e1e3e7;
+  min-height: 32px;
+  border-radius: 6px;
+  color: var(--ruby-ink);
+}
+main[data-home="true"] .cards .card .nm-more-size:is(:hover,:focus-visible) {
+  border-color: var(--ruby);
+}
+main[data-home="true"] .cards .card .row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 9px;
+}
+main[data-home="true"] .cards .card .row button.green {
+  width: 100%;
+}
+@container (max-width: 205px) {
+  main[data-home="true"] .cards .card .nm-card-info {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+  }
+}

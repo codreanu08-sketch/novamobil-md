@@ -129,15 +129,6 @@ export default function Store({
     hero = banner && get(banner.product),
     money = (n: number) => n.toLocaleString("fr-FR") + " MDL";
   const { fav, cmp, recent, bag } = prefs;
-  const spotlight=useMemo(()=>{
-    const result=new Map<number,P>();
-    for(const item of [byId.get(0),byId.get(1)])if(item&&item.stockCount!==0)result.set(item.id,item);
-    for(const item of all){
-      if(result.size===2)break;
-      if(item.stockCount!==0)result.set(item.id,item);
-    }
-    return Array.from(result.values());
-  },[byId,all]);
   const nav = useRef<HTMLElement>(null);
   const confirmationTimeout = useRef<number | undefined>(undefined);
   const [navHover, setNavHover] = state<number>();
@@ -367,10 +358,9 @@ export default function Store({
       </div>
     );
   }
-  const promo = (idx: number, caption: string) => {
-    let a = get(idx);
+  const promo = (a: P, caption: string) => {
     return a ? (
-      <button className="promo" onClick={() => go(a.id)}>
+      <button key={a.id} className="promo" onClick={() => go(a.id)}>
         <img src={a.image} alt="" />
         <div>
           <small>{t(caption)}</small>
@@ -972,6 +962,26 @@ export default function Store({
     }
     return picks.length ? picks : all.slice(0, 5);
   }, [all, byId, defaultCampaign]);
+  const { spotlight, roomPicks, moreModels } = useMemo(() => {
+    const used = new Set(recommendations.map(item => item.id));
+    const available = (item: P) => !used.has(item.id) && item.stockCount !== 0;
+    const roomPicks = [1, 5].flatMap(id => {
+      const item = byId.get(id);
+      if (!item || !available(item)) return [];
+      used.add(item.id);
+      return [item];
+    });
+    const spotlight: P[] = [];
+    const moreModels: P[] = [];
+    for (const item of all) {
+      if (!available(item)) continue;
+      used.add(item.id);
+      if (spotlight.length < 2) spotlight.push(item);
+      else moreModels.push(item);
+      if (moreModels.length === 4) break;
+    }
+    return { spotlight, roomPicks, moreModels };
+  }, [all, byId, recommendations]);
   const rubyCategories = home && defaultCampaign && !offline
     ? cats.filter(c=>all.some(a=>a.category===c.id)) : [];
   const ruby = rubyCategories.some(c=>["Canapele","Paturi","Dulapuri","Mese"].includes(c.title.split("|")[0].trim()));
@@ -1710,7 +1720,7 @@ export default function Store({
                     list(pool.map(a => a.id));
                     setNumber(1);limit({...blank, max:cap});
                   }}>
-                    <h2>{t("Mobilă pentru bugetul tău|Мебель по бюджету")}</h2>
+                    <h2>{t("Cât vrei să cheltuiești?|На какую сумму вы рассчитываете?")}</h2>
                     <label>{t("Categorie|Категория")}
                       <select value={pick} onChange={e=>pickCategory(e.target.value)}>
                         <option value="">{t("Toate categoriile|Все категории")}</option>
@@ -1733,10 +1743,11 @@ export default function Store({
                     </div>}
                   </form>
                 )}
-                <div className="promos">
-                  {promo(1, "Pentru dormitor|Для спальни")}
-                  {promo(5, "Pentru sufragerie|Для столовой")}
-                </div>
+                {roomPicks.length > 0 && (
+                  <div className="promos">
+                    {roomPicks.map(item => promo(item, cats.find(c => c.id === item.category)?.title || ""))}
+                  </div>
+                )}
               <section className="advice">
                 <div>
                   <h2>{t("Ai măsurat spațiul?|Знаете размеры комнаты?")}</h2>
@@ -1783,9 +1794,9 @@ export default function Store({
                 ) : null;
               })}
             </div>
-            {!filter.length && !current && <>
+            {!filter.length && !current && moreModels.length > 0 && <>
               <h2>{t("Mai multe modele|Другие модели")}</h2>
-              {cards(all.slice(-4).reverse())}
+              {cards(moreModels)}
             </>}
             <h2 id="collections">
               {t("Colecții de mobilier|Коллекции мебели")}
