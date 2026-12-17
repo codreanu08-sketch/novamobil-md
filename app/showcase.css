@@ -1,0 +1,135 @@
+.salvie-front section.salvie-featured {
+  background: white;
+  border: 0;
+  padding: 0;
+  margin-top: 12px;
+}
+.salvie-front .salvie-featured h2 {
+  color: #102e50;
+  font:
+    750 clamp(22px, 2vw, 30px)/1.25 Manrope,
+    sans-serif;
+  letter-spacing: -0.035em;
+  margin: 0 0 16px;
+}
+.salvie-featured .salvie-featured-card {
+  background: #faf6ef;
+  border: 0;
+  border-radius: 14px;
+  display: grid;
+  grid-template-columns: 54% 1fr;
+  align-items: stretch;
+}
+.salvie-featured .salvie-featured-card:nth-child(even) {
+  background: #eff6f4;
+}
+.salvie-featured-card .salvie-featured-info {
+  align-content: center;
+  gap: 7px;
+  padding: 20px 26px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: #465664;
+  font-size: 14px;
+}
+.salvie-featured-card .salvie-featured-info small {
+  font-size: 11px;
+  color: #007a53;
+  font-weight: 750;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.salvie-featured-card .salvie-featured-info a {
+  font-size: clamp(19px, 1.6vw, 26px);
+  color: #102e50;
+  letter-spacing: -0.03em;
+}
+.salvie-featured-card .salvie-featured-info a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.salvie-featured-card .salvie-featured-info b {
+  color: #102e50;
+  font-size: 18px;
+  margin-top: 6px;
+}
+.salvie-featured-card .salvie-featured-image img {
+  height: 100%;
+  min-height: 185px;
+  object-fit: cover;
+}
+.salvie-storefront .cards .card {
+  padding: 0 0 14px;
+  border-bottom: 1px solid #dfe7ec;
+}
+.salvie-storefront .card .photo {
+  border-radius: 12px;
+  overflow: hidden;
+}
+.salvie-storefront .card .name {
+  font-size: clamp(16px, 1.35vw, 21px);
+  letter-spacing: -0.025em;
+}
+.salvie-storefront .card .row b {
+  color: #102e50;
+  font-variant-numeric: tabular-nums;
+}
+.cards .card dl.nm-highlights {
+  display: grid;
+  gap: 5px;
+  margin: 10px 0 0;
+  padding: 9px 0 0;
+  border-top: 1px solid #e5eaf0;
+  font-size: 13px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.nm-highlights div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.nm-highlights dt {
+  color: #596875;
+}
+.nm-highlights dd {
+  font-weight: 650;
+  color: #102e50;
+  margin: 0;
+}
+@media (max-width: 1050px) {
+  .salvie-featured .salvie-featured-card {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+  .salvie-featured-card .salvie-featured-image img {
+    height: clamp(116px, 31vw, 240px);
+    min-height: 0;
+  }
+  .salvie-featured-card .salvie-featured-info {
+    padding: 12px;
+    gap: 5px;
+    font-size: 13px;
+    align-content: start;
+  }
+  .salvie-featured-card .salvie-featured-info a {
+    font-size: 17px;
+  }
+  .salvie-featured-card .salvie-featured-info b {
+    font-size: 16px;
+  }
+}
+@media (max-width: 540px) {
+  .cards .card dl.nm-highlights {
+    font-size: 12px;
+  }
+  .nm-highlights div {
+    gap: 2px 5px;
+  }
+  .salvie-featured-card .salvie-featured-info {
+    padding: 10px;
+    font-size: 12px;
+  }
+}
