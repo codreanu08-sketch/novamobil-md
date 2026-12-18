@@ -52,3 +52,37 @@ main[data-home="true"] .cards .card .name {font-size:14px;font-weight:750}
  main[data-home="true"] .nm-hyper-top {padding-top:10px}
  main[data-home="true"] .nm-hyper-circles {row-gap:12px}
 }
+
+/* Mobile homepage layout v2: compact header and first-screen content. */
+@media(max-width:740px){
+ body:has(main[data-home="true"]) header.wrap .head {
+   padding-top:8px;padding-bottom:8px;row-gap:8px;
+ }
+ body:has(main[data-home="true"]) header.wrap .head .find {
+   min-height:48px;max-height:54px;border-radius:12px;
+ }
+ body:has(main[data-home="true"]) header.wrap .head .find input {
+   font-size:16px;line-height:1.25;
+ }
+ body:has(main[data-home="true"]) main.salvie-storefront {
+   padding-top:0;
+ }
+ main[data-home="true"] .nm-hyper-top {
+   margin-bottom:0;padding-bottom:0;
+ }
+ main[data-home="true"] .nm-hyper-circles {
+   row-gap:10px;padding-bottom:4px;
+ }
+ main[data-home="true"] .salvie-front {
+   margin-top:0;
+ }
+ main[data-home="true"] .ruby-campaign {
+   margin-top:8px;
+ }
+}
+/* Independent of the home state: the mobile bottom navigation is the catalog entry. */
+@media(max-width:740px){
+ body:has(main.salvie-storefront:not([data-category])) header.wrap .galerie-nav {
+   display:none;
+ }
+}
