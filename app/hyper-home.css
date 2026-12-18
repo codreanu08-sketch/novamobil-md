@@ -1,0 +1,38 @@
+/* NovaMobil — European Premium × Modern Commercial homepage */
+body:has(main[data-home="true"]) {background:#fff;color:#172b3d}
+body:has(main[data-home="true"]) header.wrap {background:#fff}
+body:has(main[data-home="true"]) header.wrap .head {max-width:1400px;margin-inline:auto}
+body:has(main[data-home="true"]) header.wrap .head .find {background:#f5f6f8;border:1px solid #e8eaf0;border-radius:999px;box-shadow:none}
+body:has(main[data-home="true"]) header.wrap .head .find:focus-within {background:#fff;border-color:#b71932}
+main.salvie-storefront[data-home="true"] {max-width:1400px}
+main[data-home="true"] .nm-hyper-top {padding:22px 0 17px}
+main[data-home="true"] .nm-hyper-top-head {display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:16px}
+main[data-home="true"] .nm-hyper-top-head>span {font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.14em;color:#b71932}
+main[data-home="true"] .nm-hyper-top-head>strong {font-size:14px;font-weight:600;color:#6d7681}
+main[data-home="true"] .nm-hyper-circles {display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:clamp(8px,1.2vw,22px);overflow-x:auto;scrollbar-width:thin;padding:3px 2px 14px}
+main[data-home="true"] .nm-hyper-circles>a {min-width:0;text-align:center;display:flex;align-items:center;flex-direction:column;gap:9px;color:#172b3d;text-decoration:none;font-size:12px;font-weight:750;white-space:nowrap}
+main[data-home="true"] .nm-hyper-circle {display:flex;align-items:center;justify-content:center;width:min(100%,100px);aspect-ratio:1;border-radius:50%;overflow:hidden;background:#f5f6f8;border:1px solid #eceef2;transition:transform .3s,border-color .3s,box-shadow .3s}
+main[data-home="true"] .nm-hyper-circle img {width:100%;height:100%;object-fit:contain;padding:8px;mix-blend-mode:multiply;transition:transform .3s}
+@media(hover:hover){main[data-home="true"] .nm-hyper-circles>a:hover .nm-hyper-circle{transform:translateY(-4px);border-color:#b71932;box-shadow:0 12px 26px #172b3d13}main[data-home="true"] .nm-hyper-circles>a:hover img{transform:scale(1.08)}}
+main[data-home="true"] .salvie-front {display:block!important;margin-top:0!important}
+main[data-home="true"] .salvie-front>.ruby-list,main[data-home="true"] .salvie-front>.ruby-panels {display:none!important}
+main[data-home="true"] .ruby-campaign {width:100%;max-width:none;border-radius:12px!important;overflow:hidden;box-shadow:none!important}
+main[data-home="true"] .ruby-campaign a {border-radius:12px}
+main[data-home="true"] .ruby-campaign h1 {font-size:clamp(32px,4.5vw,68px);letter-spacing:-.055em}
+main[data-home="true"] .nm-hyper-offer {display:flex;align-items:center;justify-content:space-between;gap:20px;margin:24px 0 38px;padding:25px clamp(22px,4vw,55px);border-radius:12px;background:#f5f6f8;border-left:5px solid #b71932}
+main[data-home="true"] .nm-hyper-offer>div {display:flex;flex-direction:column;gap:5px}
+main[data-home="true"] .nm-hyper-offer small {font-size:10px;font-weight:850;letter-spacing:.15em;color:#b71932}
+main[data-home="true"] .nm-hyper-offer strong {font-size:clamp(20px,2.4vw,33px);font-weight:850;letter-spacing:-.045em;color:#172b3d}
+main[data-home="true"] .nm-hyper-offer span {font-size:13px;color:#5f6875}
+main[data-home="true"] .nm-hyper-offer button {display:inline-flex;align-items:center;justify-content:center;gap:12px;border:0;border-radius:999px;background:#b71932;color:white;padding:15px 24px;font-weight:800;white-space:nowrap;cursor:pointer;transition:background .2s,transform .2s}
+main[data-home="true"] .nm-hyper-offer button:hover {background:#8f1026;transform:translateY(-2px)}
+main[data-home="true"] .category-title h2,main[data-home="true"] .salvie-featured h2 {font-size:clamp(24px,2.4vw,34px);letter-spacing:-.045em;font-weight:850;color:#172b3d}
+main[data-home="true"] .cards .card {border:0!important;box-shadow:none!important;border-radius:8px!important;padding:0 0 12px!important}
+main[data-home="true"] .cards .card .photo {background:#f6f7f8;border-radius:9px;overflow:hidden}
+main[data-home="true"] .cards .card .name {font-size:14px;font-weight:750}
+main[data-home="true"] .salvie-featured-card {border-radius:9px!important;box-shadow:none!important;border:1px solid #f0f1f3!important}
+main[data-home="true"] .salvie-featured-image {background:#f5f6f8}
+main[data-home="true"] .service-strip {border-radius:10px}
+@media(max-width:900px){main[data-home="true"] .nm-hyper-circles{display:flex;gap:15px}main[data-home="true"] .nm-hyper-circles>a{flex:0 0 76px;font-size:11px}main[data-home="true"] .nm-hyper-circle{width:76px}}
+@media(max-width:600px){main[data-home="true"] .nm-hyper-top{padding:13px 0 7px}main[data-home="true"] .nm-hyper-top-head{margin-bottom:12px}main[data-home="true"] .nm-hyper-top-head>strong{display:none}main[data-home="true"] .nm-hyper-circles{gap:12px;padding-bottom:9px}main[data-home="true"] .nm-hyper-circles>a{flex-basis:68px}main[data-home="true"] .nm-hyper-circle{width:68px}main[data-home="true"] .nm-hyper-offer{padding:19px;margin:14px 0 26px;align-items:stretch;flex-direction:column;gap:14px}main[data-home="true"] .nm-hyper-offer button{width:100%;padding:13px}main[data-home="true"] .ruby-campaign{border-radius:9px!important}}
+@media(prefers-reduced-motion:reduce){main[data-home="true"] .nm-hyper-circle,main[data-home="true"] .nm-hyper-circle img,main[data-home="true"] .nm-hyper-offer button{transition:none!important}}
