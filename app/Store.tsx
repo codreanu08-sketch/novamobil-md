@@ -1422,6 +1422,17 @@ export default function Store({
                 </button>
               </div>
             </div>
+            <div className="nm-mobile-purchase" role="region" aria-label={t("Comandă produsul|Заказать товар")}>
+              <div className="nm-mobile-purchase-price">
+                <small>{t("Preț total|Итого")}</small>
+                <strong>{money(total)}</strong>
+              </div>
+              <button type="button" disabled={!ready || extraFull || atLimit(p,size,color)}
+                onClick={()=>add(p,size,color,true)}>
+                {added?.item===p.id?<Check size={18}/>:<ShoppingBag size={18}/>}
+                <span>{added?.item===p.id?t("Adăugat|Добавлено"):extra?t("Adaugă setul|Добавить комплект"):t("În coș|В корзину")}</span>
+              </button>
+            </div>
             {ready&&<Sales {...salesProps} primary={[{item:p,index:size,tone:color},...(extra?[{...extra,tone:fabricIndex}]:[])]}/>}
             <ProductSpecs key={p.id} product={p} ru={ru} size={size} color={color} demo={previewOnly}/>
             {!offline&&parentCategory&&<StoryLinks lang={lang} category={parentCategory}/>}
