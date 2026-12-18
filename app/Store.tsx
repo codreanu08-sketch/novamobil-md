@@ -752,8 +752,8 @@ export default function Store({
             </div>
             {features(a).length>0 && <dl className="nm-highlights">{features(a).slice(0,2).map(f=><div key={f.name}><dt>{t(f.name)}</dt><dd>{t(f.value)}</dd></div>)}</dl>}
             {swatches(a)}
-            {price(a) < a.price && <del>{money(a.price)}</del>}
-            <div className="row">
+            {price(a) < a.price && <div className="nm-price-before"><span>{t("Preț anterior|Старая цена")}</span><del>{money(a.price)}</del></div>}
+            <div className="row nm-card-purchase">
               <b>{money(price(a))}</b>
               <button
                 className="green"
@@ -768,7 +768,7 @@ export default function Store({
                 {configured(a) ? <Plus size={18} /> : <ShoppingBag size={18} />}
                 <span className="basket-caption">
                   {added?.item === a.id ? t("Adăugat ✓|Добавлено ✓") :
-                    configured(a) ? t("Alege|Выбрать") : t("În coș|В корзину")}
+                    configured(a) ? t("Alege varianta|Выбрать вариант") : t("Adaugă în coș|В корзину")}
                 </span>
               </button>
             </div>
