@@ -6,6 +6,7 @@ import "./showcase.css";
 import "./catalog.css";
 import "./ruby.css";
 import "./hyper-home.css";
+import "./editorial-system.css";
 import { Sofa, BedDouble, Layers, DoorOpen, House, Table, Armchair, Tv, Baby, LampDesk, LayoutGrid } from "lucide-react";
 import CartLines from "./CartLines";
 import {facetCounts} from "./lib/facetCounts";
