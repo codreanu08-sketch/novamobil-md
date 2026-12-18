@@ -1,4 +1,7 @@
 import "../style.css";
+import type { Viewport } from "next";
+
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
 import StorefrontAnime from "../StorefrontAnime";
 export default async function Layout({
   children,

@@ -9,6 +9,7 @@ import "./ruby.css";
 import "./hyper-home.css";
 import "./editorial-system.css";
 import "./furniture-reference.css";
+import "./storefront-white.css";
 import { Sofa, BedDouble, Layers, DoorOpen, House, Table, Armchair, Tv, Baby, LampDesk, LayoutGrid } from "lucide-react";
 import CartLines from "./CartLines";
 import {facetCounts} from "./lib/facetCounts";
@@ -324,8 +325,8 @@ export default function Store({
     const chosenSize = quick ? quickSize : size,
       chosenColor = quick ? quickColor : color;
     return [a.colors, a.sizes].map((v, i) => (
-      <div className="variant" key={i}>
-        <b>{i ? t("Dimensiuni (cm)|Размеры (см)") : t("Culoare|Цвет")}</b>
+      <div className="variant" key={i} data-variant={i?"size":"color"}>
+        <b>{i ? t("Dimensiuni (cm)|Размеры (см)") : t("Culoare|Цвет")}{!i&&!quick&&v.split(";")[chosenColor]&&<span className="nm-selected-color"> · {t(v.split(";")[chosenColor])}</span>}</b>
         <div className="flex flex-wrap gap-2">
           {v.split(";").map((x, j) => (
             <button
@@ -343,7 +344,7 @@ export default function Store({
               {!i && colors[x.split("|")[0]] && (
                 <i style={{ background: colors[x.split("|")[0]] }} />
               )}
-              {t(x)}
+              <span>{t(x)}</span>
             </button>
           ))}
         </div>
@@ -1078,6 +1079,11 @@ export default function Store({
             </button>
           ))}
         </div>
+        {home && <nav className="nm-market-nav" aria-label={t("Catalog NovaMobil|Каталог NovaMobil")}>
+          <button type="button" aria-controls="store-catalog" aria-expanded={panel==="menu"} onClick={()=>show(panel==="menu"?"":"menu")}><LayoutGrid size={17}/>{t("Toate categoriile|Все категории")}</button>
+          {cats.filter(c=>all.some(a=>a.category===c.id)).slice(0,8).map(c=>
+            <a key={c.id} href={offline?"#":shopPath(lang,"c",c)} onClick={offline?e=>{e.preventDefault();list(all.filter(a=>a.category===c.id).map(a=>a.id));}:undefined}>{t(c.title)}</a>)}
+        </nav>}
         {!!current && (
         <nav ref={nav} className="galerie-nav" aria-label={t("Categorii mobilier|Категории мебели")}
           onPointerLeave={() => setNavHover(undefined)}>
@@ -1249,11 +1255,18 @@ export default function Store({
               <strong>{t(p.title)}</strong>
             </div>
             <div className="product">
-              <ProductGallery key={p.id} product={p} index={pic} select={I} expand={()=>show("zoom")} ru={ru} hidden={panel==="zoom"}/>
+              <ProductGallery key={p.id} product={p} index={pic} select={I} expand={()=>show("zoom")} ru={ru} hidden={panel==="zoom"} controls={
+                <div className="nm-ios-gallery-actions">
+                  <a className="nm-ios-round" aria-label={t("Înapoi la catalog|Назад в каталог")}
+                    href={!offline&&parentCategory?shopPath(lang,"c",parentCategory)+returnQuery+(returnQuery?"#results":""):link(null)}
+                    onClick={offline?event=>{event.preventDefault();go(null);}:undefined}><ChevronLeft aria-hidden="true"/></a>
+                  <button className="nm-ios-round" type="button" aria-label={t("Favorite|Избранное")} aria-pressed={fav.includes(p.id)} disabled={!ready} onClick={()=>toggle("fav",p.id)}><Heart aria-hidden="true"/></button>
+                </div>
+              }/>
               <div className="details">
+                {parentCategory && <span className="nm-pdp-category">{t(parentCategory.title)}</span>}
                 <div className="product-title">
                   <h1>{t(p.title)}</h1>
-                  {tools(p)}
                 </div>
                 <div className="nm-price-stock">
                 <div className="price-line">
@@ -1266,14 +1279,16 @@ export default function Store({
                     : t(p.stock)}
                 </p>
                 </div>
+                <p className="nm-pdp-summary">{t(p.material)} · {p.sizes.split(";")[size]} {t("cm|см")}</p>
                 <div className="sr-only" aria-live="polite">
                   <span>{t("Dimensiuni|Размеры")}<b>{p.sizes.split(";")[size]} {t("cm|см")}</b></span>
                   <span>{t("Material|Материал")}<b>{t(p.material)}</b></span>
                   <span>{t("Culoare|Цвет")}<b>{t(p.colors.split(";")[color])}</b></span>
                 </div>
-                <Finish key={p.id} p={p} t={t} all={all} link={link}/>
                 {choices(p)}
-                <div className="nm-jump">
+                <Finish key={p.id} p={p} t={t} all={all} link={link}/>
+                <div className="nm-jump nm-product-utility">
+                  {tools(p)}
                   <button onClick={()=>jumpToProductInfo(".product .delivery-box input")}>{t("Calculează livrarea|Рассчитать доставку")} <ArrowRight size={15}/></button>
                   <button onClick={()=>jumpToProductInfo(".specifications")}>{t("Caracteristici|Характеристики")} <ArrowRight size={15}/></button>
                 </div>
@@ -1425,14 +1440,18 @@ export default function Store({
               </div>
             </div>
             <div className="nm-mobile-purchase" role="region" aria-label={t("Comandă produsul|Заказать товар")}>
-              <div className="nm-mobile-purchase-price">
+              <div className="nm-mobile-purchase-price" data-extra={!!extra}>
                 <small>{t("Preț total|Итого")}</small>
                 <strong>{money(total)}</strong>
               </div>
-              <button type="button" disabled={!ready || extraFull || atLimit(p,size,color)}
+              <button type="button" className="nm-ios-secondary" onClick={()=>bag.length?show("bag"):jumpToProductInfo(".product .delivery-box input")}>
+                {bag.length?<ShoppingBag size={17}/>:<Truck size={17}/>}
+                {bag.length?t("Vezi coșul|Корзина"):t("Livrare|Доставка")}
+              </button>
+              <button type="button" className="nm-ios-buy" disabled={!ready || extraFull || atLimit(p,size,color)}
                 onClick={()=>add(p,size,color,true)}>
                 {added?.item===p.id?<Check size={18}/>:<ShoppingBag size={18}/>}
-                <span>{added?.item===p.id?t("Adăugat|Добавлено"):extra?t("Adaugă setul|Добавить комплект"):t("În coș|В корзину")}</span>
+                <span>{added?.item===p.id?t("Adăugat|Добавлено"):extra?t("Adaugă setul|Добавить комплект"):t("Adaugă în coș|В корзину")}</span>
               </button>
             </div>
             {ready&&<Sales {...salesProps} primary={[{item:p,index:size,tone:color},...(extra?[{...extra,tone:fabricIndex}]:[])]}/>}

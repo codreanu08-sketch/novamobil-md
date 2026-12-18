@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, type ReactNode } from "react";
 import {
   Maximize2,
   ChevronLeft,
@@ -19,6 +19,7 @@ export default function ProductGallery({
   expand,
   ru,
   hidden = false,
+  controls,
 }: {
   product: (typeof items)[number];
   index: number;
@@ -27,6 +28,7 @@ export default function ProductGallery({
   expand?: () => void;
   ru: boolean;
   hidden?: boolean;
+  controls?: ReactNode;
 }) {
   const slides = frames(product),
     length = slides.length;
@@ -189,6 +191,7 @@ export default function ProductGallery({
               {d < 0 ? <ChevronLeft /> : <ChevronRight />}
             </button>
           ))}
+        {controls}
       </div>
       <div className="media-caption" aria-live="polite">
         <span>

@@ -4,6 +4,7 @@ import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { shopPath } from "./paths";
 import styles from "./HomeCampaign.module.css";
 
+const artwork = {sofa:"/0.webp", bed:"/4.webp", table:"/5.webp", pearl:"/3.webp", graphite:"/7.webp"} as const;
 const slides = [
   { key:"sofa", category:"Canapele", eyebrow:"LIVING COLLECTION", title:"Acasă începe cu confortul.", ru:"Дом начинается с комфорта.", desc:"Canapele create pentru momentele în care vrei să rămâi acasă.", ruDesc:"Диваны для моментов, когда хочется остаться дома." },
   { key:"bed", category:"Paturi", eyebrow:"BEDROOM COLLECTION", title:"Liniștea are un loc al ei.", ru:"У спокойствия есть своё место.", desc:"Un dormitor în care fiecare detaliu te invită să te relaxezi.", ruDesc:"Спальня, в которой каждая деталь дарит спокойствие." },
@@ -35,7 +36,7 @@ export default function HomeCampaign({cats,lang,offline,open}:{cats:Category[];l
      <div className={styles.visual+" nm-campaign-visual"}>
        <AnimatePresence mode="wait" initial={false}>
          <motion.a key={s.key} className={styles.photo+" nm-campaign-image"} href={offline?"#":shopPath(lang,"c",c)} onClick={e=>{if(offline){e.preventDefault();open(c.id)}}} initial={reduce?false:{opacity:.65,scale:1.025}} animate={{opacity:1,scale:1}} exit={reduce?undefined:{opacity:.7}} transition={{duration:reduce?0:.5}}>
-           <img src={"/brand/campaign/"+s.key+".webp"} alt={ru?s.ru:s.title} fetchPriority={active===0?"high":"auto"}/>
+           <img src={artwork[s.key]} alt={ru?s.ru:s.title} fetchPriority={active===0?"high":"auto"}/>
            <span className={styles.photoLabel+" nm-campaign-photo-label"}>{ru?"КОЛЛЕКЦИЯ":"COLECȚIA"} 0{active+1} <ArrowUpRight size={17}/></span>
          </motion.a>
        </AnimatePresence>
