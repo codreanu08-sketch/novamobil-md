@@ -1,5 +1,6 @@
 "use client";
 import AnimatedLogo from "./AnimatedLogo";
+import FurnitureWelcome from "./FurnitureWelcome";
 import { motion } from "motion/react";
 import {Plan, Finish, Contents} from "./ProductGuide";
 import ProductSpecs from "./ProductSpecs";
@@ -8,6 +9,7 @@ import "./catalog.css";
 import "./ruby.css";
 import "./hyper-home.css";
 import "./editorial-system.css";
+import "./furniture-reference.css";
 import { Sofa, BedDouble, Layers, DoorOpen, House, Table, Armchair, Tv, Baby, LampDesk, LayoutGrid } from "lucide-react";
 import CartLines from "./CartLines";
 import {facetCounts} from "./lib/facetCounts";
@@ -1229,6 +1231,7 @@ export default function Store({
           if (["menu", "find"].includes(panel)) clear();
         }}
       >
+        {home && !reading && !company && !p && <FurnitureWelcome image={hero?.image || all[0]?.image || "/brand/categories/canapele.webp"} lang={lang}/>}
         {reading?<Journal lang={lang} story={reading.story} zone={reading.zone} cats={cats.filter(c=>all.some(p=>p.category===c.id))}/>:company?<><Company section={company} lang={lang} contact={contact} preview={previewOnly}/>{company==="delivery"&&<Routes lang={lang} zones={data.deliveryZones}/>}</>:p ? (
           <>
             <div className="product-path">
