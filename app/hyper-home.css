@@ -80,9 +80,3 @@ main[data-home="true"] .cards .card .name {font-size:14px;font-weight:750}
    margin-top:8px;
  }
 }
-/* Independent of the home state: the mobile bottom navigation is the catalog entry. */
-@media(max-width:740px){
- body:has(main.salvie-storefront:not([data-category])) header.wrap .galerie-nav {
-   display:none;
- }
-}
