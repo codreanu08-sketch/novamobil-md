@@ -1074,7 +1074,7 @@ export default function Store({
             </button>
           ))}
         </div>
-        {!home && (
+        {!!current && (
         <nav ref={nav} className="galerie-nav" aria-label={t("Categorii mobilier|Категории мебели")}
           onPointerLeave={() => setNavHover(undefined)}>
           <button
