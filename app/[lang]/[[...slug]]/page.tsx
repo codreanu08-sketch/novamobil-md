@@ -15,7 +15,7 @@ import Store from "../../Store";
 import { storefront } from "../../db";
 import { previewCatalog } from "../../lib/demoSpecs";
 import { notFound, permanentRedirect } from "next/navigation";
-import { shopPath, siteOrigin, titleOf } from "../../paths";
+import { catalogPath, shopPath, siteOrigin, titleOf } from "../../paths";
 export const dynamic = "force-dynamic";
 const previewOnly = process.env.PUBLIC_DEMO === "true";
 const canIndex =
@@ -31,6 +31,7 @@ async function resolve({ params: routeParams, searchParams }: Args) {
   if (!["ro", "ru"].includes(lang)) notFound();
 
   const kind = slug?.[0];
+  const catalog = kind === "catalog" && slug?.length === 1;
   const company =
     slug?.length === 1
       ? keys.find((k) => sections[k].slug.includes(slug[0]))
@@ -89,13 +90,15 @@ async function resolve({ params: routeParams, searchParams }: Args) {
         ? blogPath(l, story < 0 ? undefined : story)
         : company
           ? companyPath(company, l)
-          : product
+          : catalog
+            ? catalogPath(l)
+            : product
             ? shopPath(l, "p", product)
             : category
               ? shopPath(l, "c", category)
               : "/" + l;
   if (slug) {
-    if (!journal && !company && (slug.length !== 2 || (!product && !category)))
+    if (!journal && !company && !catalog && (slug.length !== 2 || (!product && !category)))
       notFound();
     const requested = "/" + lang + "/" + slug.join("/");
     if (requested !== path(lang) && requested !== decodeURI(path(lang)))
@@ -106,6 +109,7 @@ async function resolve({ params: routeParams, searchParams }: Args) {
     company,
     product,
     category,
+    catalog,
     path,
     data,
     params,
@@ -122,6 +126,7 @@ export async function generateMetadata(args: Args) {
     company,
     product,
     category,
+    catalog,
     path,
     number,
     params,
@@ -147,7 +152,9 @@ export async function generateMetadata(args: Args) {
           : "Blog · Cum alegi mobila"
       : company
         ? sections[company].title[+ru]
-        : item
+        : catalog
+          ? ru ? "Каталог мебели" : "Catalog de mobilă"
+          : item
           ? titleOf(item, lang)
           : ru
             ? "Мебель в Молдове"
@@ -223,6 +230,7 @@ export default async function Page(args: Args) {
     company,
     product,
     category,
+    catalog,
     path,
     data,
     params,
@@ -314,7 +322,7 @@ export default async function Page(args: Args) {
             "@type": "Organization",
             name: "NovaMobil.md",
             url: origin.href,
-            logo: new URL("/brand/nova-salvie.webp", origin).href,
+            logo: new URL("/brand/nm-joinery.svg", origin).href,
           }
         : null;
   return (
@@ -348,6 +356,7 @@ export default async function Page(args: Args) {
         initial={lang}
         product={product?.id ?? null}
         category={category?.id}
+        catalog={catalog}
       />
     </>
   );

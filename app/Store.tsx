@@ -1,6 +1,6 @@
 "use client";
 import AnimatedLogo from "./AnimatedLogo";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import {Plan, Finish, Contents} from "./ProductGuide";
 import ProductSpecs from "./ProductSpecs";
 import "./showcase.css";
@@ -10,6 +10,7 @@ import "./hyper-home.css";
 import "./editorial-system.css";
 import "./furniture-reference.css";
 import "./storefront-white.css";
+import "./storefront-app.css";
 import { Sofa, BedDouble, Layers, DoorOpen, House, Table, Armchair, Tv, Baby, LampDesk, LayoutGrid } from "lucide-react";
 import CartLines from "./CartLines";
 import {facetCounts} from "./lib/facetCounts";
@@ -60,7 +61,7 @@ import Delivery from "./Delivery";
 import {initialDestination} from "./lib/delivery";
 import Comparison from "./Comparison";
 import CheckoutForm from "./CheckoutForm";
-import { shopPath } from "./paths";
+import { catalogPath, shopPath } from "./paths";
 type P = (typeof items)[number];
 type Line = { id: number; size: string; color: string; n: number };
 const empty = {
@@ -81,6 +82,7 @@ export default function Store({
   initialCompany,editorial,packed,listingParams,initialPage,optimizeImages=false,
   product,
   category,
+  catalog = false,
   offline = false,
   previewOnly = false,
 }: {
@@ -90,9 +92,11 @@ export default function Store({
   initialCompany?:Section;editorial?:{story:number;zone?:import("./lib/delivery").Zone};
   product: number | null;
   category?: number;
+  catalog?: boolean;
   offline?: boolean;
   previewOnly?: boolean;
 }) {
+  const reduceMotion = useReducedMotion();
   const [reading,setReading]=state(editorial);
   const [company,setCompany]=state(initialCompany);
   const {
@@ -118,7 +122,7 @@ export default function Store({
     [id, select] = state(product),
     [panel, show] = state(""),
     [search, query] = state(""),
-    [filter, set] = state<number[]>(categoryIds),
+    [filter, set] = state<number[]>(catalog ? all.map(a=>a.id) : categoryIds),
     [page, slide] = state(0),
     [prefs, save] = state(empty),
     [ready, start] = state(false),
@@ -234,7 +238,7 @@ export default function Store({
     setRanked(false);
     pickCategory("");
     setBudget("");
-    set(categoryIds);
+    set(catalog ? every : categoryIds);
     order("");
     setNumber(1);limit(blank);
   }
@@ -411,6 +415,8 @@ export default function Store({
       window.location.assign(
         reading&&n===null&&l!==lang?(reading.zone?cityPath(l,reading.zone):blogPath(l,reading.story<0?undefined:reading.story)):company && n===null && l!==lang?companyPath(company,l):current && n === null && l !== lang
           ? shopPath(l, "c", current)+queryString
+          : catalog && n === null && l !== lang
+          ? catalogPath(l)
           : link(n, l) +
               (preserve
                 ? "?size=" +
@@ -895,7 +901,7 @@ export default function Store({
   const scope=useMemo(()=>filter.length?filter.map(n=>byId.get(n)!).filter(Boolean):all,[filter,byId,all]);
   const optionsByFacet=useMemo(()=>Object.fromEntries(facets.map(k=>[k,Array.from(new Set(scope.flatMap(x=>x[k].split(";"))))])) as Record<typeof facets[number],string[]>,[scope]);
   const attributes=useMemo(()=>scope.length&&scope.every(x=>x.category===scope[0].category)?featureOptions(scope):new Map<string,Set<string>>(),[scope]);
-  const showFacets=filtersOpen||(!current&&filter.length>0)
+  const showFacets=filtersOpen||(!current&&!catalog&&filter.length>0)
   const countFor=useMemo(()=>showFacets&&!p?facetCounts(scope,limits,price,attributes.size>0):null,[showFacets,p,scope,limits,price,attributes])
   const fromDb=current && sort!=="relevance" && initialPage && limits===first.limits && number===first.number && sort===first.sort ? initialPage : undefined;
   const selected=useMemo(()=>fromDb?fromDb.ids.map(id=>byId.get(id)!).filter(Boolean):filter.length?listing(scope,limits,ranked&&sort==="relevance"?"":sort,price):[],[fromDb,byId,scope,filter,limits,sort,price,ranked]);
@@ -951,13 +957,24 @@ export default function Store({
                   if (!filter.length) set(every);
                 }}
               >
-                <option value="">{t("Ordinea catalogului|Порядок каталога")}</option>
+                <option value="">{t("Ordine implicită|По умолчанию")}</option>
                 <option value="relevance">{t("Relevanță|По релевантности")}</option>
                 <option value="up">{t("Preț crescător|Сначала дешевле")}</option>
                 <option value="down">{t("Preț descrescător|Сначала дороже")}</option>
               </select>;
   const bagSubtotal = panel === "bag" ? bag.reduce((sum,line)=>sum + price(get(line.id))*line.n, 0) : 0;
-  const home = !current && !filter.length && !company && !reading && !p;
+  const home = !catalog && !current && !filter.length && !company && !reading && !p;
+  const shopCatalog = catalog && !p;
+  const catalogLink = offline ? "#results" : catalogPath(lang);
+  const openAll = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    if(!offline)return;
+    event.preventDefault();
+    list(every);
+  };
+  const showCatalog = () => {
+    if(offline)list(every);
+    else window.location.assign(catalogLink);
+  };
   const recommendations = useMemo(() => {
     if (!defaultCampaign) return all.slice(0, 5);
     const picks = [0, 1, 3, 5, 6].map(id => byId.get(id)).filter((a): a is P => !!a && a.stockCount !== 0);
@@ -1023,6 +1040,10 @@ export default function Store({
       <header className="wrap" data-ruby={ruby && !offers.length}>
         <div className="head">
           {logo}
+          <button type="button" className="nm-app-menu" aria-label={t("Meniu categorii|Меню категорий")}
+            aria-controls="store-catalog" aria-expanded={panel==="menu"} onClick={()=>{window.scrollTo(0,0);show(panel==="menu"?"":"menu");}}>
+            <Menu size={21} aria-hidden="true"/>
+          </button>
           <form
             className="find"
             onSubmit={(e) => {
@@ -1079,8 +1100,8 @@ export default function Store({
             </button>
           ))}
         </div>
-        {home && <nav className="nm-market-nav" aria-label={t("Catalog NovaMobil|Каталог NovaMobil")}>
-          <button type="button" aria-controls="store-catalog" aria-expanded={panel==="menu"} onClick={()=>show(panel==="menu"?"":"menu")}><LayoutGrid size={17}/>{t("Toate categoriile|Все категории")}</button>
+        {(home||shopCatalog) && <nav className="nm-market-nav" aria-label={t("Catalog NovaMobil|Каталог NovaMobil")}>
+          <a className="nm-all-link" href={catalogLink} aria-current={shopCatalog?"page":undefined} onClick={openAll}><LayoutGrid size={17}/>{t("Catalog|Каталог")}</a>
           {cats.filter(c=>all.some(a=>a.category===c.id)).slice(0,8).map(c=>
             <a key={c.id} href={offline?"#":shopPath(lang,"c",c)} onClick={offline?e=>{e.preventDefault();list(all.filter(a=>a.category===c.id).map(a=>a.id));}:undefined}>{t(c.title)}</a>)}
         </nav>}
@@ -1231,7 +1252,7 @@ export default function Store({
         )}
       </header>
       <main
-        className="wrap salvie-storefront" data-home={home} data-catalog={!!current&&!p} data-product={!!p}
+        className="wrap salvie-storefront" data-home={home} data-catalog={(!!current||shopCatalog)&&!p} data-catalog-index={shopCatalog} data-product={!!p}
         onClick={() => {
           if (["menu", "find"].includes(panel)) clear();
         }}
@@ -1473,9 +1494,9 @@ export default function Store({
           </>
         ) : (
           <>
-            {!current && (
+            {!current && !shopCatalog && !filter.length && (
               <>
-                <div className="nm-home-lead"><HomeCategoryRail openCatalog={()=>{window.scrollTo(0,0);show("menu");}} cats={cats.filter(c=>all.some(a=>a.category===c.id))} lang={lang} offline={offline} open={id=>list(all.filter(a=>a.category===id).map(a=>a.id))}/>
+                <div className="nm-home-lead"><HomeCategoryRail openCatalog={showCatalog} cats={cats.filter(c=>all.some(a=>a.category===c.id))} lang={lang} offline={offline} open={id=>list(all.filter(a=>a.category===id).map(a=>a.id))}/>
                 <div className="salvie-front" data-ruby={ruby} data-featured={false}>
                 {ruby && <nav className="ruby-list" aria-label={t("Catalog de mobilier|Каталог мебели")}>
                   <button className="ruby-trigger" aria-controls="store-catalog" aria-expanded={panel==="menu"} onClick={e=>{
@@ -1570,6 +1591,12 @@ export default function Store({
                 </section>
               </>
             )}
+            {shopCatalog && (
+              <section className="nm-index-header" aria-labelledby="catalog-title">
+                <h1 id="catalog-title">{t("Catalog de mobilă|Каталог мебели")}</h1>
+                <HomeCategoryRail openCatalog={reset} cats={cats.filter(c=>all.some(a=>a.category===c.id))} lang={lang} offline={offline} open={id=>list(all.filter(a=>a.category===id).map(a=>a.id))}/>
+              </section>
+            )}
             {current && (
               <div className="nm-category">
                 <nav className="nm-category-tabs" aria-label={t("Categorii de mobilier|Категории мебели")}>
@@ -1599,14 +1626,14 @@ export default function Store({
               </div>
             )}
             <div id="results" className="row">
-              {current ? <button className="nm-filter-switch" aria-expanded={filtersOpen} aria-controls="shop-filters" onClick={()=>toggleFilters(!filtersOpen)}>
+              {current || shopCatalog ? <button className="nm-filter-switch" aria-expanded={filtersOpen} aria-controls="shop-filters" onClick={()=>toggleFilters(!filtersOpen)}>
                 <SlidersHorizontal size={18}/>{t("Filtre și sortare|Фильтры и сортировка")}
               </button> : <h2>
                 {filter.length
                   ? t("Selecția ta|Ваш выбор")
                   : t("Selecția NovaMobil|Выбор NovaMobil")}
               </h2>}
-              {!current && !filter.length && (
+              {!current && !shopCatalog && !filter.length && (
                 <button
                   className="filter-toggle"
                   aria-controls="shop-filters"
@@ -1617,8 +1644,8 @@ export default function Store({
                   {t("Filtre|Фильтры")}
                 </button>
               )}
-              {current && <label className="nm-order">{t("Sortare|Сортировка")}{sorting}</label>}
-              {filter.length > 0 && (!current || active || sort) && (
+              {(current||shopCatalog) && <label className="nm-order">{t("Sortare|Сортировка")}{sorting}</label>}
+              {filter.length > 0 && (shopCatalog ? active || sort || filter.length!==every.length : !current || active || sort) && (
                 <button onClick={reset}>
                   <X />
                   {t("Resetare|Сброс")}
@@ -1686,7 +1713,7 @@ export default function Store({
                   {Array.from(values,v=><option key={v} value={v} disabled={limits.attributes[key]!==v && countFor?.("f."+key,v)===0}>{t(key)} · {t(v)}{countFor?" ("+countFor("f."+key,v)+")":""}</option>)}
                 </select>
               ))}
-              {!current && sorting}
+              {!current && !shopCatalog && sorting}
             </div>
             {current&&sort==="relevance"&&<p className="nm-order-note">{t("Mai întâi produsele în stoc, apoi cele de confirmat, la final cele indisponibile.|Сначала товары в наличии, затем с уточнением наличия и в конце отсутствующие.")}</p>}
             {filter.length > 0 && (
@@ -1708,11 +1735,11 @@ export default function Store({
             )}
             {cards(fromDb ? selected : filter.length ? selected.slice((shown-1)*pageSize,shown*pageSize) : recommendations)}
             {!!filter.length&&pages(resultCount,shown)}
-            <button className="more" onClick={() => list(all.map((a) => a.id))}>
+            {!shopCatalog && <a className="more" href={catalogLink} onClick={openAll}>
               {t("Toate produsele|Все товары")}
               <ArrowRight />
-            </button>
-            {!current && !filter.length && (
+            </a>}
+            {!current && !shopCatalog && !filter.length && (
               <>
                 {spotlight.length > 0 && (
                   <section className="salvie-featured" aria-labelledby="salvie-featured-title">
@@ -1850,6 +1877,7 @@ export default function Store({
               </section>
               </>
             )}
+            {!shopCatalog && <>
             {offers.length > 0 && (
               <div id="offers">
                 <div className="nm-offer-intro"><h2>{filter.length?t("Oferte din tot magazinul|Акции всего магазина"):t("Oferte speciale|Специальные предложения")}</h2>
@@ -1939,9 +1967,10 @@ export default function Store({
                 {cards(recent.map(get).filter(Boolean))}
               </>
             )}
+            </>}
           </>
         )}
-        {!reading && !p && !current && <div className="shop-help">
+        {!reading && !p && !current && !shopCatalog && <div className="shop-help">
           <button onClick={()=>show("cmp")}><ChartNoAxesColumn/><span><b>{t("Compară modelele|Сравните модели")}</b>{t("Dimensiuni, materiale și prețuri|Размеры, материалы и цены")}</span></button>
           <button onClick={()=>show("fav")}><Heart/><span><b>{t("Revino la favorite|Вернитесь к избранному")}</b>{t("Produsele salvate pe acest dispozitiv|Сохранено на этом устройстве")}</span></button>
           <button className="emerald-action" onClick={()=>show("quote")}><Phone/><span><b>{t("Cere o ofertă|Запросите предложение")}</b>{t("Spune-ne ce dimensiuni cauți|Укажите нужные размеры")}</span></button>
@@ -1955,21 +1984,18 @@ export default function Store({
         </button>
       </main>
       <nav className="mobileNav" aria-label={t("Navigare principală|Основная навигация")}>
-        <motion.button whileTap={{scale:0.94}} transition={{duration:0.15}} aria-current={home?"page":undefined} onClick={() => go(null)}>
+        <motion.button whileTap={reduceMotion?undefined:{scale:0.94}} transition={{duration:0.15}} aria-current={home?"page":undefined} onClick={() => go(null)}>
           <Home />
           {t("Acasă|Главная")}
         </motion.button>
-        <motion.button whileTap={{scale:0.94}} transition={{duration:0.15}} aria-current={panel==="menu"||!!current&&!p?"page":undefined} aria-controls="store-catalog" aria-expanded={panel === "menu"}
-          onClick={() => {
-            window.scrollTo(0, 0);
-            show(panel === "menu" ? "" : "menu");
-          }}
-        >
+        <motion.a className="nm-catalog-tab" href={catalogLink} onClick={openAll}
+          whileTap={reduceMotion?undefined:{scale:0.94}} transition={{duration:0.15}}
+          aria-current={shopCatalog||!!current&&!p?"page":undefined}>
           <LayoutGrid />
           {t("Catalog|Каталог")}
-        </motion.button>
+        </motion.a>
         {actions.map(([k, l, Icon, count]) => (
-          <motion.button key={k} whileTap={{scale:0.94}} transition={{duration:0.15}} aria-current={panel===k?"page":undefined} onClick={() => show(k)}>
+          <motion.button key={k} whileTap={reduceMotion?undefined:{scale:0.94}} transition={{duration:0.15}} aria-current={panel===k?"page":undefined} onClick={() => show(k)}>
             <Icon />
             {t(l)}
             {count > 0 && <em>{count}</em>}
