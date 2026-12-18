@@ -54,3 +54,25 @@ main[data-home="true"] .service-strip {border-radius:10px}
  main[data-home="true"] .nm-hyper-circles{scroll-snap-type:x proximity;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
  main[data-home="true"] .nm-hyper-circles>a{scroll-snap-align:start}
 }
+
+/* Mobile visual QA corrections — true white canvas and uncluttered rail */
+html,body {background-color:#fff}
+body:has(main[data-home="true"]),body:has(main[data-home="true"]) main.salvie-storefront,
+body:has(main[data-home="true"]) .nm-hyper-top,
+body:has(main[data-home="true"]) header.wrap {background:#fff!important}
+main[data-home="true"] .nm-hyper-circles{scrollbar-width:none!important;-ms-overflow-style:none!important;scroll-padding-inline:0}
+main[data-home="true"] .nm-hyper-circles::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+main[data-home="true"] .nm-hyper-circles>a{flex-shrink:0}
+main[data-home="true"] .nm-hyper-circle{background:#fff!important;border-color:#f0f1f3!important}
+main[data-home="true"] .nm-hyper-circle img{mix-blend-mode:normal}
+@media(max-width:740px){
+  body:has(main[data-home="true"]) {overflow-x:clip}
+  main[data-home="true"] .nm-hyper-top {background:#fff!important}
+  main[data-home="true"] .nm-hyper-circles {max-width:100%;overflow-x:auto;overflow-y:hidden;touch-action:pan-x;scrollbar-width:none!important;scroll-snap-type:x proximity}
+  main[data-home="true"] .nm-hyper-circles>a:first-child {margin-left:0}
+  main[data-home="true"] .ruby-campaign a>div:first-child {aspect-ratio:1.95!important;max-height:260px!important;overflow:hidden}
+  main[data-home="true"] .ruby-campaign a>div:nth-child(2) {padding:17px 20px 20px!important}
+  main[data-home="true"] .ruby-campaign a h1 {font-size:clamp(27px,7.6vw,38px)!important;margin:8px 0 14px!important}
+  main[data-home="true"] .nm-hyper-offer {background:#fff!important;border:1px solid #eceef1;border-left:4px solid #b71932;box-shadow:none}
+  body:has(main[data-home="true"]) header.wrap .head .find{background:#fff!important}
+}
