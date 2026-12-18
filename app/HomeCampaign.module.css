@@ -36,3 +36,9 @@
 }
 @media(hover:hover){.card:hover .photo img{transform:scale(1.025)}}
 @media(prefers-reduced-motion:reduce){.photo img{transition:none}}
+
+/* Explicit campaign text contrast, independent of legacy global h1 rules. */
+@container (max-width:740px) {
+ .frame .card .copy h1 { color:#fff !important; -webkit-text-fill-color:#fff !important; opacity:1 !important; }
+ .frame .card .copy { color:#fff; }
+}
