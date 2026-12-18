@@ -1,0 +1,23 @@
+/* New vector wordmark — white, ruby and navy; works on iPhone and desktop */
+header.wrap .head .nm-animated-logo,
+header.wrap .nm-animated-logo {
+  display:inline-flex!important;align-items:center;justify-content:flex-start;
+  flex:0 0 auto;background:transparent!important;border:0!important;
+  padding:0!important;margin:0!important;min-width:0;box-shadow:none!important;
+  border-radius:0!important;overflow:visible!important;cursor:pointer;
+  transform-origin:left center;
+}
+header.wrap .nm-animated-logo .nm-logo-svg {
+  display:block!important;width:clamp(162px,15vw,235px)!important;
+  height:auto!important;aspect-ratio:288/74;max-width:none!important;
+  margin:0!important;overflow:visible;
+}
+header.wrap .nm-animated-logo .nm-logo-symbol {filter:drop-shadow(0 2px 1px #B7193217)}
+@media(max-width:740px){
+ header.wrap .nm-animated-logo .nm-logo-svg {width:clamp(134px,40vw,178px)!important}
+ header.wrap .nm-animated-logo {max-width:48vw!important}
+}
+@media(max-width:380px){
+ header.wrap .nm-animated-logo .nm-logo-svg {width:132px!important}
+}
+@media(prefers-reduced-motion:reduce){header.wrap .nm-animated-logo{transition:none!important}}
