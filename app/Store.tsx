@@ -1074,6 +1074,7 @@ export default function Store({
             </button>
           ))}
         </div>
+        {!home && (
         <nav ref={nav} className="galerie-nav" aria-label={t("Categorii mobilier|Категории мебели")}
           onPointerLeave={() => setNavHover(undefined)}>
           <button
@@ -1132,6 +1133,7 @@ export default function Store({
           )}
           <span className="galerie-nav-line" aria-hidden="true" />
         </nav>
+        )}
         {panel === "menu" && (
           <div className="catalog" id="store-catalog">
             <div className="row">
