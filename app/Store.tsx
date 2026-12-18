@@ -1,4 +1,5 @@
 "use client";
+import AnimatedLogo from "./AnimatedLogo";
 import {Plan, Finish, Contents} from "./ProductGuide";
 import ProductSpecs from "./ProductSpecs";
 import "./showcase.css";
@@ -885,11 +886,7 @@ export default function Store({
     offline
       ? (window as any).photos["/brand/" + s + ".svg"]
       : "/brand/" + s + ".svg";
-  const logo = (
-    <button className="logo" onClick={() => go(null)}>
-      <img src={offline ? asset("nova") : "/brand/nm-ruby.webp"} alt="NovaMobil.md" width={480} height={320} />
-    </button>
-  );
+  const logo = <AnimatedLogo onClick={() => go(null)} />;
   const scope=useMemo(()=>filter.length?filter.map(n=>byId.get(n)!).filter(Boolean):all,[filter,byId,all]);
   const optionsByFacet=useMemo(()=>Object.fromEntries(facets.map(k=>[k,Array.from(new Set(scope.flatMap(x=>x[k].split(";"))))])) as Record<typeof facets[number],string[]>,[scope]);
   const attributes=useMemo(()=>scope.length&&scope.every(x=>x.category===scope[0].category)?featureOptions(scope):new Map<string,Set<string>>(),[scope]);
