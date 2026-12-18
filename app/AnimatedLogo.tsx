@@ -25,18 +25,18 @@ export default function AnimatedLogo({onClick}:{onClick:()=>void}) {
     <svg ref={mark} className="nm-logo-svg" viewBox="0 0 288 74" role="img" aria-label="NovaMobil.md">
       <defs>
         <linearGradient id="nmRuby" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#D62C48"/><stop offset="100%" stopColor="#9D102A"/>
+          <stop offset="0%" stopColor="#14a384"/><stop offset="100%" stopColor="#075b4a"/>
         </linearGradient>
       </defs>
       <g className="nm-logo-symbol" fill="none" stroke="url(#nmRuby)" strokeWidth="7.5" strokeLinecap="square" strokeLinejoin="miter">
         <path d="M9 50V12L34 50V12"/>
         <path d="M47 50V12L64 34L81 12V50"/>
       </g>
-      <path d="M9 58H81" stroke="#B71932" strokeWidth="2" opacity=".35"/>
+      <path d="M9 58H81" stroke="#087a62" strokeWidth="2" opacity=".35"/>
       <g className="nm-logo-line" fill="#172B3D" fontFamily="Arial, Helvetica, sans-serif" fontWeight="800" fontSize="31" letterSpacing="-1.7">
         <text x="99" y="40">Nova</text>
       </g>
-      <g className="nm-logo-line" fill="#B71932" fontFamily="Arial, Helvetica, sans-serif" fontWeight="800" fontSize="31" letterSpacing="-1.7">
+      <g className="nm-logo-line" fill="#087a62" fontFamily="Arial, Helvetica, sans-serif" fontWeight="800" fontSize="31" letterSpacing="-1.7">
         <text x="171" y="40">Mobil</text>
       </g>
       <g className="nm-logo-line" fill="#6D7782" fontFamily="Arial, Helvetica, sans-serif" fontWeight="700" fontSize="14">
