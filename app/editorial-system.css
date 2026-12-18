@@ -53,3 +53,24 @@ body:has(main.salvie-storefront) header.wrap .head .find>button{background:#FF7A
 body:has(main.salvie-storefront) .nm-hyper-circle{background:#FFF9F4}
 body:has(main.salvie-storefront) :is(.head,.nav,.navigation){color:#25344D}
 @media(max-width:760px){body:has(main.salvie-storefront) .cards{gap:10px}body:has(main.salvie-storefront) .cards .card{border-radius:14px}body:has(main.salvie-storefront) .nm-hyper-offer{border-radius:14px;padding:18px 16px}body:has(main.salvie-storefront) .mobileNav{background:#fff;border-top:1px solid #E8E9EC;box-shadow:0 -5px 22px #25344D0D}}
+
+/* Slate blue-grey navigation with real category thumbnails, desktop-first. */
+@media(min-width:761px){
+ body:has(main.salvie-storefront) header.wrap .catalog{background:#fff;border:1px solid #E2E5E9;border-radius:18px;box-shadow:0 20px 55px #25344D20;overflow:auto;max-height:min(78vh,740px)}
+ body:has(main.salvie-storefront) header.wrap .catalog>.row:first-child{background:#526579;color:#fff;padding:16px 20px;border-radius:12px;margin-bottom:14px}
+ body:has(main.salvie-storefront) header.wrap .catalog>.row:first-child button{color:#fff}
+ body:has(main.salvie-storefront) header.wrap .catalog .tiles.mega{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px;align-items:start}
+ body:has(main.salvie-storefront) header.wrap .catalog .category-entry{min-width:0;padding:5px 8px 9px;background:#F5F7F9;border-radius:12px;border:1px solid #E5E9ED}
+ body:has(main.salvie-storefront) header.wrap .catalog .category-tile{display:flex;flex-direction:row;align-items:center;gap:12px;min-height:68px;color:#25344D;text-decoration:none;font-weight:750}
+ body:has(main.salvie-storefront) header.wrap .catalog .category-tile img{display:block;width:62px;height:62px;aspect-ratio:1;object-fit:cover;flex:none;border-radius:10px;background:#fff;border:1px solid #E4E8EB}
+ body:has(main.salvie-storefront) header.wrap .catalog .category-entry:hover{background:#E9EEF2;border-color:#BBC8D2}
+ body:has(main.salvie-storefront) header.wrap .catalog .category-tile:hover{color:#D9550A}
+ body:has(main.salvie-storefront) header.wrap .catalog .sub-link{color:#526579;font-size:12px;line-height:1.35}
+ body:has(main.salvie-storefront) header.wrap .galerie-nav>.green{background:#526579;color:#fff;border-color:#526579}
+ body:has(main.salvie-storefront) header.wrap .galerie-nav>.green:hover{background:#405366}
+}
+@media(max-width:760px){
+ body:has(main.salvie-storefront) header.wrap .catalog{background:#fff}
+ body:has(main.salvie-storefront) header.wrap .catalog .category-entry{background:#F5F7F9;border:1px solid #E5E9ED;border-radius:11px;padding:6px}
+ body:has(main.salvie-storefront) header.wrap .catalog .category-entry .category-tile img{width:48px;height:48px;object-fit:cover;border-radius:8px;background:#fff}
+}
