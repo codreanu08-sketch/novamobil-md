@@ -1,0 +1,38 @@
+/* NovaMobil editorial design system — scoped storefront overrides, 2026-12 */
+:root{--nm-ink:#142b35;--nm-deep:#102e50;--nm-emerald:#087a62;--nm-emerald-dark:#075b4a;--nm-line:#e4e9e8;--nm-mist:#f6f8f7;--nm-muted:#697c81;--nm-radius:14px}
+html{overflow-x:clip}body{background:#fff;color:var(--nm-ink);overflow-x:clip}
+body:has(main.salvie-storefront){--ruby:var(--nm-emerald);--ruby-ink:var(--nm-emerald-dark);--ruby-soft:#eaf6f1;--g:var(--nm-ink);--a:var(--nm-emerald);--b:var(--nm-line);--s:var(--nm-mist);background:#fff}
+body:has(main.salvie-storefront) main.salvie-storefront{background:#fff;color:var(--nm-ink);width:100%;max-width:1400px}
+body:has(main.salvie-storefront) header.wrap,body:has(main.salvie-storefront) .strip,body:has(main.salvie-storefront) .head{background:#fff}
+body:has(main.salvie-storefront) header.wrap .head .find{border:1px solid #d5e0de;background:#fff;box-shadow:none;border-radius:12px}
+body:has(main.salvie-storefront) header.wrap .head .find:focus-within{border-color:var(--nm-emerald);box-shadow:0 0 0 3px #087a621a}
+body:has(main.salvie-storefront) header.wrap .head .find>button{background:var(--nm-emerald);border-radius:0 10px 10px 0}
+body:has(main.salvie-storefront) .head .action,body:has(main.salvie-storefront) .head .contact{color:var(--nm-ink)}
+body:has(main.salvie-storefront) .head .action:hover,body:has(main.salvie-storefront) .head .contact:hover{color:var(--nm-emerald)}
+body:has(main.salvie-storefront) :is(.green,.buy,.emerald-action,.bag-next,.ruby-trigger){background:var(--nm-emerald);color:#fff;border-color:var(--nm-emerald)}
+body:has(main.salvie-storefront) :is(.green,.buy,.emerald-action,.bag-next,.ruby-trigger):active{transform:scale(.98)}
+body:has(main.salvie-storefront) :is(.green,.buy,.emerald-action,.bag-next,.ruby-trigger):focus-visible{outline:3px solid var(--nm-deep);outline-offset:3px}
+body:has(main.salvie-storefront) .cards{gap:clamp(12px,1.6vw,24px)}
+body:has(main.salvie-storefront) .cards .card{border:1px solid var(--nm-line);border-radius:var(--nm-radius);background:#fff;box-shadow:none;overflow:hidden;transition:box-shadow .2s ease,border-color .2s ease,transform .2s ease}
+body:has(main.salvie-storefront) .cards .card .name{color:var(--nm-ink);letter-spacing:-.015em}
+body:has(main.salvie-storefront) .cards .card .photo{background:#f7f8f6}
+body:has(main.salvie-storefront) .product{background:#fff}
+body:has(main.salvie-storefront) .product .details{color:var(--nm-ink)}
+body:has(main.salvie-storefront) .product .product-title{color:var(--nm-ink);letter-spacing:-.035em;line-height:1.15}
+body:has(main.salvie-storefront) .product .price-line{color:var(--nm-ink)}
+body:has(main.salvie-storefront) :is(.filters,.nm-order,.feature-filter,.product .details,.bag-summary){border-color:var(--nm-line)}
+body:has(main.salvie-storefront) :is(input,select,textarea){max-width:100%;accent-color:var(--nm-emerald)}
+body:has(main.salvie-storefront) :is(input,select,textarea):focus-visible{outline:2px solid var(--nm-emerald);outline-offset:2px}
+body:has(main.salvie-storefront) :is(.ruby-panels,.salvie-featured,.collections,.rooms,.service-strip){background:#fff}
+body:has(main.salvie-storefront) :is(.category-title,.category-heading,.salvie-featured h2){color:var(--nm-ink)}
+body:has(main.salvie-storefront) :is(.category-shortcuts a,.ruby-panels a,.nm-category){border-color:var(--nm-line)}
+body:has(main.salvie-storefront) footer.shop-footer{background:var(--nm-deep);color:#fff}
+body:has(main.salvie-storefront) footer.shop-footer a{color:inherit}
+body:has(main.salvie-storefront) :is(.overlay,.quick,.bag-panel){overscroll-behavior:contain}
+body:has(main.salvie-storefront) :is(button,a,[role="button"]){touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+body:has(main.salvie-storefront) :is(button,[role="button"]){-webkit-user-select:none;user-select:none}
+body:has(main.salvie-storefront) :is(.nm-hyper-top,.salvie-front,.cards,.product,.collections){min-width:0}
+body:has(main.salvie-storefront) img{max-width:100%}
+@media (hover:hover) and (pointer:fine){body:has(main.salvie-storefront) .cards .card:hover{border-color:#c8d9d4;box-shadow:0 14px 36px #102e5010;transform:translateY(-3px)}body:has(main.salvie-storefront) :is(.green,.buy,.emerald-action,.bag-next):hover{background:var(--nm-emerald-dark)}}
+@media(max-width:760px){body:has(main.salvie-storefront) header.wrap .head{padding-top:10px;padding-bottom:10px}body:has(main.salvie-storefront) header.wrap .head .find input,body:has(main.salvie-storefront) input,body:has(main.salvie-storefront) select,body:has(main.salvie-storefront) textarea{font-size:16px}body:has(main.salvie-storefront) .cards .card{border-radius:11px}body:has(main.salvie-storefront) :is(.cards,.salvie-front,.product,.nm-hyper-top){max-width:100%}body:has(main.salvie-storefront) .mobileNav{padding-bottom:env(safe-area-inset-bottom,0px)}body:has(main.salvie-storefront) .ruby-campaign{border-radius:0}}
+@media(prefers-reduced-motion:reduce){body:has(main.salvie-storefront) *,body:has(main.salvie-storefront) *::before,body:has(main.salvie-storefront) *::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
