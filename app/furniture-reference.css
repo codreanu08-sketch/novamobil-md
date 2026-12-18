@@ -68,3 +68,83 @@ body:has(main.salvie-storefront) :is(button,a,input,select):focus-visible{outlin
 .nm-welcome-skip{align-self:center;border:0;background:transparent;color:#A19A91;padding:13px;font-size:12px;cursor:pointer}
 @media(min-width:761px){.nm-welcome{align-items:center;background:#E8DED0}.nm-welcome-screen{min-height:0;height:min(820px,96dvh);box-shadow:0 20px 80px #0002}.nm-welcome-art{height:53%}}
 @media(prefers-reduced-motion:reduce){.nm-welcome *{animation:none!important;transition:none!important}}
+
+/* Native-style small-screen shell. Desktop uses the existing storefront layout. */
+.nm-category-tabs,.nm-room-all{display:none}
+@media(max-width:760px){
+ body:has(main.salvie-storefront){
+  --nm-app-surface:#fbf9f5;
+  --nm-app-dark:#29251f;
+  --nm-app-muted:#70665c;
+  --nm-app-accent:#91641f;
+  --nm-app-line:#e9e2d7;
+  background:var(--nm-app-surface)!important;
+ }
+ body:has(main.salvie-storefront) :is(main.salvie-storefront,header.wrap,header.wrap .head,header.wrap .head::before){
+  background:var(--nm-app-surface)!important;
+ }
+ body:has(main.salvie-storefront) header.wrap .head::before{box-shadow:0 0 0 100vmax var(--nm-app-surface)!important}
+ body:has(main.salvie-storefront) header.wrap .head .find{background:#f3efe8!important}
+ body:has(main.salvie-storefront) header.wrap .head .find input{font-size:16px!important}
+ main.salvie-storefront[data-home=true] .nm-home-lead{display:flex;flex-direction:column}
+ main.salvie-storefront[data-home=true] .nm-home-lead>.salvie-front{order:-1;margin:0}
+ main.salvie-storefront[data-home=true] .ruby-campaign{margin:8px 0 13px;border-radius:16px;isolation:isolate}
+ main.salvie-storefront .ruby-campaign .nm-campaign-layout{display:grid;position:relative;min-height:0;grid-template-columns:1fr;grid-template-rows:minmax(226px,59vw);isolation:isolate}
+ main.salvie-storefront .ruby-campaign .nm-campaign-visual{grid-area:1/1;min-height:0;height:auto;aspect-ratio:auto;z-index:-1}
+ main.salvie-storefront .ruby-campaign .nm-campaign-image{position:absolute;inset:0;height:100%;display:block}
+ main.salvie-storefront .ruby-campaign .nm-campaign-image img{height:100%;width:100%;object-fit:cover;object-position:56% 53%}
+ main.salvie-storefront .ruby-campaign .nm-campaign-layout:after{content:"";z-index:-1;position:absolute;inset:0;pointer-events:none;background:linear-gradient(86deg,#211c16c9,#211c1673 55%,#211c160e 99%)}
+ main.salvie-storefront .ruby-campaign .nm-campaign-copy{grid-area:1/1;height:auto;min-height:0;padding:20px;min-width:0;justify-content:flex-end;background:transparent!important;pointer-events:none;color:white}
+ main.salvie-storefront .ruby-campaign .nm-campaign-copy h1{font-family:Georgia,serif!important;font-size:clamp(29px,8.1vw,43px)!important;font-weight:400;line-height:.98;max-width:8.7em;margin:8px 0 12px;color:#fff!important;text-wrap:balance}
+ main.salvie-storefront .ruby-campaign .nm-campaign-copy p,
+ main.salvie-storefront .ruby-campaign :is(.nm-campaign-photo-label,.nm-campaign-bottom){display:none}
+ main.salvie-storefront .ruby-campaign .nm-campaign-eyebrow{font-size:9px;letter-spacing:.14em;color:#f7e6ce}
+ main.salvie-storefront .ruby-campaign .nm-campaign-eyebrow i{background:#e8ba73}
+ main.salvie-storefront .ruby-campaign .nm-campaign-cta{pointer-events:auto;display:inline-flex;min-height:40px;padding:9px 13px;gap:8px;border:0;border-radius:99px;background:#f1ce93;color:#30210e!important;font-size:11px;line-height:1.2}
+ main.salvie-storefront .ruby-campaign .nm-campaign-controls{z-index:2;top:9px;right:9px;bottom:auto;left:auto;background:#282019cc;color:#fff;border:none;border-radius:99px;padding:0;translate:none;transform:none;min-height:35px}
+ main.salvie-storefront .ruby-campaign .nm-campaign-controls button{height:38px;width:37px;color:inherit;background:transparent;border:0}
+ main.salvie-storefront .ruby-campaign .nm-campaign-controls span{display:none}
+ main.salvie-storefront[data-home=true] .nm-hyper-top{background:transparent;padding:2px 0 9px}
+ main.salvie-storefront[data-home=true] .nm-hyper-top-head{align-items:center;margin-bottom:6px}
+ main.salvie-storefront[data-home=true] .nm-hyper-top-head>span{color:var(--nm-app-dark);font:400 23px/1.1 Georgia,serif;letter-spacing:-.03em;text-transform:none}
+ main.salvie-storefront .nm-room-all{display:inline-flex;align-items:center;gap:3px;min-height:40px;color:var(--nm-app-accent);font-size:12px;font-weight:650}
+ main.salvie-storefront[data-home=true] .nm-hyper-circles{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 32px)/4.15);grid-template-columns:none;gap:8px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;padding-bottom:7px}
+ main.salvie-storefront[data-home=true] .nm-hyper-circles>a{scroll-snap-align:start;color:var(--nm-app-dark);gap:5px;font-size:10px;min-height:70px}
+ main.salvie-storefront[data-home=true] .nm-hyper-circle{width:100%;aspect-ratio:1.33;border-radius:9px;border:0;background:#efeae2}
+ main.salvie-storefront[data-home=true] .nm-hyper-circle img{padding:0;object-fit:cover}
+ main.salvie-storefront[data-home=true] .nm-hyper-offer{display:none}
+ main.salvie-storefront[data-catalog=true] .nm-category{display:block;background:transparent;margin:3px 0 12px;padding:0;border-radius:0}
+ main.salvie-storefront[data-catalog=true] .nm-category>img{display:none}
+ main.salvie-storefront[data-catalog=true] .nm-category-summary{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0}
+ main.salvie-storefront[data-catalog=true] .nm-category-summary>button{display:none}
+ main.salvie-storefront .nm-category-tabs{display:flex;min-width:0;gap:20px;align-items:center;overflow:auto;scrollbar-width:none;border-bottom:1px solid var(--nm-app-line);padding:0 0 2px}
+ main.salvie-storefront .nm-category-tabs>a{display:inline-flex;align-items:center;flex:none;min-height:48px;white-space:nowrap;color:#6c655c;font-size:16px;font-weight:650}
+ main.salvie-storefront .nm-category-tabs>a[aria-current=page]{font-size:25px;letter-spacing:-.045em;font-weight:800;color:var(--nm-app-dark);box-shadow:inset 0 -2px var(--nm-app-accent)}
+ main.salvie-storefront[data-catalog=true] #results .nm-filter-switch{color:var(--nm-app-dark);border-color:var(--nm-app-line);border-radius:99px;background:#fff;padding:8px 12px;min-height:44px;font-size:12px}
+ body:has(main.salvie-storefront[data-catalog=true]) .salvie-storefront .cards .card{background:#fff!important;border:1px solid var(--nm-app-line)!important;padding:0 0 10px!important;border-radius:13px!important;box-shadow:0 2px 7px #2b211408!important}
+ body:has(main.salvie-storefront[data-catalog=true]) .salvie-storefront .cards .card>.photo{border-radius:11px 11px 0 0!important;margin-bottom:8px!important;aspect-ratio:1.12!important}
+ body:has(main.salvie-storefront[data-catalog=true]) .salvie-storefront .cards .card>.name{font:750 14px/1.22 Arial,sans-serif!important;min-height:0!important;margin:0 9px!important;padding:0!important;text-align:left}
+ body:has(main.salvie-storefront[data-catalog=true]) .salvie-storefront .cards .card>:is(.nm-card-info,.nm-card-purchase,.stock,.nm-highlights,.nm-price-before,.swatches){margin-inline:9px!important;max-width:calc(100% - 18px)}
+ body:has(main.salvie-storefront[data-catalog=true]) .salvie-storefront .cards .card>.nm-card-purchase>.green{width:44px!important;max-width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;background:#f2ede4!important;color:#40372b!important}
+ main.salvie-storefront[data-product=true] .product .details{background:transparent;border-radius:0;border:0}
+ main.salvie-storefront[data-product=true] .product-title h1{color:var(--nm-app-dark);font-size:clamp(25px,7.1vw,37px)!important}
+ body:has(main.salvie-storefront[data-product=true]) .nm-mobile-purchase>button:not(:disabled){background:#936421!important;border-color:#936421!important;border-radius:99px!important;min-height:44px!important}
+ body:has(main.salvie-storefront) .mobileNav>button{color:#655e54!important}
+ body:has(main.salvie-storefront) .mobileNav>button[aria-current=page]{color:#805619!important;background:transparent!important}
+}
+@media(max-width:760px){
+ body:has(main.salvie-storefront[data-catalog=true]) .salvie-storefront .cards{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:11px!important;width:100%;align-items:stretch;
+ }
+ body:has(main.salvie-storefront[data-catalog=true]) .salvie-storefront .cards>.card{min-width:0;max-width:100%}
+}
+/* Old carousel rules treated the last child as absolute pagination.
+   The Motion carousel uses that child for the whole layout instead. */
+main.salvie-storefront[data-home=true] .nm-home-lead>.salvie-front{display:block;grid-template-columns:none}
+main.salvie-storefront[data-home=true] .ruby-campaign>.nm-campaign-layout{
+ position:relative;inset:auto;width:100%;margin:0;transform:none;background:transparent;
+}
+@media(min-width:761px){
+ main.salvie-storefront[data-home=true] .ruby-campaign>.nm-campaign-layout{min-height:400px}
+}

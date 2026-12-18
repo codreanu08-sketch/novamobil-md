@@ -1,6 +1,5 @@
 "use client";
 import AnimatedLogo from "./AnimatedLogo";
-import FurnitureWelcome from "./FurnitureWelcome";
 import { motion } from "motion/react";
 import {Plan, Finish, Contents} from "./ProductGuide";
 import ProductSpecs from "./ProductSpecs";
@@ -1226,12 +1225,11 @@ export default function Store({
         )}
       </header>
       <main
-        className="wrap salvie-storefront" data-home={home}
+        className="wrap salvie-storefront" data-home={home} data-catalog={!!current&&!p} data-product={!!p}
         onClick={() => {
           if (["menu", "find"].includes(panel)) clear();
         }}
       >
-        {home && !reading && !company && !p && <FurnitureWelcome image={hero?.image || all[0]?.image || "/brand/categories/canapele.webp"} lang={lang}/>}
         {reading?<Journal lang={lang} story={reading.story} zone={reading.zone} cats={cats.filter(c=>all.some(p=>p.category===c.id))}/>:company?<><Company section={company} lang={lang} contact={contact} preview={previewOnly}/>{company==="delivery"&&<Routes lang={lang} zones={data.deliveryZones}/>}</>:p ? (
           <>
             <div className="product-path">
@@ -1458,7 +1456,7 @@ export default function Store({
           <>
             {!current && (
               <>
-                <HomeCategoryRail cats={cats.filter(c=>all.some(a=>a.category===c.id))} lang={lang} offline={offline} open={id=>list(all.filter(a=>a.category===id).map(a=>a.id))}/>
+                <div className="nm-home-lead"><HomeCategoryRail openCatalog={()=>{window.scrollTo(0,0);show("menu");}} cats={cats.filter(c=>all.some(a=>a.category===c.id))} lang={lang} offline={offline} open={id=>list(all.filter(a=>a.category===id).map(a=>a.id))}/>
                 <div className="salvie-front" data-ruby={ruby} data-featured={false}>
                 {ruby && <nav className="ruby-list" aria-label={t("Catalog de mobilier|Каталог мебели")}>
                   <button className="ruby-trigger" aria-controls="store-catalog" aria-expanded={panel==="menu"} onClick={e=>{
@@ -1546,6 +1544,7 @@ export default function Store({
                   </a>)}
                 </div>}
                 </div>
+                </div>
                 <section className="nm-hyper-offer" aria-label={t("Oferte NovaMobil|Предложения NovaMobil")}>
                   <div><small>{t("DESCOPERĂ NOVAMOBIL|ОТКРОЙТЕ NOVAMOBIL")}</small><strong>{t("Un cămin pe gustul tău.|Дом в вашем стиле.")}</strong><span>{t("Canapele, paturi, mese și multe alte idei pentru acasă.|Диваны, кровати, столы и другие идеи для дома.")}</span></div>
                   <button onClick={()=>{list(every);document.getElementById("results")?.scrollIntoView({behavior:"smooth"});}}>{t("Explorează produsele|Смотреть товары")} <ArrowRight size={18}/></button>
@@ -1554,7 +1553,13 @@ export default function Store({
             )}
             {current && (
               <div className="nm-category">
-                <div>
+                <nav className="nm-category-tabs" aria-label={t("Categorii de mobilier|Категории мебели")}>
+                  {[current, ...cats.filter(c => c.id !== current.id && all.some(a => a.category === c.id))].map(c =>
+                    <a key={c.id} href={shopPath(lang,"c",c)} aria-current={c.id===current.id?"page":undefined}
+                      onClick={offline?event=>{event.preventDefault();list(all.filter(a=>a.category===c.id).map(a=>a.id));}:undefined}>{t(c.title)}</a>
+                  )}
+                </nav>
+                <div className="nm-category-summary">
                   <button onClick={()=>go(null)}>{t("Acasă|Главная")}</button> <span aria-hidden="true">/</span> {t("Catalog|Каталог")}
                   <h1 className="category-heading">{t(current.title)}</h1>
                   <div className="nm-buy-tip">{t(([
@@ -1935,13 +1940,13 @@ export default function Store({
           <Home />
           {t("Acasă|Главная")}
         </motion.button>
-        <motion.button whileTap={{scale:0.94}} transition={{duration:0.15}} aria-current={panel==="menu"?"page":undefined} aria-controls="store-catalog" aria-expanded={panel === "menu"}
+        <motion.button whileTap={{scale:0.94}} transition={{duration:0.15}} aria-current={panel==="menu"||!!current&&!p?"page":undefined} aria-controls="store-catalog" aria-expanded={panel === "menu"}
           onClick={() => {
             window.scrollTo(0, 0);
             show(panel === "menu" ? "" : "menu");
           }}
         >
-          <Menu />
+          <LayoutGrid />
           {t("Catalog|Каталог")}
         </motion.button>
         {actions.map(([k, l, Icon, count]) => (
