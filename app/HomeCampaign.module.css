@@ -197,3 +197,39 @@
   .frame .nav button:hover {color: #007a53}
   .nav button:hover i {background: #007a53}
 }
+
+/* Premium storefront motion foundation — progressive enhancement */
+.frame {
+  background: #ffffff;
+  border: 1px solid #e9edf0;
+  border-radius: 22px;
+  box-shadow: 0 16px 48px rgba(16, 46, 80, .055);
+}
+.frame .card { animation: premiumReveal .55s cubic-bezier(.22,1,.36,1) both; }
+.photo img { transition: transform .75s cubic-bezier(.22,1,.36,1); }
+.frame .copy span {
+  background: #b91c32;
+  border-radius: 12px;
+  box-shadow: 0 8px 20px rgba(185,28,50,.15);
+  transition: transform .25s ease, background .25s ease, box-shadow .25s ease;
+}
+.card:hover .copy span { background: #98162a; transform: translateY(-2px); box-shadow: 0 12px 24px rgba(185,28,50,.22); }
+.label { color: #b91c32; }
+.nav button[aria-pressed="true"] i { background: #b91c32; }
+.frame :focus-visible { outline-color: #b91c32; }
+@media (hover:hover) {
+  .card:hover .photo img { transform: scale(1.035); }
+  .frame .nav button:hover { color: #b91c32; }
+}
+@keyframes premiumReveal {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .frame .card { animation: none; }
+  .photo img, .frame .copy span { transition: none; }
+}
+@container (max-width:740px) {
+  .frame { border-radius: 16px; }
+  .frame .copy span { margin-inline: auto; }
+}
