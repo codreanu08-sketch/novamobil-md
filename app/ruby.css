@@ -1,11 +1,11 @@
 /* NovaMobil 01 – storefront, independent of the administration theme. */
 body:has(main.salvie-storefront) {
-  --ruby: #cf0024;
-  --ruby-ink: #aa001e;
-  --ruby-soft: #fff0f2;
+  --ruby: #087a62;
+  --ruby-ink: #075b4a;
+  --ruby-soft: #eaf6f1;
   --galerie-emerald: var(--ruby);
   --galerie-emerald-hover: var(--ruby-ink);
-  --g: #191a1f;
+  --g: #142b35;
   --a: var(--ruby);
   --b: #e4e7eb;
   --s: #f3f5f7;
@@ -34,7 +34,7 @@ body:has(main.salvie-storefront) .head .find {
 }
 body:has(main.salvie-storefront) .head .find:focus-within {
   border-color: var(--ruby);
-  box-shadow: 0 0 0 3px #cf002411;
+  box-shadow: 0 0 0 3px #087a6211;
 }
 header .head .find > button {
   align-self: stretch;
@@ -102,7 +102,7 @@ main .salvie-front[data-ruby="true"]:not(:has(.ruby-panels)) {
 }
 .ruby-list .category-shortcuts > a {
   flex: 1;
-  color: #191a1f;
+  color: #142b35;
   min-height: 40px;
   border-bottom: 1px solid #eff0f3;
 }
@@ -142,7 +142,7 @@ main .salvie-front[data-ruby="true"]:not(:has(.ruby-panels)) {
   border-radius: 13px;
   padding: 6%;
   min-height: 145px;
-  color: #191a1f;
+  color: #142b35;
 }
 .ruby-panels img {
   position: absolute;
@@ -287,7 +287,7 @@ main[data-home="true"] .cards .card .photo a {
   aspect-ratio: 1.38;
 }
 main[data-home="true"] .cards .card :is(.name, .row b) {
-  color: #191a1f;
+  color: #142b35;
 }
 main[data-home="true"] .cards .card .name {
   margin-top: 10px;
@@ -513,11 +513,11 @@ main.salvie-storefront .budget-picker button.green span {
 
 /* Ruby footer: keep the wood logo and contact controls on white. */
 footer.shop-footer {
-  background: var(--ruby, #cf0024);
+  background: var(--ruby, #087a62);
   color: white;
   border-top: 0;
   --galerie-emerald: #fff;
-  --galerie-emerald-hover: #fff0f2;
+  --galerie-emerald-hover: #eaf6f1;
 }
 footer.shop-footer .logo {
   background: white;
@@ -539,7 +539,7 @@ footer.shop-footer .legal small {
   color: white;
 }
 footer.shop-footer .legal {
-  background: var(--ruby-ink, #aa001e);
+  background: var(--ruby-ink, #075b4a);
   color: white;
   border: 0;
 }
@@ -548,7 +548,7 @@ body:has(main.salvie-storefront) footer.shop-footer .footlinks button.emerald-ac
   font-weight: 750;
 }
 footer.shop-footer .footlinks .shop-channels a {
-  color: #191a1f;
+  color: #142b35;
   border-color: white;
 }
 footer.shop-footer :is(a,button):hover {
@@ -744,7 +744,7 @@ main.salvie-storefront .product {
   border-bottom: 1px solid var(--product-line);
 }
 .product .price-line strong {
-  color: #191a1f;
+  color: #142b35;
   font-variant-numeric: tabular-nums;
   font-size: clamp(24px, 2.2vw, 32px);
 }
@@ -784,7 +784,7 @@ main.salvie-storefront .product {
 }
 .product .nm-delivery legend,
 .product .nm-delivery .delivery-costs strong {
-  color: #191a1f;
+  color: #142b35;
 }
 .product .nm-delivery legend svg {
   color: var(--ruby);
@@ -833,7 +833,7 @@ main.salvie-storefront .product {
   width: min(100%, 520px);
   padding: 20px clamp(14px, 4vw, 26px) calc(24px + env(safe-area-inset-bottom));
   overscroll-behavior: contain;
-  color: #191a1f;
+  color: #142b35;
   overflow-wrap: anywhere;
 }
 .bag-panel .line {
@@ -842,7 +842,7 @@ main.salvie-storefront .product {
 .bag-panel .line select,
 .bag-panel .checkout-form :is(input, textarea, select) {
   font-size: 16px;
-  color: #191a1f;
+  color: #142b35;
   min-width: 0;
 }
 .bag-panel .line select { text-overflow: ellipsis; }
@@ -892,14 +892,14 @@ main.salvie-storefront .product {
 }
 .bag-panel .galerie-added {
   background: #f5f6f8;
-  color: #191a1f;
+  color: #142b35;
 }
 .bag-panel .galerie-added svg { color: var(--ruby); }
 
 /* The consent prompt lives inside the ruby footer, on its own white surface. */
 body:has(main.salvie-storefront) .analytics-consent,
 body:has(main.salvie-storefront) .analytics-consent :is(p,button:not(.green)) {
-  color: #191a1f;
+  color: #142b35;
 }
 body:has(main.salvie-storefront) .analytics-consent button:not(.green) {
   border-color: #787e86;
@@ -1006,9 +1006,9 @@ header .catalog .sub-link:hover { color: var(--ruby-ink); }
 
 /* NovaMobil 2027 — premium editorial storefront */
 body:has(main.salvie-storefront) {
-  --ruby: #b71932;
-  --ruby-ink: #8e1026;
-  --ruby-soft: #fff2f4;
+  --ruby: #087a62;
+  --ruby-ink: #075b4a;
+  --ruby-soft: #eaf6f1;
   --g: #172b3d;
   --b: #e6e8ed;
   --s: #f8f8f9;
@@ -1032,7 +1032,7 @@ body:has(main.salvie-storefront) header.wrap .head .find {
 }
 body:has(main.salvie-storefront) header.wrap .head .find:focus-within {
   border-color: var(--ruby);
-  box-shadow: 0 0 0 4px #b7193212, 0 8px 24px #1b26340d;
+  box-shadow: 0 0 0 4px #087a6212, 0 8px 24px #1b26340d;
 }
 body:has(main.salvie-storefront) header .head .find > button {
   border-radius: 11px;
@@ -1053,7 +1053,7 @@ main.salvie-storefront .ruby-list {
   box-shadow: 0 12px 34px #1b263409;
 }
 main.salvie-storefront .ruby-trigger {
-  background: #b71932;
+  background: #087a62;
   min-height: 54px;
 }
 main.salvie-storefront .ruby-list .category-shortcuts > a {
@@ -1124,24 +1124,24 @@ main.salvie-storefront .cards .card .name { color: #182a3d; }
 main.salvie-storefront .cards .card .row button.green,
 main.salvie-storefront .product .buy,
 body:has(main.salvie-storefront) .bag-panel .bag-next {
-  background: #b71932;
+  background: #087a62;
   color: white;
   border-radius: 12px;
-  box-shadow: 0 7px 18px #b7193220;
+  box-shadow: 0 7px 18px #087a6220;
   transition: transform .2s, box-shadow .2s, background .2s;
 }
 @media (hover:hover) {
   main.salvie-storefront .cards .card .row button.green:hover,
   main.salvie-storefront .product .buy:hover,
   body:has(main.salvie-storefront) .bag-panel .bag-next:hover {
-    background: #941229;
+    background: #075b4a;
     transform: translateY(-2px);
-    box-shadow: 0 11px 25px #b7193233;
+    box-shadow: 0 11px 25px #087a6233;
   }
 }
 main.salvie-storefront #popular-rail .category-tile img { border-radius: 16px; }
 main.salvie-storefront .product .details { color: #202733; }
-body:has(main.salvie-storefront) footer.shop-footer { background: #a9152c; color: white; }
+body:has(main.salvie-storefront) footer.shop-footer { background: #102e50; color: white; }
 @media(max-width:760px) {
   body:has(main.salvie-storefront) header.wrap .head { padding-block: 9px; }
   main.salvie-storefront .cards .card { padding: 7px 7px 12px; border-radius: 13px; }
