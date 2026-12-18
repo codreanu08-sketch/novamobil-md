@@ -40,3 +40,15 @@ main[data-home="true"] .cards .card .name {font-size:14px;font-weight:750}
  main[data-home="true"] .nm-hyper-offer button {width:100%;padding:13px}
 }
 @media(prefers-reduced-motion:reduce){main[data-home="true"] .nm-hyper-circle{transition:none}}
+
+/* Screenshot QA: category grid already replaces the redundant horizontal catalog nav on mobile. */
+@media(max-width:740px) {
+ body:has(main[data-home="true"]) header.wrap .galerie-nav {
+   display:none;
+ }
+ body:has(main[data-home="true"]) header.wrap .head {
+   background:#fff;
+ }
+ main[data-home="true"] .nm-hyper-top {padding-top:10px}
+ main[data-home="true"] .nm-hyper-circles {row-gap:12px}
+}
