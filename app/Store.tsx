@@ -1,5 +1,6 @@
 "use client";
 import AnimatedLogo from "./AnimatedLogo";
+import { motion } from "motion/react";
 import {Plan, Finish, Contents} from "./ProductGuide";
 import ProductSpecs from "./ProductSpecs";
 import "./showcase.css";
@@ -1927,11 +1928,11 @@ export default function Store({
         </button>
       </main>
       <nav className="mobileNav" aria-label={t("Navigare principală|Основная навигация")}>
-        <button aria-current={home?"page":undefined} onClick={() => go(null)}>
+        <motion.button whileTap={{scale:0.94}} transition={{duration:0.15}} aria-current={home?"page":undefined} onClick={() => go(null)}>
           <Home />
           {t("Acasă|Главная")}
-        </button>
-        <button aria-current={panel==="menu"?"page":undefined} aria-controls="store-catalog" aria-expanded={panel === "menu"}
+        </motion.button>
+        <motion.button whileTap={{scale:0.94}} transition={{duration:0.15}} aria-current={panel==="menu"?"page":undefined} aria-controls="store-catalog" aria-expanded={panel === "menu"}
           onClick={() => {
             window.scrollTo(0, 0);
             show(panel === "menu" ? "" : "menu");
@@ -1939,13 +1940,13 @@ export default function Store({
         >
           <Menu />
           {t("Catalog|Каталог")}
-        </button>
+        </motion.button>
         {actions.map(([k, l, Icon, count]) => (
-          <button key={k} aria-current={panel===k?"page":undefined} onClick={() => show(k)}>
+          <motion.button key={k} whileTap={{scale:0.94}} transition={{duration:0.15}} aria-current={panel===k?"page":undefined} onClick={() => show(k)}>
             <Icon />
             {t(l)}
             {count > 0 && <em>{count}</em>}
-          </button>
+          </motion.button>
         ))}
       </nav>
       <footer className="shop-footer">
