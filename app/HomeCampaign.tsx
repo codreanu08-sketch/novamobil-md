@@ -1,4 +1,5 @@
 import { useState, useRef } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { shopPath } from "./paths";
 import styles from "./HomeCampaign.module.css";
@@ -56,6 +57,7 @@ export default function HomeCampaign({
   offline?: boolean;
   open: (id: number) => void;
 }) {
+  const reduceMotion = useReducedMotion();
   const [index, set] = useState(0),
     start = useRef<number | null>(null);
   const list = slides.flatMap((s) => {
@@ -79,7 +81,12 @@ export default function HomeCampaign({
         if (Math.abs(d) > 60) shift(Math.sign(d));
       }}
     >
-      <a
+      <AnimatePresence mode="wait" initial={false}>
+      <motion.a
+        initial={reduceMotion ? false : { opacity: 0, x: 22 }}
+        animate={{ opacity: 1, x: 0 }}
+        exit={reduceMotion ? undefined : { opacity: 0, x: -22 }}
+        transition={{ duration: reduceMotion ? 0 : 0.42, ease: [0.22, 1, 0.36, 1] }}
         className={styles.card}
         key={s[0]}
         href={offline ? "#" : shopPath(lang, "c", c)}
@@ -109,7 +116,8 @@ export default function HomeCampaign({
             <ChevronRight size={18} />
           </span>
         </div>
-      </a>
+      </motion.a>
+      </AnimatePresence>
       <div className={styles.nav}>
         <button aria-label={t("Anterior|Назад")} onClick={() => shift(-1)}>
           <ChevronLeft />

@@ -233,3 +233,6 @@
   .frame { border-radius: 16px; }
   .frame .copy span { margin-inline: auto; }
 }
+
+/* Motion.dev owns slide transitions; prevent competing keyframe animations. */
+.frame .card { animation: none; }
