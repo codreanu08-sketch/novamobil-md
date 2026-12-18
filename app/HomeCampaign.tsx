@@ -110,7 +110,7 @@ export default function HomeCampaign({
         </div>
         <div className={styles.copy} aria-live="polite">
           <div className={styles.label}>{t(s[2])}</div>
-          <h1>{t(s[3])}</h1>
+          <h1 style={{color:"inherit"}}>{t(s[3])}</h1>
           <span>
             {t("Vezi categoria|В каталог")}{" "}
             <ChevronRight size={18} />
