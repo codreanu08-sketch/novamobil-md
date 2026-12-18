@@ -191,3 +191,29 @@ body:has(main.salvie-storefront) .cards .card>.nm-card-purchase>b{color:#202A38}
  body:has(main.salvie-storefront) .cards .card>.nm-card-purchase>b{font-size:14px}
  body:has(main.salvie-storefront) .cards .card>.nm-card-purchase>.green{width:37px;min-width:37px;max-width:37px;height:40px}
 }
+
+/* iOS-native visual language, no phone frame or fake OS status bar. */
+@media(max-width:760px){
+ html{-webkit-text-size-adjust:100%}
+ body:has(main.salvie-storefront){background:#F2F1EE;color:#202A38;-webkit-tap-highlight-color:transparent}
+ body:has(main.salvie-storefront) header.wrap{background:#fff;border-bottom:1px solid #F0EFED}
+ body:has(main.salvie-storefront) header.wrap .head{background:#fff;padding-top:calc(8px + env(safe-area-inset-top,0px));padding-bottom:10px;gap:9px}
+ body:has(main.salvie-storefront) header.wrap .head .find{background:#F5F5F4;border:1px solid #EEEDEB;border-radius:13px;min-height:44px;box-shadow:none}
+ body:has(main.salvie-storefront) header.wrap .head .find input{background:transparent;color:#202A38}
+ body:has(main.salvie-storefront) main.salvie-storefront{background:#F2F1EE;padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
+ body:has(main.salvie-storefront) .mobileNav{position:fixed;left:0;right:0;bottom:0;z-index:45;display:flex;align-items:stretch;justify-content:space-around;min-height:calc(62px + env(safe-area-inset-bottom,0px));padding:5px max(6px,env(safe-area-inset-left,0px)) calc(5px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-right,0px));background:#FFFFFFF5;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid #E8E7E5;box-shadow:0 -3px 16px #202A3808}
+ body:has(main.salvie-storefront) .mobileNav>button{position:relative;flex:1;min-width:0;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;border-radius:11px;background:transparent;color:#8C929A;font-size:10px;line-height:1.2;font-weight:650;padding:5px 1px}
+ body:has(main.salvie-storefront) .mobileNav>button svg{width:22px;height:22px;stroke-width:1.9}
+ body:has(main.salvie-storefront) .mobileNav>button[aria-current="page"]{color:#D9550A;background:#FFF5EC}
+ body:has(main.salvie-storefront) .mobileNav>button:active{background:#F5F5F4;transform:scale(.97)}
+ body:has(main.salvie-storefront) .mobileNav>button em{position:absolute;top:0;left:calc(50% + 8px);background:#FF7A24;color:#202A38;border-radius:99px;min-width:16px;height:16px;font-size:10px;display:grid;place-items:center;font-style:normal}
+ body:has(main.salvie-storefront) .nm-mobile-purchase{bottom:calc(62px + env(safe-area-inset-bottom,0px));z-index:44;background:#FFFFFFF8;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+ body:has(main.salvie-storefront) :is(button,a,input,select,textarea){touch-action:manipulation}
+ body:has(main.salvie-storefront) :is(button,a):focus-visible{outline:2px solid #FF7A24;outline-offset:3px}
+ body:has(main.salvie-storefront) .cards .card{transition:none}
+ body:has(main.salvie-storefront) .cards .card>.photo .peek{display:none}
+ body:has(main.salvie-storefront) .cards .card>.photo>a{touch-action:manipulation}
+ body:has(main.salvie-storefront) .cards .card>.photo>a>img:first-child{transform:none!important}
+ body:has(main.salvie-storefront) .product .details{background:#fff;border-radius:16px;padding:16px;margin-top:6px}
+ body:has(main.salvie-storefront) .product .details>.green.buy{min-height:52px}
+}

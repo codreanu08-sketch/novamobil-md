@@ -1926,12 +1926,12 @@ export default function Store({
           <ArrowRight />
         </button>
       </main>
-      <div className="mobileNav">
-        <button onClick={() => go(null)}>
+      <nav className="mobileNav" aria-label={t("Navigare principală|Основная навигация")}>
+        <button aria-current={home?"page":undefined} onClick={() => go(null)}>
           <Home />
           {t("Acasă|Главная")}
         </button>
-        <button aria-controls="store-catalog" aria-expanded={panel === "menu"}
+        <button aria-current={panel==="menu"?"page":undefined} aria-controls="store-catalog" aria-expanded={panel === "menu"}
           onClick={() => {
             window.scrollTo(0, 0);
             show(panel === "menu" ? "" : "menu");
@@ -1941,13 +1941,13 @@ export default function Store({
           {t("Catalog|Каталог")}
         </button>
         {actions.map(([k, l, Icon, count]) => (
-          <button key={k} onClick={() => show(k)}>
+          <button key={k} aria-current={panel===k?"page":undefined} onClick={() => show(k)}>
             <Icon />
             {t(l)}
             {count > 0 && <em>{count}</em>}
           </button>
         ))}
-      </div>
+      </nav>
       <footer className="shop-footer">
         <div className="wrap row">
           {logo}
