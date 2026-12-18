@@ -155,3 +155,39 @@ body:has(main.salvie-storefront) .nm-mobile-purchase{display:none}
  body:has(main.salvie-storefront) .nm-mobile-purchase>button:disabled{background:#E7E9EC;color:#68717D}
 }
 @media(max-width:360px){body:has(main.salvie-storefront) .nm-mobile-purchase>button{min-width:118px;padding:10px 9px}}
+
+/* Furniture catalog visual reference: soft warm-gray canvas and clean white cards. */
+body:has(main.salvie-storefront){background:#F2F1EE}
+body:has(main.salvie-storefront) main.salvie-storefront{background:#F2F1EE}
+body:has(main.salvie-storefront) .cards{gap:16px}
+body:has(main.salvie-storefront) .cards .card{background:#fff;border:1px solid #ECEAE6;border-radius:15px;box-shadow:0 5px 19px #202A380A;overflow:hidden}
+body:has(main.salvie-storefront) .cards .card>.photo{background:#fff;aspect-ratio:1.12;margin:8px 8px 0}
+body:has(main.salvie-storefront) .cards .card>.photo>a>img:first-child{object-fit:contain}
+body:has(main.salvie-storefront) .cards .card>.name{font-weight:800;color:#202A38}
+body:has(main.salvie-storefront) .cards .card>.nm-card-info small{color:#91949A}
+body:has(main.salvie-storefront) .cards .card>.nm-card-purchase>b{color:#202A38}
+@media(max-width:760px){
+ body:has(main.salvie-storefront){background:#F2F1EE}
+ body:has(main.salvie-storefront) main.salvie-storefront{background:#F2F1EE}
+ body:has(main.salvie-storefront) .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding-inline:2px;align-items:stretch}
+ body:has(main.salvie-storefront) .cards .card{border:1px solid #F0EEEB;border-radius:12px;box-shadow:0 5px 17px #202A380C;padding-bottom:10px;gap:4px}
+ body:has(main.salvie-storefront) .cards .card>.photo{aspect-ratio:1.02;margin:7px 7px 5px;border-radius:9px;background:#fff}
+ body:has(main.salvie-storefront) .cards .card>.photo>a>img:first-child{object-fit:contain}
+ body:has(main.salvie-storefront) .cards .card>.name{font-size:13px;line-height:1.3;min-height:35px;padding-inline:11px;font-weight:800}
+ body:has(main.salvie-storefront) .cards .card>.nm-card-info{margin-inline:11px;font-size:10px;color:#9A9CA2;line-height:1.35}
+ body:has(main.salvie-storefront) .cards .card>.nm-card-info small{font-size:10px;color:#9A9CA2}
+ body:has(main.salvie-storefront) .cards .card>.nm-highlights{display:none}
+ body:has(main.salvie-storefront) .cards .card>.nm-card-purchase{margin:8px 11px 0;display:flex;flex-wrap:nowrap;align-items:center;gap:4px}
+ body:has(main.salvie-storefront) .cards .card>.nm-card-purchase>b{font-size:clamp(15px,4.2vw,20px);width:auto;min-width:0;flex:1;white-space:nowrap;letter-spacing:-.04em}
+ body:has(main.salvie-storefront) .cards .card>.nm-card-purchase>.green{width:42px;min-width:42px;max-width:42px;height:42px;min-height:42px;flex:none;padding:0;border-radius:10px;background:#FFF5EC;color:#D9550A;border:1px solid #FFE4D2}
+ body:has(main.salvie-storefront) .cards .card>.nm-card-purchase>.green .basket-caption{display:none}
+ body:has(main.salvie-storefront) .cards .card>.nm-card-purchase>.green svg{width:19px;height:19px}
+ body:has(main.salvie-storefront) .cards .card>.nm-price-before{margin:4px 11px 0;font-size:10px;gap:4px}
+ body:has(main.salvie-storefront) .cards .card>.stock{margin:2px 11px 0;font-size:10px}
+}
+@media(max-width:360px){
+ body:has(main.salvie-storefront) .cards{gap:9px}
+ body:has(main.salvie-storefront) .cards .card>.nm-card-purchase{margin-inline:8px}
+ body:has(main.salvie-storefront) .cards .card>.nm-card-purchase>b{font-size:14px}
+ body:has(main.salvie-storefront) .cards .card>.nm-card-purchase>.green{width:37px;min-width:37px;max-width:37px;height:40px}
+}
