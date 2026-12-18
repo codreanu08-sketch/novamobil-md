@@ -76,3 +76,41 @@ main[data-home="true"] .nm-hyper-circle img{mix-blend-mode:normal}
   main[data-home="true"] .nm-hyper-offer {background:#fff!important;border:1px solid #eceef1;border-left:4px solid #b71932;box-shadow:none}
   body:has(main[data-home="true"]) header.wrap .head .find{background:#fff!important}
 }
+
+/* QA hotfix: eliminate the actual grey pseudo-element behind mobile header. */
+body:has(main[data-home="true"]) header.wrap .head::before {
+ background:#fff!important;box-shadow:0 0 0 100vmax #fff!important;
+}
+body:has(main[data-home="true"]) .strip {
+ background:#fff!important;border-bottom-color:#edf0f2!important;
+}
+body:has(main[data-home="true"]) .strip .row {background:#fff!important}
+body:has(main[data-home="true"]) header.wrap .head,
+body:has(main[data-home="true"]) header.wrap .head>* {background-color:#fff}
+body:has(main[data-home="true"]) header.wrap .head .find,
+body:has(main[data-home="true"]) header.wrap .head .find>* {background-color:#fff!important}
+@media(max-width:740px) {
+ /* Non-scrollable category grid avoids Safari scroll restoration, thumb and clipping. */
+ main[data-home="true"] .nm-hyper-circles {
+   display:grid!important;
+   grid-template-columns:repeat(5,minmax(0,1fr))!important;
+   gap:14px 6px!important;
+   overflow:visible!important;
+   width:100%!important;
+   max-width:100%!important;
+   scroll-snap-type:none!important;
+   padding:0 0 12px!important;
+   transform:none!important;
+ }
+ main[data-home="true"] .nm-hyper-circles>a {
+   min-width:0!important;width:auto!important;flex:none!important;
+   font-size:clamp(10px,2.8vw,12px)!important;white-space:normal!important;
+   line-height:1.2;text-align:center;
+ }
+ main[data-home="true"] .nm-hyper-circle {
+   width:min(100%,64px)!important;max-width:64px!important;
+   aspect-ratio:1!important;margin-inline:auto;
+ }
+ main[data-home="true"] .nm-hyper-circle img {padding:4px!important}
+ main[data-home="true"] .nm-hyper-top {overflow:visible!important}
+}
