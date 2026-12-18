@@ -843,7 +843,7 @@ export default function Store({
                   width={160}
                   height={160}
                   src={
-                    !menu && categoryArt[c.id] && c.menuImage === "/" + c.id + ".webp"
+                    categoryArt[c.id] && c.menuImage === "/" + c.id + ".webp"
                       ? "/brand/categories/" + categoryArt[c.id] + ".webp"
                       : c.menuImage || all.find((a) => a.category === c.id)?.image
                   }
