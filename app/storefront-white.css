@@ -128,3 +128,8 @@ main.salvie-storefront .nm-product-utility>.tools{position:static;display:flex;g
  body:has(main.salvie-storefront[data-product=true]) .nm-mobile-purchase>.nm-mobile-purchase-price[data-extra=false]{display:none!important}
  body:has(main.salvie-storefront[data-product=true]) .nm-mobile-purchase>button.nm-ios-secondary:not(:disabled){background:#fff!important;border:1px solid #cbd3de!important;color:var(--market-ink)!important}
 }
+@media(max-width:760px){
+ body:has(main.salvie-storefront[data-product=true]) .product .details>.buy{display:none!important}
+ main.salvie-storefront[data-home=true] :is(.nm-home-lead,#results,.cards){padding-inline:14px}
+ main.salvie-storefront[data-home=true] #results{margin-top:13px!important}
+}
