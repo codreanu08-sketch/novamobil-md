@@ -1,4 +1,5 @@
 import "../style.css";
+import StorefrontAnime from "../StorefrontAnime";
 export default async function Layout({
   children,
   params,
@@ -8,7 +9,7 @@ export default async function Layout({
 }) {
   return (
     <html lang={(await params).lang}>
-      <body>{children}</body>
+      <body><StorefrontAnime />{children}</body>
     </html>
   );
 }

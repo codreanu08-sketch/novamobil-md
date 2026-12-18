@@ -1,1 +1,35 @@
-{"name":"nova","private":true,"scripts":{"dev":"next dev","build":"next build --webpack","start":"next start"},"dependencies":{"@fontsource-variable/inter":"^5.3.2","@fontsource-variable/manrope":"^5.3.2","@supabase/supabase-js":"^2.120.0","@tailwindcss/postcss":"^4.3.5","@types/node":"^26.6.12","@types/react":"^19.3.4","@types/react-dom":"^19.3.0","fast-xml-parser":"^5.12.1","lucide-react":"^1.92.0","next":"^16.5.1","papaparse":"^5.7.2","pdf-lib":"^1.17.1","react":"^19.3.1","react-dom":"^19.3.1","read-excel-file":"^6.0.1","tailwindcss":"^4.3.5","typescript":"^5.9.3","zod":"^4.6.7"},"devDependencies":{"@types/papaparse":"^5.5.3","esbuild":"^0.28.2","prettier":"^3.10.3"}}
+{
+  "name": "nova",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build --webpack",
+    "start": "next start"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.2",
+    "@fontsource-variable/manrope": "^5.3.2",
+    "@supabase/supabase-js": "^2.120.0",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "fast-xml-parser": "^5.12.1",
+    "lucide-react": "^1.92.0",
+    "next": "^16.5.1",
+    "papaparse": "^5.7.2",
+    "pdf-lib": "^1.17.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "read-excel-file": "^6.0.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3",
+    "zod": "^4.6.7",
+    "animejs": "^4.2.2"
+  },
+  "devDependencies": {
+    "@types/papaparse": "^5.5.3",
+    "esbuild": "^0.28.2",
+    "prettier": "^3.10.3"
+  }
+}
