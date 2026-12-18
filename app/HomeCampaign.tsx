@@ -21,25 +21,25 @@ export default function HomeCampaign({cats,lang,offline,open}:{cats:Category[];l
  const active=index%items.length, {s,c}=items[active],ru=lang==="ru";
  const shift=(n:number)=>setIndex((active+n+items.length)%items.length);
  return <section className={styles.frame+" ruby-campaign"} aria-label={ru?"Коллекции NovaMobil":"Colecțiile NovaMobil"} onTouchStart={e=>{touch.current=e.touches[0].clientX}} onTouchEnd={e=>{if(touch.current===null)return;const d=touch.current-e.changedTouches[0].clientX;touch.current=null;if(Math.abs(d)>65)shift(Math.sign(d))}}>
-   <div className={styles.editorial}>
-     <div className={styles.copy}>
-       <span className={styles.eyebrow}><i/> {s.eyebrow}</span>
+   <div className={styles.editorial+" nm-campaign-layout"}>
+     <div className={styles.copy+" nm-campaign-copy"}>
+       <span className={styles.eyebrow+" nm-campaign-eyebrow"}><i/> {s.eyebrow}</span>
        <AnimatePresence mode="wait" initial={false}>
         <motion.div key={s.key} initial={reduce?false:{opacity:0,y:18}} animate={{opacity:1,y:0}} exit={reduce?undefined:{opacity:0,y:-12}} transition={{duration:reduce?0:.35}}>
           <h1>{ru?s.ru:s.title}</h1><p>{ru?s.ruDesc:s.desc}</p>
-          <a className={styles.cta} href={offline?"#":shopPath(lang,"c",c)} onClick={e=>{if(offline){e.preventDefault();open(c.id)}}}>{ru?"Открыть коллекцию":"Descoperă colecția"} <ArrowUpRight size={18}/></a>
+          <a className={styles.cta+" nm-campaign-cta"} href={offline?"#":shopPath(lang,"c",c)} onClick={e=>{if(offline){e.preventDefault();open(c.id)}}}>{ru?"Открыть коллекцию":"Descoperă colecția"} <ArrowUpRight size={18}/></a>
         </motion.div>
        </AnimatePresence>
-       <div className={styles.bottom}><span>0{active+1} <b>/</b> 0{items.length}</span><span>{ru?"МЕБЕЛЬ ДЛЯ ЖИЗНИ":"MOBILĂ PENTRU VIAȚĂ"}</span></div>
+       <div className={styles.bottom+" nm-campaign-bottom"}><span>0{active+1} <b>/</b> 0{items.length}</span><span>{ru?"МЕБЕЛЬ ДЛЯ ЖИЗНИ":"MOBILĂ PENTRU VIAȚĂ"}</span></div>
      </div>
-     <div className={styles.visual}>
+     <div className={styles.visual+" nm-campaign-visual"}>
        <AnimatePresence mode="wait" initial={false}>
-         <motion.a key={s.key} className={styles.photo} href={offline?"#":shopPath(lang,"c",c)} onClick={e=>{if(offline){e.preventDefault();open(c.id)}}} initial={reduce?false:{opacity:.65,scale:1.025}} animate={{opacity:1,scale:1}} exit={reduce?undefined:{opacity:.7}} transition={{duration:reduce?0:.5}}>
+         <motion.a key={s.key} className={styles.photo+" nm-campaign-image"} href={offline?"#":shopPath(lang,"c",c)} onClick={e=>{if(offline){e.preventDefault();open(c.id)}}} initial={reduce?false:{opacity:.65,scale:1.025}} animate={{opacity:1,scale:1}} exit={reduce?undefined:{opacity:.7}} transition={{duration:reduce?0:.5}}>
            <img src={"/brand/campaign/"+s.key+".webp"} alt={ru?s.ru:s.title} fetchPriority={active===0?"high":"auto"}/>
-           <span className={styles.photoLabel}>{ru?"КОЛЛЕКЦИЯ":"COLECȚIA"} 0{active+1} <ArrowUpRight size={17}/></span>
+           <span className={styles.photoLabel+" nm-campaign-photo-label"}>{ru?"КОЛЛЕКЦИЯ":"COLECȚIA"} 0{active+1} <ArrowUpRight size={17}/></span>
          </motion.a>
        </AnimatePresence>
-       <div className={styles.controls}><button aria-label={ru?"Предыдущая":"Anterior"} onClick={()=>shift(-1)}><ChevronLeft size={19}/></button><span>{String(active+1).padStart(2,"0")} — {String(items.length).padStart(2,"0")}</span><button aria-label={ru?"Следующая":"Următoarea"} onClick={()=>shift(1)}><ChevronRight size={19}/></button></div>
+       <div className={styles.controls+" nm-campaign-controls"}><button aria-label={ru?"Предыдущая":"Anterior"} onClick={()=>shift(-1)}><ChevronLeft size={19}/></button><span>{String(active+1).padStart(2,"0")} — {String(items.length).padStart(2,"0")}</span><button aria-label={ru?"Следующая":"Următoarea"} onClick={()=>shift(1)}><ChevronRight size={19}/></button></div>
      </div>
    </div>
  </section>;
