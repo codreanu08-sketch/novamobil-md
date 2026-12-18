@@ -136,6 +136,7 @@ export default function Store({
   const nav = useRef<HTMLElement>(null);
   const confirmationTimeout = useRef<number | undefined>(undefined);
   const [navHover, setNavHover] = state<number>();
+  const [megaCategory, setMegaCategory] = state<number | null>(null);
   const [navFocus, setNavFocus] = state<number>();
   const [detailPreview, setDetailPreview] = state<string | null>(null);
   const [added, setAdded] = state<{ key: number; item: number } | null>(null);
@@ -1143,7 +1144,42 @@ export default function Store({
                 <X />
               </button>
             </div>
-            {categories(true)}
+            <div className="nm-mega-desktop">
+              <div className="nm-mega-sidebar" aria-label={t("Categorii principale|Основные категории")}>
+                {cats.filter(c=>offline||all.some(a=>a.category===c.id)).map(c=>(
+                  <button type="button" key={c.id}
+                    className={"nm-mega-choice"+((megaCategory??cats.find(x=>all.some(a=>a.category===x.id))?.id)===c.id?" active":"")}
+                    onMouseEnter={()=>setMegaCategory(c.id)}
+                    onFocus={()=>setMegaCategory(c.id)}
+                    onClick={()=>setMegaCategory(c.id)}>
+                    <img src={categoryArt[c.id]&&c.menuImage==="/"+c.id+".webp"?"/brand/categories/"+categoryArt[c.id]+".webp":c.menuImage||all.find(a=>a.category===c.id)?.image} alt="" width={44} height={44}/>
+                    <span>{t(c.title)}</span><ChevronRight size={16}/>
+                  </button>
+                ))}
+              </div>
+              <div className="nm-mega-content">
+                {cats.filter(c=>offline||all.some(a=>a.category===c.id)).filter(c=>c.id===(megaCategory??cats.find(x=>all.some(a=>a.category===x.id))?.id)).map(c=>(
+                  <div key={c.id} className="nm-mega-detail">
+                    <div className="nm-mega-detail-heading">
+                      <div><small>{t("Explorează colecția|Исследуйте коллекцию")}</small><h3>{t(c.title)}</h3></div>
+                      <a href={offline?"#":shopPath(lang,"c",c)} onClick={e=>{if(offline){e.preventDefault();list(all.filter(a=>a.category===c.id).map(a=>a.id))}}}>{t("Vezi toate|Смотреть все")} <ArrowRight size={17}/></a>
+                    </div>
+                    <div className="nm-mega-subgrid">
+                      {subs.filter(sub=>sub.category===c.id&&all.some(a=>a.category===c.id&&a.subcategory===sub.id)).map(sub=>(
+                        <button key={sub.id} onClick={()=>list(all.filter(a=>a.category===c.id&&a.subcategory===sub.id).map(a=>a.id))}>
+                          <span>{t(sub.title)}</span><ArrowRight size={15}/>
+                        </button>
+                      ))}
+                    </div>
+                    <div className="nm-mega-visual">
+                      <img src={categoryArt[c.id]&&c.menuImage==="/"+c.id+".webp"?"/brand/categories/"+categoryArt[c.id]+".webp":c.menuImage||all.find(a=>a.category===c.id)?.image} alt="" loading="lazy"/>
+                      <div><strong>{t("Găsește mobilierul potrivit|Найдите подходящую мебель")}</strong><span>{t("Modele, dimensiuni și prețuri într-un singur loc.|Модели, размеры и цены в одном месте.")}</span></div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="nm-mega-mobile">{categories(true)}</div>
             <div className="links picks">
               <strong>{t("Recomandate|Рекомендуем")}</strong>
               {[0, 1, 3]
