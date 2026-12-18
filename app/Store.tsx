@@ -10,6 +10,7 @@ import CartLines from "./CartLines";
 import {facetCounts} from "./lib/facetCounts";
 const categoryArt = ["canapele","paturi","saltele","dulapuri","dormitoare","mese","scaune","living","copii","oficiu"];
 import HomeCampaign from "./HomeCampaign";
+import HomeCategoryRail from "./HomeCategoryRail";
 import Journal,{Routes,StoryLinks} from "./Journal";
 import {blogPath,cityPath} from "./lib/journal";
 import {productSeo} from "./lib/seo";
@@ -1406,17 +1407,7 @@ export default function Store({
           <>
             {!current && (
               <>
-                <section className="nm-hyper-top" aria-label={t("Explorează mobilierul|Выберите мебель")}>
-                  <div className="nm-hyper-top-head"><span>{t("Descoperă colecțiile|Откройте коллекции")}</span><strong>{t("Mobilier pentru fiecare cameră|Мебель для каждой комнаты")}</strong></div>
-                  <div className="nm-hyper-circles">
-                    {cats.filter(c=>all.some(a=>a.category===c.id)).slice(0,10).map(c=>(
-                      <a key={c.id} href={offline?"#":shopPath(lang,"c",c)} onClick={e=>{if(offline){e.preventDefault();list(all.filter(a=>a.category===c.id).map(a=>a.id));}}}>
-                        <span className="nm-hyper-circle"><img src={"/brand/categories/"+(categoryArt[c.id]||"living")+".webp"} alt="" loading="lazy"/></span>
-                        <span>{t(c.title)}</span>
-                      </a>
-                    ))}
-                  </div>
-                </section>
+                <HomeCategoryRail cats={cats.filter(c=>all.some(a=>a.category===c.id))} lang={lang} offline={offline} open={id=>list(all.filter(a=>a.category===id).map(a=>a.id))}/>
                 <div className="salvie-front" data-ruby={ruby} data-featured={false}>
                 {ruby && <nav className="ruby-list" aria-label={t("Catalog de mobilier|Каталог мебели")}>
                   <button className="ruby-trigger" aria-controls="store-catalog" aria-expanded={panel==="menu"} onClick={e=>{
