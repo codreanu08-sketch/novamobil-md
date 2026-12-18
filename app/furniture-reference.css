@@ -139,3 +139,12 @@ body:has(main.salvie-storefront) :is(button,a,input,select):focus-visible{outlin
  }
  body:has(main.salvie-storefront[data-catalog=true]) .salvie-storefront .cards>.card{min-width:0;max-width:100%}
 }
+/* Old carousel rules treated the last child as absolute pagination.
+   The Motion carousel uses that child for the whole layout instead. */
+main.salvie-storefront[data-home=true] .nm-home-lead>.salvie-front{display:block;grid-template-columns:none}
+main.salvie-storefront[data-home=true] .ruby-campaign>.nm-campaign-layout{
+ position:relative;inset:auto;width:100%;margin:0;transform:none;background:transparent;
+}
+@media(min-width:761px){
+ main.salvie-storefront[data-home=true] .ruby-campaign>.nm-campaign-layout{min-height:400px}
+}
