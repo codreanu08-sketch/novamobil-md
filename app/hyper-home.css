@@ -36,3 +36,21 @@ main[data-home="true"] .service-strip {border-radius:10px}
 @media(max-width:900px){main[data-home="true"] .nm-hyper-circles{display:flex;gap:15px}main[data-home="true"] .nm-hyper-circles>a{flex:0 0 76px;font-size:11px}main[data-home="true"] .nm-hyper-circle{width:76px}}
 @media(max-width:600px){main[data-home="true"] .nm-hyper-top{padding:13px 0 7px}main[data-home="true"] .nm-hyper-top-head{margin-bottom:12px}main[data-home="true"] .nm-hyper-top-head>strong{display:none}main[data-home="true"] .nm-hyper-circles{gap:12px;padding-bottom:9px}main[data-home="true"] .nm-hyper-circles>a{flex-basis:68px}main[data-home="true"] .nm-hyper-circle{width:68px}main[data-home="true"] .nm-hyper-offer{padding:19px;margin:14px 0 26px;align-items:stretch;flex-direction:column;gap:14px}main[data-home="true"] .nm-hyper-offer button{width:100%;padding:13px}main[data-home="true"] .ruby-campaign{border-radius:9px!important}}
 @media(prefers-reduced-motion:reduce){main[data-home="true"] .nm-hyper-circle,main[data-home="true"] .nm-hyper-circle img,main[data-home="true"] .nm-hyper-offer button{transition:none!important}}
+
+/* iPhone-first: make the editorial hero visually distinct instead of the old stacked card. */
+@media(max-width:740px){
+ main[data-home="true"] .ruby-campaign{background:#172b3d!important;border:0!important;color:white!important;box-shadow:0 16px 36px #172b3d24!important}
+ main[data-home="true"] .ruby-campaign a{display:flex;flex-direction:column!important;background:#172b3d!important;color:white!important}
+ main[data-home="true"] .ruby-campaign a>div:first-child{order:1}
+ main[data-home="true"] .ruby-campaign a>div:nth-child(2){order:2;padding:22px 20px 18px!important;text-align:left!important}
+ main[data-home="true"] .ruby-campaign a h1{font-size:clamp(29px,8.3vw,42px)!important;line-height:1.08!important;min-height:0!important;display:block!important;color:white!important;text-align:left!important;margin:10px 0 17px!important;letter-spacing:-.055em}
+ main[data-home="true"] .ruby-campaign a span{margin-inline:0!important;border-radius:999px!important;background:#b71932!important;width:max-content!important;max-width:100%;min-height:45px!important;padding:0 20px!important;color:white!important}
+ main[data-home="true"] .ruby-campaign a>div:nth-child(2)>div{justify-content:flex-start!important;color:#ffb6c2!important}
+ main[data-home="true"] .ruby-campaign a>div:first-child{aspect-ratio:1.55!important}
+ main[data-home="true"] .ruby-campaign .nm-hyper-circle{background:#fff}
+ main[data-home="true"] .ruby-campaign button{color:white!important}
+ main[data-home="true"] .ruby-campaign button i{background:#d6dce4!important}
+ main[data-home="true"] .ruby-campaign button[aria-pressed="true"] i{background:#ff5570!important}
+ main[data-home="true"] .nm-hyper-circles{scroll-snap-type:x proximity;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+ main[data-home="true"] .nm-hyper-circles>a{scroll-snap-align:start}
+}
