@@ -20,6 +20,7 @@ export default function ProductGallery({
   ru,
   hidden = false,
   controls,
+  indicators = false,
 }: {
   product: (typeof items)[number];
   index: number;
@@ -29,6 +30,7 @@ export default function ProductGallery({
   ru: boolean;
   hidden?: boolean;
   controls?: ReactNode;
+  indicators?: boolean;
 }) {
   const slides = frames(product),
     length = slides.length;
@@ -39,6 +41,7 @@ export default function ProductGallery({
   const touch = useRef<[number, number] | null>(null);
   const skip = useRef(false);
   const strip = useRef<HTMLDivElement>(null);
+  const lastFrame = useRef(current.src);
   const title =
     product.title.split("|")[ru ? 1 : 0] || product.title.split("|")[0];
   const label = (m: Media) =>
@@ -58,6 +61,19 @@ export default function ProductGallery({
     setZoom(false);
     select((i + length) % length);
   }
+  useEffect(() => {
+    if (lastFrame.current === current.src) return;
+    lastFrame.current = current.src;
+    if (!indicators || hidden || current.kind !== "photo" ||
+        !window.matchMedia("(max-width:760px) and (prefers-reduced-motion:no-preference)").matches) return;
+    const photo = stage.current?.querySelector<HTMLImageElement>("img.galerie-detail-photo");
+    if (!photo) return;
+    let stopped = false;
+    void import("animejs").then(({ animate }) => {
+      if (!stopped && photo.isConnected) animate(photo, { opacity: [0.78, 1], duration: 180, ease: "out(2)" });
+    }).catch(() => {});
+    return () => { stopped = true; };
+  }, [current.src, current.kind, indicators, hidden]);
   useEffect(() => {
     const row = strip.current;
     const btn = row?.children[index] as HTMLElement;
@@ -193,6 +209,13 @@ export default function ProductGallery({
           ))}
         {controls}
       </div>
+      {indicators&&length>1&&<div className="nm-ref-pager" data-many={length>7} aria-label={ru?"Фото товара":"Galerie de produs"}>
+        {length<=7?slides.map((m,i)=><button type="button" key={m.src} aria-label={label(m)+" "+(i+1)} aria-pressed={i===index} onClick={()=>pick(i)}><i/></button>):<>
+          <button type="button" aria-label={ru?"Предыдущее":"Imaginea anterioară"} onClick={()=>pick(index-1)}><ChevronLeft size={16}/></button>
+          <span aria-live="polite">{index+1} / {length}</span>
+          <button type="button" aria-label={ru?"Следующее":"Imaginea următoare"} onClick={()=>pick(index+1)}><ChevronRight size={16}/></button>
+        </>}
+      </div>}
       <div className="media-caption" aria-live="polite">
         <span>
           {index + 1} / {length}
