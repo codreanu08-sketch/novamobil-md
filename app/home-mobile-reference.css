@@ -183,3 +183,22 @@
   grid-column:4!important;grid-row:1!important;grid-area:auto!important;z-index:3!important;
  }
 }
+
+/* Correct real iPhone screenshot: fixed visual order, regardless of older grid placement rules. */
+@media(max-width:760px){
+ body:has(main.salvie-storefront[data-mobile-reference=true]) header.wrap .head>.nm-app-menu{
+  position:absolute!important;left:max(12px,env(safe-area-inset-left,0px))!important;
+  right:auto!important;top:50%!important;transform:translateY(-50%)!important;
+  width:44px!important;height:44px!important;grid-area:auto!important;
+ }
+ body:has(main.salvie-storefront[data-mobile-reference=true]) header.wrap .head>.nm-mh-search{
+  position:absolute!important;left:auto!important;right:calc(max(12px,env(safe-area-inset-right,0px)) + 48px)!important;
+  top:50%!important;transform:translateY(-50%)!important;width:44px!important;height:44px!important;
+  grid-area:auto!important;
+ }
+ body:has(main.salvie-storefront[data-mobile-reference=true]) header.wrap .head>.nm-mh-bag{
+  position:absolute!important;left:auto!important;right:max(12px,env(safe-area-inset-right,0px))!important;
+  top:50%!important;transform:translateY(-50%)!important;width:44px!important;height:44px!important;
+  grid-area:auto!important;
+ }
+}
