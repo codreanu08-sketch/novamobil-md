@@ -76,7 +76,7 @@ body:has(main.salvie-storefront) .shop-footer .footlinks :is(a,button):hover{
  color:#ff4d1f!important;
 }
 body:has(main.salvie-storefront) .shop-footer .legal{margin-top:0!important}
-body:has(main.salvie-storefront) :is(.nm-guide-links a,.nm-guide a,.nm-more,.nm-journal a){
+body:has(main.salvie-storefront) :is(.nm-reading h2 a,.nm-reading .nm-story-link,.nm-guide-links a,.nm-guide a,.nm-more,.nm-journal a){
  color:#ff4d1f!important;
 }
 @media(max-width:760px){
