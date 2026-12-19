@@ -12,6 +12,7 @@
  }
  body:has(main.salvie-storefront[data-mobile-reference=true]) header.wrap .head::before{display:none}
  body:has(main.salvie-storefront[data-mobile-reference=true]) header.wrap .head>.logo{display:none!important}
+ body:has(main.salvie-storefront[data-mobile-reference=true]) header.wrap .head>.nm-animated-logo{display:none!important}
  body:has(main.salvie-storefront[data-mobile-reference=true]) header.wrap .head>.nm-app-menu{
   grid-area:1/1;justify-self:start;color:#151515;background:white;border:0;
  }
