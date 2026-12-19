@@ -186,3 +186,22 @@ header.wrap .head>.nm-desktop-brand{display:contents}
   margin-top:0!important;position:relative!important;
  }
 }
+
+/* Match catalog logo to 184px homepage branding, centered on viewport. */
+@media(max-width:760px){
+ body:has(main.salvie-storefront[data-catalog=true]) header.wrap .head{
+  grid-template-rows:82px auto!important;
+ }
+ body:has(main.salvie-storefront[data-catalog=true]) header.wrap .head>.nm-animated-logo{
+  left:50%!important;top:7px!important;transform:translateX(-50%)!important;
+  width:184px!important;max-width:48vw!important;height:72px!important;
+  margin:0!important;justify-content:center!important;grid-area:auto!important;
+ }
+ body:has(main.salvie-storefront[data-catalog=true]) header.wrap .head>.nm-animated-logo .nm-logo-transparent{
+  width:184px!important;max-width:100%!important;height:72px!important;object-fit:contain!important;
+ }
+ body:has(main.salvie-storefront[data-catalog=true]) header.wrap .head>.nm-app-menu,
+ body:has(main.salvie-storefront[data-catalog=true]) header.wrap .head>.nm-catalog-mobile-bag{
+  top:19px!important;
+ }
+}
