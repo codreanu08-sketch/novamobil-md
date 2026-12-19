@@ -109,11 +109,6 @@
 @media(max-width:760px){
  body:has(main.salvie-storefront[data-mobile-reference=true]){background:#fff!important;color:#111318}
  body:has(main.salvie-storefront[data-mobile-reference=true]) header.wrap{background:#fff!important}
- body:has(main.salvie-storefront[data-mobile-reference=true]) header.wrap .nm-mh-mark{
-  font-size:0!important;letter-spacing:0!important;display:flex!important;align-items:center;justify-content:center;
-  width:clamp(112px,37vw,165px);height:54px;min-height:54px;
-  background:transparent!important;
- }
  body:has(main.salvie-storefront[data-mobile-reference=true]) .nm-mh-header-button,
  body:has(main.salvie-storefront[data-mobile-reference=true]) .nm-app-menu{color:#111318!important}
  body:has(main.salvie-storefront[data-mobile-reference=true]) .nm-mh-hero{
