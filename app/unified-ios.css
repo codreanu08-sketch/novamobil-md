@@ -153,3 +153,17 @@ header.wrap .head>.nm-desktop-brand{display:contents}
   grid-column:1/-1!important;grid-row:2!important;position:relative!important;
  }
 }
+
+@media(min-width:761px){header.wrap .nm-catalog-mobile-bag{display:none!important}}
+@media(max-width:760px){
+ body:has(main.salvie-storefront[data-catalog=true]) header.wrap .head>.nm-catalog-mobile-bag{
+  display:grid!important;place-items:center!important;position:absolute!important;
+  top:9px!important;right:0!important;left:auto!important;width:44px!important;height:44px!important;
+  border:0!important;border-radius:50%!important;background:#fff!important;color:#111318!important;
+  z-index:3!important;
+ }
+ header.wrap .nm-catalog-mobile-bag>span{
+  position:absolute;top:0;right:0;min-width:17px;padding:1px 4px;
+  border-radius:20px;background:#111;color:#fff;font-size:10px;
+ }
+}
