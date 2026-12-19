@@ -19,6 +19,7 @@ export default function StorefrontAnime() {
       const targets = [
         ".ruby-campaign",
         ".nm-index-header",
+        ".nm-mobile-home [data-mh-reveal]",
         ".salvie-featured-card",
         "#popular-rail .category-entry",
         ".salvie-storefront .cards .card",

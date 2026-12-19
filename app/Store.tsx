@@ -1,6 +1,7 @@
 "use client";
 import AnimatedLogo from "./AnimatedLogo";
 import { motion, useReducedMotion } from "motion/react";
+import { flushSync } from "react-dom";
 import {Plan, Finish, Contents} from "./ProductGuide";
 import ProductSpecs from "./ProductSpecs";
 import "./showcase.css";
@@ -12,6 +13,8 @@ import "./furniture-reference.css";
 import "./storefront-white.css";
 import "./storefront-app.css";
 import "./product-mobile-reference.css";
+import "./home-mobile-reference.css";
+import MobileReferenceHome from "./MobileReferenceHome";
 import { Sofa, BedDouble, Layers, DoorOpen, House, Table, Armchair, Tv, Baby, LampDesk, LayoutGrid } from "lucide-react";
 import CartLines from "./CartLines";
 import {facetCounts} from "./lib/facetCounts";
@@ -970,6 +973,18 @@ export default function Store({
   const bagSubtotal = panel === "bag" ? bag.reduce((sum,line)=>sum + price(get(line.id))*line.n, 0) : 0;
   const home = !catalog && !current && !filter.length && !company && !reading && !p;
   const shopCatalog = catalog && !p;
+  const mobileHero = hero || all[0];
+  const mobileReference = home && !offline && !!mobileHero;
+  const mobileCard = (p: P) => ({ id:p.id,title:t(p.title),image:p.image,category:p.category,href:link(p.id),amount:money(price(p)) });
+  const mobilePicks = mobileReference
+    ? all.filter(p=>p.id!==mobileHero.id&&p.stockCount!==0).sort((a,b)=>Number([1,5].includes(b.id))-Number([1,5].includes(a.id))).slice(0,6).map(mobileCard)
+    : [];
+  const searchInput = useRef<HTMLInputElement>(null);
+  function toggleMobileSearch() {
+    if (panel === "find") { searchInput.current?.blur(); clear(); return; }
+    flushSync(()=>show("find"));
+    searchInput.current?.focus();
+  }
   const catalogLink = offline ? "#results" : catalogPath(lang);
   const openAll = (event: React.MouseEvent<HTMLAnchorElement>) => {
     if(!offline)return;
@@ -1042,15 +1057,24 @@ export default function Store({
           </button>
         </div>
       </div>
-      <header className="wrap" data-ruby={ruby && !offers.length}>
+      <header className="wrap" data-ruby={ruby && !offers.length} data-mobile-search={panel==="find"}>
         <div className="head">
           {logo}
+          {mobileReference&&<>
+            <a className="nm-mh-mark" href={link(null)}>NOVAMOBIL</a>
+            <button type="button" className="nm-mh-header-button nm-mh-search" aria-label={panel==="find"?t("Închide căutarea|Закрыть поиск"):t("Caută|Найти")} aria-controls="store-search" aria-expanded={panel==="find"} onClick={toggleMobileSearch}>
+              {panel==="find"?<X size={19}/>:<Search size={19}/>}
+            </button>
+            <button type="button" className="nm-mh-header-button nm-mh-bag" aria-label={t("Coș|Корзина")+(actions[2][3]?" "+actions[2][3]:"")} onClick={()=>show("bag")}>
+              <ShoppingBag size={19}/>{!!actions[2][3]&&<span>{actions[2][3]}</span>}
+            </button>
+          </>}
           <button type="button" className="nm-app-menu" aria-label={t("Meniu categorii|Меню категорий")}
             aria-controls="store-catalog" aria-expanded={panel==="menu"} onClick={()=>{window.scrollTo(0,0);show(panel==="menu"?"":"menu");}}>
             <Menu size={21} aria-hidden="true"/>
           </button>
           <form
-            className="find"
+            className="find" id="store-search"
             onSubmit={(e) => {
               e.preventDefault();
               if (matches.length) {list(matches.map((a) => a.id));setRanked(true);order("relevance");}
@@ -1059,6 +1083,7 @@ export default function Store({
           >
             <input
               type="search"
+              ref={searchInput}
               aria-label={t("Caută produse, culori sau dimensiuni|Поиск по названию, цвету или размеру")}
               placeholder={t("Mobilă, culori, dimensiuni…|Мебель, цвет, размер…")}
               enterKeyHint="search"
@@ -1214,6 +1239,12 @@ export default function Store({
               </div>
             </div>
             <div className="nm-mega-mobile">{categories(true)}</div>
+            {mobileReference&&<nav className="nm-mh-menu-links" aria-label={t("Scurtături|Быстрые ссылки")}>
+              <a href={catalogLink}>{t("Tot catalogul|Весь каталог")}</a>
+              <button onClick={()=>show("fav")}>{t("Favorite|Избранное")}</button>
+              <button onClick={()=>show("cmp")}>{t("Compară|Сравнить")}</button>
+              <button onClick={()=>go(id,ru?"ro":"ru")}>{ru?"Română":"Русский"}</button>
+            </nav>}
             <div className="links picks">
               <strong>{t("Recomandate|Рекомендуем")}</strong>
               {[0, 1, 3]
@@ -1257,11 +1288,16 @@ export default function Store({
         )}
       </header>
       <main
-        className="wrap salvie-storefront" data-home={home} data-catalog={(!!current||shopCatalog)&&!p} data-catalog-index={shopCatalog} data-product={!!p}
+        className="wrap salvie-storefront" data-mobile-reference={mobileReference} data-home={home} data-catalog={(!!current||shopCatalog)&&!p} data-catalog-index={shopCatalog} data-product={!!p}
         onClick={() => {
           if (["menu", "find"].includes(panel)) clear();
         }}
       >
+        {mobileReference&&<MobileReferenceHome
+          lang={ru?"ru":"ro"} featured={mobileCard(mobileHero)} products={mobilePicks} categories={cats}
+          catalogUrl={catalogLink} demo={previewOnly?demo:undefined} onContact={()=>show("contact")} onFavorites={()=>show("fav")}
+          onLanguage={()=>go(id,ru?"ro":"ru")}
+        />}
         {reading?<Journal lang={lang} story={reading.story} zone={reading.zone} cats={cats.filter(c=>all.some(p=>p.category===c.id))}/>:company?<><Company section={company} lang={lang} contact={contact} preview={previewOnly}/>{company==="delivery"&&<Routes lang={lang} zones={data.deliveryZones}/>}</>:p ? (
           <>
             <div className="product-path">
