@@ -1060,7 +1060,7 @@ export default function Store({
       </div>
       <header className="wrap" data-ruby={ruby && !offers.length} data-mobile-search={panel==="find"}>
         <div className="head">
-          {mobileReference?<div className="nm-desktop-brand">{logo}</div>:logo}
+          {!mobileReference&&logo}
           {mobileReference&&<>
             <a className="nm-mh-mark" href={link(null)} aria-label="NovaMobil.md"><img src="/brand/nova.svg" width={150} height={56} alt="NovaMobil.md" /></a>
             <button type="button" className="nm-mh-header-button nm-mh-search" aria-label={panel==="find"?t("Închide căutarea|Закрыть поиск"):t("Caută|Найти")} aria-controls="store-search" aria-expanded={panel==="find"} onClick={toggleMobileSearch}>
