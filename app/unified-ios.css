@@ -1,30 +1,30 @@
 /* NovaMobil unified iOS Modern design — last stylesheet, every storefront route. */
-body:has(main.salvie-storefront){--nm-ink:#111318;--nm-deep:#102e50;--nm-emerald:#43566b;--nm-emerald-dark:#34465a;--nm-brand:#102e50;--nm-cta:#43566b;--nm-cta-hover:#34465a;--nm-ref-cream:#fff;--nm-ref-ink:#111318;--nm-ref-gold:#43566b;--nm-ref-border:#e9edf1;--ruby:#43566b;--a:#43566b;--g:#102e50;--s:#f6f8fa;background:#fff!important;color:#111318!important;font-family:Inter,"Inter Variable",system-ui,sans-serif}
+body:has(main.salvie-storefront){--nm-ink:#111318;--nm-deep:#102e50;--nm-emerald:#FF4D1F;--nm-emerald-dark:#E43C11;--nm-brand:#102e50;--nm-cta:#FF4D1F;--nm-cta-hover:#E43C11;--nm-ref-cream:#fff;--nm-ref-ink:#111318;--nm-ref-gold:#FF4D1F;--nm-ref-border:#e9edf1;--ruby:#FF4D1F;--a:#FF4D1F;--g:#102e50;--s:#f6f8fa;background:#fff!important;color:#111318!important;font-family:Inter,"Inter Variable",system-ui,sans-serif}
 body:has(main.salvie-storefront) main.salvie-storefront{background:#fff!important;color:#111318!important}
 body:has(main.salvie-storefront) header.wrap,body:has(main.salvie-storefront) .head,body:has(main.salvie-storefront) .strip{background:#fff!important}
 body:has(main.salvie-storefront) header.wrap{border-bottom:1px solid #e9edf1!important}
 body:has(main.salvie-storefront) :is(.category-heading,.product-title h1,.salvie-front h2,.salvie-featured h2,.nm-hyper-offer strong,.nm-mh-heading h2){font-family:Inter,"Inter Variable",system-ui,sans-serif!important;font-weight:800!important;letter-spacing:-.035em!important;color:#111318!important}
-body:has(main.salvie-storefront) :is(.green,.buy,.emerald-action,.bag-next,.ruby-trigger,.nm-mobile-purchase>button,.nm-hyper-offer button){background:#43566b!important;border-color:#43566b!important;color:#fff!important;border-radius:12px!important;box-shadow:none!important}
-body:has(main.salvie-storefront) :is(.green,.buy,.emerald-action,.bag-next,.ruby-trigger,.nm-mobile-purchase>button,.nm-hyper-offer button):hover{background:#34465a!important}
-body:has(main.salvie-storefront) :is(.green,.buy,.emerald-action,.bag-next,.ruby-trigger):focus-visible{outline:2px solid #43566b!important;outline-offset:3px}
+body:has(main.salvie-storefront) :is(.green,.buy,.emerald-action,.bag-next,.ruby-trigger,.nm-mobile-purchase>button,.nm-hyper-offer button){background:#FF4D1F!important;border-color:#FF4D1F!important;color:#fff!important;border-radius:12px!important;box-shadow:none!important}
+body:has(main.salvie-storefront) :is(.green,.buy,.emerald-action,.bag-next,.ruby-trigger,.nm-mobile-purchase>button,.nm-hyper-offer button):hover{background:#E43C11!important}
+body:has(main.salvie-storefront) :is(.green,.buy,.emerald-action,.bag-next,.ruby-trigger):focus-visible{outline:2px solid #FF4D1F!important;outline-offset:3px}
 body:has(main.salvie-storefront) header.wrap .head .find{background:#f6f8fa!important;border:1px solid #e9edf1!important;border-radius:14px!important}
-body:has(main.salvie-storefront) header.wrap .head .find>button{background:#43566b!important;color:#fff!important}
+body:has(main.salvie-storefront) header.wrap .head .find>button{background:#FF4D1F!important;color:#fff!important}
 body:has(main.salvie-storefront) .cards .card{border:1px solid #e9edf1!important;border-radius:16px!important;background:#fff!important;box-shadow:none!important}
 body:has(main.salvie-storefront) .cards .card>.photo{background:#f6f8fa!important;border-radius:14px!important}
 body:has(main.salvie-storefront) .cards .card>.name{font-family:Inter,"Inter Variable",system-ui,sans-serif!important;font-weight:750!important;color:#111318!important}
-body:has(main.salvie-storefront) .cards .card>.nm-card-purchase>.green{background:#43566b!important;border-color:#43566b!important}
+body:has(main.salvie-storefront) .cards .card>.nm-card-purchase>.green{background:#FF4D1F!important;border-color:#FF4D1F!important}
 body:has(main.salvie-storefront) .mobileNav{background:#fff!important;border-top:1px solid #e9edf1!important}
 body:has(main.salvie-storefront) .mobileNav>button,body:has(main.salvie-storefront) .mobileNav>a{color:#111318!important}
-body:has(main.salvie-storefront) .mobileNav [aria-current=page]{color:#43566b!important}
-body:has(main.salvie-storefront) .mobileNav>button em{background:#43566b!important}
+body:has(main.salvie-storefront) .mobileNav [aria-current=page]{color:#FF4D1F!important}
+body:has(main.salvie-storefront) .mobileNav>button em{background:#FF4D1F!important}
 body:has(main.salvie-storefront) .product,.product .details,body:has(main.salvie-storefront) .nm-order{background:#fff!important}
-body:has(main.salvie-storefront) .galerie-nav .green{background:#43566b!important;border-color:#43566b!important}
+body:has(main.salvie-storefront) .galerie-nav .green{background:#FF4D1F!important;border-color:#FF4D1F!important}
 @media(max-width:760px){
  body:has(main.salvie-storefront) header.wrap .nm-animated-logo .nm-logo-transparent{width:clamp(122px,37vw,160px)!important;height:auto!important}
 
  body:has(main.salvie-storefront[data-mobile-reference=true]) .nm-mh-hero-shop>a,
- body:has(main.salvie-storefront[data-mobile-reference=true]) .nm-mh-call>button{background:#43566b!important;border-color:#43566b!important;color:#fff!important}
- body:has(main.salvie-storefront[data-mobile-reference=true]) .nm-mh-benefits svg{color:#43566b!important}
+ body:has(main.salvie-storefront[data-mobile-reference=true]) .nm-mh-call>button{background:#FF4D1F!important;border-color:#FF4D1F!important;color:#fff!important}
+ body:has(main.salvie-storefront[data-mobile-reference=true]) .nm-mh-benefits svg{color:#FF4D1F!important}
  body:has(main.salvie-storefront) .product-title h1{font-size:clamp(27px,7vw,37px)!important}
  body:has(main.salvie-storefront) .nm-mobile-purchase{background:#fff!important}
 }
@@ -68,16 +68,16 @@ body:has(main.salvie-storefront) .shop-footer .footlinks :is(a,button){
 }
 body:has(main.salvie-storefront) .shop-footer .footlinks strong{color:#111318!important;margin:0 0 5px!important}
 body:has(main.salvie-storefront) .shop-footer .footlinks button.emerald-action{
- background:#43566b!important;color:white!important;border-radius:12px!important;
+ background:#FF4D1F!important;color:white!important;border-radius:12px!important;
  padding:10px 12px!important;
 }
 body:has(main.salvie-storefront) .shop-footer .nm-guide-links a,
 body:has(main.salvie-storefront) .shop-footer .footlinks :is(a,button):hover{
- color:#43566b!important;
+ color:#FF4D1F!important;
 }
 body:has(main.salvie-storefront) .shop-footer .legal{margin-top:0!important}
 body:has(main.salvie-storefront) :is(.nm-reading h2 a,.nm-reading .nm-story-link,.nm-guide-links a,.nm-guide a,.nm-more,.nm-journal a){
- color:#43566b!important;
+ color:#FF4D1F!important;
 }
 @media(max-width:760px){
  body:has(main.salvie-storefront) .shop-footer{padding:18px 0 104px!important}
