@@ -1070,7 +1070,7 @@ export default function Store({
               <ShoppingBag size={19}/>{!!actions[2][3]&&<span>{actions[2][3]}</span>}
             </button>
           </>}
-          {shopCatalog&&<button type="button" className="nm-catalog-mobile-bag" aria-label={t("Coș|Корзина")} onClick={()=>show("bag")}>
+          {(shopCatalog||!!current&&!p)&&<button type="button" className="nm-catalog-mobile-bag" aria-label={t("Coș|Корзина")} onClick={()=>show("bag")}>
             <ShoppingBag size={19} aria-hidden="true"/>{!!actions[2][3]&&<span>{actions[2][3]}</span>}
           </button>}
           <button type="button" className="nm-app-menu" aria-label={t("Meniu categorii|Меню категорий")}
