@@ -62,7 +62,7 @@
  .nm-mh-hero-shop{display:flex;align-items:center;flex-wrap:wrap;gap:9px 13px;color:white;font-size:13px}
  .nm-mh-hero-shop>a,.nm-mh-call>button{
   display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:7px 16px;border:0;
-  border-radius:40px;color:#111;background:#fff;font-size:13px;font-weight:850;text-decoration:none
+  border-radius:40px;color:#fff;background:#de3218;font-size:13px;font-weight:850;text-decoration:none
  }
  .nm-mh-benefits{
   display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0 var(--mh-gutter);
