@@ -226,3 +226,33 @@
   top:30px!important;
  }
 }
+
+/* Final logo sizing: 184px artwork, optically centered in the entire viewport. */
+@media(max-width:760px){
+ body:has(main.salvie-storefront[data-mobile-reference=true]) header.wrap .head{
+  min-height:80px!important;grid-template-rows:80px!important;
+ }
+ body:has(main.salvie-storefront[data-mobile-reference=true]) header.wrap .head>a.nm-mh-mark{
+  position:absolute!important;left:50%!important;top:40px!important;
+  right:auto!important;transform:translate(-50%,-50%)!important;
+  width:184px!important;max-width:48vw!important;height:74px!important;
+  z-index:2!important;
+ }
+ body:has(main.salvie-storefront[data-mobile-reference=true]) header.wrap .head>a.nm-mh-mark img{
+  width:184px!important;max-width:100%!important;height:72px!important;object-fit:contain!important;
+ }
+ body:has(main.salvie-storefront[data-mobile-reference=true]) header.wrap .head>.nm-app-menu,
+ body:has(main.salvie-storefront[data-mobile-reference=true]) header.wrap .head>.nm-mh-search,
+ body:has(main.salvie-storefront[data-mobile-reference=true]) header.wrap .head>.nm-mh-bag{
+  top:40px!important;
+ }
+ body:has(main.salvie-storefront[data-mobile-reference=true]) header.wrap[data-mobile-search=true] .head{
+  grid-template-rows:80px auto!important;
+ }
+ body:has(main.salvie-storefront[data-mobile-reference=true]) header.wrap[data-mobile-search=true] .head>a.nm-mh-mark,
+ body:has(main.salvie-storefront[data-mobile-reference=true]) header.wrap[data-mobile-search=true] .head>.nm-app-menu,
+ body:has(main.salvie-storefront[data-mobile-reference=true]) header.wrap[data-mobile-search=true] .head>.nm-mh-search,
+ body:has(main.salvie-storefront[data-mobile-reference=true]) header.wrap[data-mobile-search=true] .head>.nm-mh-bag{
+  top:40px!important;
+ }
+}
