@@ -26,7 +26,7 @@ export default function AnimatedLogo({ onClick }: { onClick: () => void }) {
     <motion.button type="button" className="logo nm-animated-logo" onClick={onClick}
       aria-label="NovaMobil.md" whileTap={reduced?undefined:{scale:.97}}
       transition={{type:"spring",stiffness:380,damping:29}}>
-      <img className="nm-logo-transparent" src="/brand/nova.svg" width={174} height={64} alt="" aria-hidden="true" /><small>.md</small></span>
+      <img className="nm-logo-transparent" src="/brand/nova.svg" width={174} height={64} alt="" aria-hidden="true" />
     </motion.button>
   );
 }
