@@ -46,3 +46,44 @@ body:has(main.salvie-storefront) .galerie-nav .green{background:#ff4d1f!importan
  }
  body:has(main.salvie-storefront) header.wrap .head>.nm-app-menu{position:relative;z-index:4}
 }
+
+/* Hotfix: centered logo must occupy its own row, never overlap search.
+   All catalog/category pages share the same mobile header geometry. */
+@media(max-width:760px){
+ body:has(main.salvie-storefront:not([data-mobile-reference=true])) header.wrap .head{
+  display:grid!important;grid-template-columns:44px minmax(0,1fr) 44px!important;
+  grid-template-rows:62px auto!important;gap:7px!important;
+  align-items:center!important;position:relative!important;
+  padding-top:5px!important;padding-bottom:10px!important;
+ }
+ body:has(main.salvie-storefront:not([data-mobile-reference=true])) header.wrap .head>.nm-animated-logo{
+  grid-column:2!important;grid-row:1!important;position:relative!important;
+  top:auto!important;left:auto!important;transform:none!important;
+  margin:0 auto!important;justify-self:center!important;align-self:center!important;
+  width:160px!important;max-width:100%!important;height:59px!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  z-index:2!important;padding:0!important;
+ }
+ body:has(main.salvie-storefront:not([data-mobile-reference=true])) header.wrap .head>.nm-animated-logo .nm-logo-transparent{
+  display:block!important;width:150px!important;height:58px!important;object-fit:contain!important;
+ }
+ body:has(main.salvie-storefront:not([data-mobile-reference=true])) header.wrap .head>.nm-app-menu{
+  grid-column:3!important;grid-row:1!important;justify-self:end!important;
+  position:relative!important;z-index:3!important;
+ }
+ body:has(main.salvie-storefront:not([data-mobile-reference=true])) header.wrap .head>.find{
+  grid-column:1/-1!important;grid-row:2!important;width:100%!important;
+  margin:0!important;position:relative!important;z-index:1!important;
+ }
+ body:has(main.salvie-storefront:not([data-mobile-reference=true])) header.wrap .head>.action,
+ body:has(main.salvie-storefront:not([data-mobile-reference=true])) header.wrap .head>.contact{
+  display:none!important;
+ }
+ body:has(main.salvie-storefront:not([data-mobile-reference=true])) header.wrap .head::before{display:none!important}
+ body:has(main.salvie-storefront:not([data-mobile-reference=true])) header.wrap .head>.find>button{
+  background:#FF4D1F!important;color:#fff!important;border-radius:0 13px 13px 0!important
+ }
+ body:has(main.salvie-storefront[data-mobile-reference=true]) header.wrap .head>.nm-mh-mark{
+  top:50%!important;left:50%!important;transform:translate(-50%,-50%)!important;
+ }
+}
