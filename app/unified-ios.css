@@ -167,3 +167,22 @@ header.wrap .head>.nm-desktop-brand{display:contents}
   border-radius:20px;background:#111;color:#fff;font-size:10px;
  }
 }
+
+/* Catalog top row: reserve enough height for the complete NM wordmark. */
+@media(max-width:760px){
+ body:has(main.salvie-storefront[data-catalog=true]) header.wrap .head{
+  grid-template-rows:74px auto!important;row-gap:10px!important;
+ }
+ body:has(main.salvie-storefront[data-catalog=true]) header.wrap .head>.nm-animated-logo{
+  top:5px!important;left:50%!important;transform:translateX(-50%)!important;
+  height:62px!important;grid-area:auto!important;
+ }
+ body:has(main.salvie-storefront[data-catalog=true]) header.wrap .head>.nm-app-menu,
+ body:has(main.salvie-storefront[data-catalog=true]) header.wrap .head>.nm-catalog-mobile-bag{
+  top:15px!important;
+ }
+ body:has(main.salvie-storefront[data-catalog=true]) header.wrap .head>.find{
+  grid-row:2!important;grid-column:1/-1!important;
+  margin-top:0!important;position:relative!important;
+ }
+}
