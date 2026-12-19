@@ -133,10 +133,10 @@
   display:block;width:min(42vw,154px);height:54px;max-width:100%;object-fit:contain;
  }
  body:has(main.salvie-storefront[data-product=true]) .nm-mobile-purchase>button.nm-ios-buy:not(:disabled){
-  background:#43566b!important;border-color:#43566b!important;color:#fff!important;
+  background:#FF4D1F!important;border-color:#FF4D1F!important;color:#fff!important;
  }
  body:has(main.salvie-storefront[data-product=true]) .nm-mobile-purchase>button.nm-ios-buy:not(:disabled):active{
-  background:#34465a!important;
+  background:#E43C11!important;
  }
  body:has(main.salvie-storefront[data-product=true]) .nm-ref-delivery{
   background:#102e50!important;color:#fff!important;
