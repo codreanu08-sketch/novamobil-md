@@ -12,5 +12,6 @@ export function shopPath(lang: string, kind: "p" | "c", item: Entry) {
     .replace(/^-|-$/g, "");
   return "/" + lang + "/" + kind + "/" + item.id + (name ? "-" + encodeURIComponent(name) : "");
 }
+export const catalogPath = (lang: string) => "/" + lang + "/catalog";
 export const siteOrigin = () =>
   new URL(process.env.SITE_URL || "https://novamobil-md.onrender.com");

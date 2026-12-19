@@ -1,23 +1,21 @@
-/* New vector wordmark — white, ruby and navy; works on iPhone and desktop */
-header.wrap .head .nm-animated-logo,
-header.wrap .nm-animated-logo {
-  display:inline-flex!important;align-items:center;justify-content:flex-start;
-  flex:0 0 auto;background:transparent!important;border:0!important;
-  padding:0!important;margin:0!important;min-width:0;box-shadow:none!important;
-  border-radius:0!important;overflow:visible!important;cursor:pointer;
-  transform-origin:left center;
+header.wrap .nm-animated-logo,footer.shop-footer .nm-animated-logo{
+ display:inline-flex!important;justify-content:flex-start!important;align-items:center!important;flex:0 0 auto;gap:10px;
+ background:transparent!important;border:0!important;padding:0!important;margin:0!important;box-shadow:none!important;
+ min-width:0;border-radius:0!important;overflow:visible!important;transform-origin:left center;touch-action:manipulation;
 }
-header.wrap .nm-animated-logo .nm-logo-svg {
-  display:block!important;width:clamp(162px,15vw,235px)!important;
-  height:auto!important;aspect-ratio:288/74;max-width:none!important;
-  margin:0!important;overflow:visible;
+header.wrap .nm-animated-logo .nm-logo-svg,footer.shop-footer .nm-animated-logo .nm-logo-svg{
+ display:block!important;flex:none;width:clamp(46px,4.8vw,64px)!important;height:auto!important;
+ aspect-ratio:1;max-width:none!important;margin:0!important
 }
-header.wrap .nm-animated-logo .nm-logo-symbol {filter:drop-shadow(0 2px 1px #B7193217)}
-@media(max-width:740px){
- header.wrap .nm-animated-logo .nm-logo-svg {width:clamp(134px,40vw,178px)!important}
- header.wrap .nm-animated-logo {max-width:48vw!important}
+.nm-logo-wordmark{font:850 clamp(24px,2.35vw,36px)/1 "Manrope Variable",system-ui,sans-serif;letter-spacing:-.072em;color:#18212c;white-space:nowrap}
+.nm-logo-wordmark>span{color:#244d72}
+.nm-logo-wordmark small{font-size:.41em;font-weight:800;letter-spacing:0;margin-left:.19em;color:#52657a}
+footer.shop-footer .nm-logo-wordmark{font-size:22px}
+footer.shop-footer .nm-animated-logo .nm-logo-svg{width:36px!important}
+@media(max-width:760px){
+ header.wrap .nm-animated-logo{max-width:none!important;gap:8px}
+ header.wrap .nm-animated-logo .nm-logo-svg{width:clamp(42px,12.4vw,51px)!important}
+ header.wrap .nm-logo-wordmark{font-size:clamp(26px,7.6vw,34px)}
 }
-@media(max-width:380px){
- header.wrap .nm-animated-logo .nm-logo-svg {width:132px!important}
-}
-@media(prefers-reduced-motion:reduce){header.wrap .nm-animated-logo{transition:none!important}}
+@media(prefers-reduced-motion:reduce){.nm-animated-logo{transition:none!important}}
+.nm-animated-logo .nm-logo-wordmark small{display:inline!important}

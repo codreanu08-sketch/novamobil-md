@@ -18,6 +18,7 @@ export default function StorefrontAnime() {
       if (cancelled) return;
       const targets = [
         ".ruby-campaign",
+        ".nm-index-header",
         ".salvie-featured-card",
         "#popular-rail .category-entry",
         ".salvie-storefront .cards .card",
@@ -28,9 +29,9 @@ export default function StorefrontAnime() {
           animated.add(entry.target);
           observer?.unobserve(entry.target);
           animate(entry.target, {
-            opacity: [0.72, 1],
-            translateY: [14, 0],
-            duration: 580,
+            opacity: [0.88, 1],
+            translateY: [7, 0],
+            duration: 260,
             ease: "out(3)",
           });
         }

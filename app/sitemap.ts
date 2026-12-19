@@ -1,5 +1,5 @@
 import { keys, companyPath } from "./company";
-import { shopPath, siteOrigin } from "./paths";
+import { catalogPath, shopPath, siteOrigin } from "./paths";
 import type { MetadataRoute } from "next";
 import { storefront } from "./db";
 import { readListing, pageSize } from "./lib/listing";
@@ -29,6 +29,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       paths.push({ url, alternates: { languages } });
   }
   add((l) => "/" + l);
+  add(catalogPath);
   keys.forEach((k) => add((l) => companyPath(k, l)));
   add((l) => blogPath(l));
   stories.forEach((_, i) => add((l) => blogPath(l, i)));
