@@ -123,11 +123,11 @@
  body:has(main.salvie-storefront[data-mobile-reference=true]) .nm-mh-hero h1{font-size:clamp(31px,8vw,43px)!important}
  body:has(main.salvie-storefront[data-mobile-reference=true]) .nm-mh-hero-shop>a,
  body:has(main.salvie-storefront[data-mobile-reference=true]) .nm-mh-call>button{
-  background:#43566b!important;border:1px solid #43566b!important;color:white!important;
+  background:#FF4D1F!important;border:1px solid #FF4D1F!important;color:white!important;
   border-radius:13px!important;min-height:42px!important;padding:9px 15px!important;box-shadow:none!important
  }
  body:has(main.salvie-storefront[data-mobile-reference=true]) .nm-mh-hero-shop>a:active,
- body:has(main.salvie-storefront[data-mobile-reference=true]) .nm-mh-call>button:active{background:#34465a!important;transform:scale(.98)}
+ body:has(main.salvie-storefront[data-mobile-reference=true]) .nm-mh-call>button:active{background:#E43C11!important;transform:scale(.98)}
  body:has(main.salvie-storefront[data-mobile-reference=true]) .nm-mh-benefits{
   gap:5px;min-height:82px;padding:9px 0;border-color:#edf0f3
  }
@@ -136,7 +136,7 @@
   min-height:66px;padding:4px 1px;border-radius:12px;background:#f7f8fa!important;color:#111318!important
  }
  body:has(main.salvie-storefront[data-mobile-reference=true]) .nm-mh-benefits svg{
-  display:block;width:20px;height:20px;color:#43566b!important;stroke-width:1.8
+  display:block;width:20px;height:20px;color:#FF4D1F!important;stroke-width:1.8
  }
  body:has(main.salvie-storefront[data-mobile-reference=true]) .nm-mh-benefits b{font-size:clamp(9px,2.5vw,12px);color:#111318!important}
  body:has(main.salvie-storefront[data-mobile-reference=true]) .nm-mh-benefits small{font-size:clamp(8px,2.1vw,10px)}
