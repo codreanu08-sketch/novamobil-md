@@ -115,3 +115,13 @@ body:has(main.salvie-storefront) :is(.nm-reading h2 a,.nm-reading .nm-story-link
  body:has(main.salvie-storefront:not([data-mobile-reference=true])) header.wrap .head>.contact{display:none!important}
  body:has(main.salvie-storefront:not([data-mobile-reference=true])) header.wrap .head::before{display:none!important}
 }
+
+/* Screenshot regression: the shared animated header logo must never occupy a mobile-home grid cell. */
+@media(max-width:760px){
+ body:has(main.salvie-storefront[data-mobile-reference=true]) header.wrap .head>button.logo.nm-animated-logo{
+  display:none!important;visibility:hidden!important;
+ }
+ body:has(main.salvie-storefront[data-mobile-reference=true]) header.wrap .head>a.nm-mh-mark{
+  background-image:none!important;
+ }
+}
