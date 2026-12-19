@@ -2076,7 +2076,7 @@ export default function Store({
       </nav>
       <footer className="shop-footer">
         <div className="wrap row">
-          {logo}
+          <a className="nm-footer-brand" href={link(null)} aria-label="NovaMobil.md"><img src="/brand/nova.svg" width={150} height={58} alt="NovaMobil.md" /></a>
           <button onClick={() => show("info")}>
             {t("Livrare și montaj|Доставка и сборка")}
           </button>
