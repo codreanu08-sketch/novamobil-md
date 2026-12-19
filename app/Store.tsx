@@ -1321,7 +1321,7 @@ export default function Store({
               <a className="nm-ref-round" aria-label={t("Înapoi la catalog|Назад в каталог")}
                 href={offline?link(null):returnQuery&&parentCategory?shopPath(lang,"c",parentCategory)+returnQuery+"#results":catalogPath(lang)}
                 onClick={offline?event=>{event.preventDefault();go(null);}:undefined}><ChevronLeft size={20} aria-hidden="true"/></a>
-              <a className="nm-ref-wordmark" href={link(null)}>NOVAMOBIL</a>
+              <a className="nm-ref-wordmark" href={link(null)} aria-label="NovaMobil.md"><img src="/brand/nova.svg" width={154} height={56} alt="NovaMobil.md" /></a>
               <button className="nm-ref-round" type="button" aria-label={t("Coș|Корзина")} onClick={()=>show("bag")}>
                 <ShoppingBag size={19} aria-hidden="true"/>
                 {!!actions[2][3]&&<span>{actions[2][3]}</span>}
