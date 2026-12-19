@@ -3185,3 +3185,56 @@ body:has(.salvie-storefront) .galerie-nav {border-top-color:#e4eaee}
   .product .details :is(button.buy, a.buy, button.green, button.kit-quote),
   .product :is(button.buy, a.buy) { transition:none; transform:none!important; }
 }
+
+
+/* NovaMobil iOS Modern 03 — unified storefront visual system, 2026-12-19.
+   Brand orange from supplied reference #FF4D1F. Scope to storefront, never admin. */
+body:has(.salvie-storefront) {
+  --nm-orange:#ff4d1f;--nm-orange-hover:#e83d11;--nm-ink:#111318;
+  --nm-navy:#102e50;--nm-line:#e9edf1;--nm-soft:#f5f7f9;
+  --a:var(--nm-orange);--g:var(--nm-navy);--s:var(--nm-soft);
+  background:#fff;color:var(--nm-ink);
+}
+body:has(.salvie-storefront) :is(h1,h2,h3,.name,.card b,.category-heading) {color:var(--nm-ink);letter-spacing:-.035em}
+body:has(.salvie-storefront) :is(.strip,.head,.galerie-nav) {background:#fff}
+body:has(.salvie-storefront) .strip {border-bottom:1px solid var(--nm-line);color:#3c4650}
+body:has(.salvie-storefront) header.wrap .head::before {background:#fff;box-shadow:0 0 0 100vmax #fff}
+body:has(.salvie-storefront) .head {padding-block:12px;gap:clamp(9px,2vw,25px)}
+body:has(.salvie-storefront) .head .logo img {object-fit:contain}
+body:has(.salvie-storefront) .head .find {border:1px solid #e6eaf0;border-radius:16px;background:#f7f8fa;box-shadow:none}
+body:has(.salvie-storefront) .head .find:focus-within {border-color:#ff4d1f;box-shadow:0 0 0 3px #ff4d1f18}
+body:has(.salvie-storefront) .galerie-nav {border-color:var(--nm-line)}
+body:has(.salvie-storefront) nav :is(a,button) {border-radius:11px;transition:background .2s ease,color .2s ease,transform .2s ease}
+body:has(.salvie-storefront) :is(.green,.more,.card .green,.buy,.kit-quote) {border-radius:12px}
+body:has(.salvie-storefront) :is(.green,button.buy,a.buy,.kit-quote) {background:var(--nm-orange);color:#fff;border-color:transparent;box-shadow:0 3px 10px #ff4d1f20}
+body:has(.salvie-storefront) :is(.green,button.buy,a.buy,.kit-quote):hover {background:var(--nm-orange-hover);color:#fff}
+body:has(.salvie-storefront) :is(.green,button.buy,a.buy,.kit-quote):active {transform:scale(.975)}
+body:has(.salvie-storefront) :is(.action,.contact,.tools button,.mobileNav button,.mobileNav a) {color:var(--nm-ink)}
+body:has(.salvie-storefront) :is(.action,.contact,.tools button,.mobileNav button,.mobileNav a) svg {stroke:currentColor;stroke-width:1.8}
+body:has(.salvie-storefront) :is(.action,.contact,.tools button,.mobileNav button,.mobileNav a):hover {color:var(--nm-orange)}
+body:has(.salvie-storefront) :is(.card,.nm-category,.hero,#offers,.nm-help) {border-radius:18px}
+body:has(.salvie-storefront) .hero {background:#f5f7f9;overflow:hidden}
+body:has(.salvie-storefront) :is(.tiles img,.rooms img,.photo a,.photo img) {border-radius:15px}
+body:has(.salvie-storefront) .card .row {border-top-color:var(--nm-line)}
+body:has(.salvie-storefront) .card .name {color:var(--nm-ink)}
+body:has(.salvie-storefront) .card .row b {color:var(--nm-ink)}
+body:has(.salvie-storefront) :is(.nm-category,#offers,.nm-facts) {background:#f6f8fa}
+body:has(.salvie-storefront) :is(.nm-category button,.nm-jump button,.nm-empty-find button,.nm-journal a) {color:var(--nm-orange)}
+body:has(.salvie-storefront) :is(button,a,input,select) { -webkit-tap-highlight-color:transparent }
+body:has(.salvie-storefront) :is(button,a):focus-visible {outline:3px solid #ff4d1f;outline-offset:3px}
+@media (max-width:760px) {
+  body:has(.salvie-storefront) .strip .row {min-height:39px}
+  body:has(.salvie-storefront) header.wrap .head {grid-template-columns:76px minmax(0,1fr) 40px;gap:8px;padding-block:8px}
+  body:has(.salvie-storefront) header.wrap .head .logo img {width:76px;max-height:51px;object-fit:contain}
+  body:has(.salvie-storefront) .head .find {border-radius:14px;min-height:42px;background:#f5f7f9}
+  body:has(.salvie-storefront) .head .contact {color:var(--nm-ink)}
+  body:has(.salvie-storefront) .galerie-nav {padding-block:7px}
+  body:has(.salvie-storefront) .hero {border-radius:18px}
+  body:has(.salvie-storefront) .card .green {min-height:37px;padding:7px 9px}
+  body:has(.salvie-storefront) :is(.mobileNav,.mobile-nav) {background:#fff;border-top:1px solid var(--nm-line);box-shadow:0 -4px 20px #102e5010}
+  body:has(.salvie-storefront) :is(.mobileNav,.mobile-nav) :is(a,button) {color:var(--nm-ink)}
+  body:has(.salvie-storefront) :is(.mobileNav,.mobile-nav) [aria-current=page] {color:var(--nm-orange)}
+}
+@media (prefers-reduced-motion:reduce) {
+ body:has(.salvie-storefront) :is(button,a) {transition:none!important;transform:none!important}
+}
