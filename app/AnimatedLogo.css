@@ -19,3 +19,7 @@ footer.shop-footer .nm-animated-logo .nm-logo-svg{width:36px!important}
 }
 @media(prefers-reduced-motion:reduce){.nm-animated-logo{transition:none!important}}
 .nm-animated-logo .nm-logo-wordmark small{display:inline!important}
+
+/* Shared transparent logo, all pages */
+header.wrap .nm-animated-logo .nm-logo-transparent,footer.shop-footer .nm-animated-logo .nm-logo-transparent{display:block;width:clamp(145px,15vw,205px);height:auto;max-width:100%;object-fit:contain;background:transparent}
+@media(max-width:760px){header.wrap .nm-animated-logo .nm-logo-transparent{width:clamp(125px,38vw,164px)}}
