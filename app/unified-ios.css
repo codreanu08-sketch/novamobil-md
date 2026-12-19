@@ -114,8 +114,4 @@ body:has(main.salvie-storefront) :is(.nm-reading h2 a,.nm-reading .nm-story-link
  body:has(main.salvie-storefront:not([data-mobile-reference=true])) header.wrap .head>.action,
  body:has(main.salvie-storefront:not([data-mobile-reference=true])) header.wrap .head>.contact{display:none!important}
  body:has(main.salvie-storefront:not([data-mobile-reference=true])) header.wrap .head::before{display:none!important}
- body:has(main.salvie-storefront[data-mobile-reference=true]) header.wrap .head>.nm-mh-mark{
-  position:absolute!important;left:50%!important;top:50%!important;
-  transform:translate(-50%,-50%)!important;margin:0!important;z-index:2!important;
- }
 }
