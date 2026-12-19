@@ -3137,3 +3137,51 @@ body:has(.salvie-storefront) .galerie-nav {border-top-color:#e4eaee}
 .nm-journal a:hover,.nm-reading a:hover{text-decoration:underline}
 .nm-story-link{display:block;border-top:1px solid #e5eaf0;padding:12px 0}
 .nm-seo{padding:16px;overflow-wrap:anywhere;border-bottom:1px solid #e5eaf0}
+
+
+/* NovaMobil product CTA — iOS-inspired orange, tactile and accessible.
+   Taste: restrained surface; Impeccable: consistent hierarchy;
+   Motion.dev/Anime.js-inspired timing, CSS-native for zero JS overhead. */
+.product .details :is(button.buy, a.buy, button.green, button.kit-quote),
+.product :is(button.buy, a.buy) {
+  --nm-cta-orange: #f26b38;
+  --nm-cta-hover: #e75b29;
+  background: var(--nm-cta-orange);
+  color: #fff;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  box-shadow: 0 3px 9px rgba(207, 83, 35, .17);
+  transition: background-color 220ms ease, box-shadow 240ms ease, transform 180ms cubic-bezier(.2,.8,.2,1);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+@media (hover:hover) {
+  .product .details :is(button.buy, a.buy, button.green, button.kit-quote):hover,
+  .product :is(button.buy, a.buy):hover {
+    background: var(--nm-cta-hover);
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 7px 17px rgba(207, 83, 35, .22);
+  }
+}
+.product .details :is(button.buy, a.buy, button.green, button.kit-quote):active,
+.product :is(button.buy, a.buy):active {
+  transform: scale(.975);
+  box-shadow: 0 1px 4px rgba(207, 83, 35, .13);
+}
+.product .details :is(button.buy, a.buy, button.green, button.kit-quote):focus-visible,
+.product :is(button.buy, a.buy):focus-visible {
+  outline: 3px solid #102e50;
+  outline-offset: 3px;
+}
+.product .details :is(button.buy, a.buy, button.green, button.kit-quote):disabled,
+.product :is(button.buy, a.buy):disabled {
+  opacity: .5;
+  transform: none;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+@media (prefers-reduced-motion:reduce) {
+  .product .details :is(button.buy, a.buy, button.green, button.kit-quote),
+  .product :is(button.buy, a.buy) { transition:none; transform:none!important; }
+}
