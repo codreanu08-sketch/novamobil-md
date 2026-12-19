@@ -29,3 +29,20 @@ body:has(main.salvie-storefront) .galerie-nav .green{background:#ff4d1f!importan
  body:has(main.salvie-storefront) .nm-mobile-purchase{background:#fff!important}
 }
 @media(prefers-reduced-motion:reduce){body:has(main.salvie-storefront) *{scroll-behavior:auto!important;transition-duration:0s!important;animation-duration:0s!important}}
+
+/* Consistent centered logo in mobile header across all routes. */
+@media(max-width:760px){
+ body:has(main.salvie-storefront) header.wrap .head{position:relative!important}
+ body:has(main.salvie-storefront:not([data-mobile-reference=true])) header.wrap .head>.nm-animated-logo{
+  position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;
+  z-index:3;justify-content:center!important;max-width:43vw!important;width:auto!important;
+ }
+ body:has(main.salvie-storefront:not([data-mobile-reference=true])) header.wrap .head>.nm-animated-logo .nm-logo-transparent{
+  width:min(39vw,155px)!important;max-height:58px!important;
+ }
+ body:has(main.salvie-storefront[data-mobile-reference=true]) header.wrap .nm-mh-mark{
+  position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;
+  z-index:2;width:min(40vw,155px)!important;
+ }
+ body:has(main.salvie-storefront) header.wrap .head>.nm-app-menu{position:relative;z-index:4}
+}
