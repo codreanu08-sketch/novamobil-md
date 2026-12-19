@@ -103,3 +103,52 @@
  .nm-mh-footer nav>*{display:inline-flex;align-items:center;min-height:38px;background:none;border:0;color:#ddd;font-size:12px}
  .nm-mh-footer small{display:block;color:#b8b8b8;font-size:11px;line-height:1.4}
 }
+
+
+/* iOS Modern 03 — fixes the ACTUAL mobile homepage, not the hidden desktop theme. */
+@media(max-width:760px){
+ body:has(main.salvie-storefront[data-mobile-reference=true]){background:#fff!important;color:#111318}
+ body:has(main.salvie-storefront[data-mobile-reference=true]) header.wrap{background:#fff!important}
+ body:has(main.salvie-storefront[data-mobile-reference=true]) header.wrap .nm-mh-mark{
+  font-size:0!important;letter-spacing:0!important;display:flex!important;align-items:center;justify-content:center;
+  width:clamp(112px,37vw,165px);height:54px;min-height:54px;
+  background:url('/brand/nova.svg') center center / contain no-repeat!important;
+ }
+ body:has(main.salvie-storefront[data-mobile-reference=true]) .nm-mh-header-button,
+ body:has(main.salvie-storefront[data-mobile-reference=true]) .nm-app-menu{color:#111318!important}
+ body:has(main.salvie-storefront[data-mobile-reference=true]) .nm-mh-hero{
+  min-height:clamp(370px,104vw,470px)!important;background:#121316!important
+ }
+ body:has(main.salvie-storefront[data-mobile-reference=true]) .nm-mh-hero-img{height:100%!important;filter:brightness(.94) saturate(.95)}
+ body:has(main.salvie-storefront[data-mobile-reference=true]) .nm-mh-hero::after{
+  background:linear-gradient(180deg,transparent 34%,#0e10121a 52%,#0e1012e6 100%)!important
+ }
+ body:has(main.salvie-storefront[data-mobile-reference=true]) .nm-mh-hero-copy{padding:22px 17px 20px}
+ body:has(main.salvie-storefront[data-mobile-reference=true]) .nm-mh-hero h1{font-size:clamp(31px,8vw,43px)!important}
+ body:has(main.salvie-storefront[data-mobile-reference=true]) .nm-mh-hero-shop>a,
+ body:has(main.salvie-storefront[data-mobile-reference=true]) .nm-mh-call>button{
+  background:#FF4D1F!important;border:1px solid #FF4D1F!important;color:white!important;
+  border-radius:13px!important;min-height:42px!important;padding:9px 15px!important;box-shadow:none!important
+ }
+ body:has(main.salvie-storefront[data-mobile-reference=true]) .nm-mh-hero-shop>a:active,
+ body:has(main.salvie-storefront[data-mobile-reference=true]) .nm-mh-call>button:active{background:#e43c11!important;transform:scale(.98)}
+ body:has(main.salvie-storefront[data-mobile-reference=true]) .nm-mh-benefits{
+  gap:5px;min-height:82px;padding:9px 0;border-color:#edf0f3
+ }
+ body:has(main.salvie-storefront[data-mobile-reference=true]) .nm-mh-benefits>*{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  min-height:66px;padding:4px 1px;border-radius:12px;background:#f7f8fa!important;color:#111318!important
+ }
+ body:has(main.salvie-storefront[data-mobile-reference=true]) .nm-mh-benefits svg{
+  display:block;width:20px;height:20px;color:#FF4D1F!important;stroke-width:1.8
+ }
+ body:has(main.salvie-storefront[data-mobile-reference=true]) .nm-mh-benefits b{font-size:clamp(9px,2.5vw,12px);color:#111318!important}
+ body:has(main.salvie-storefront[data-mobile-reference=true]) .nm-mh-benefits small{font-size:clamp(8px,2.1vw,10px)}
+ body:has(main.salvie-storefront[data-mobile-reference=true]) .nm-mh-section{margin-top:18px}
+ body:has(main.salvie-storefront[data-mobile-reference=true]) .nm-mh-product img,
+ body:has(main.salvie-storefront[data-mobile-reference=true]) .nm-mh-story img,
+ body:has(main.salvie-storefront[data-mobile-reference=true]) .nm-mh-room img{border-radius:16px}
+ body:has(main.salvie-storefront[data-mobile-reference=true]) .nm-mh-heading h2{color:#111318!important;font-weight:800!important}
+ body:has(main.salvie-storefront[data-mobile-reference=true]) .nm-mh-call{border-radius:18px;background:#102e50!important}
+ body:has(main.salvie-storefront[data-mobile-reference=true]) .nm-mh-footer{background:#111318!important}
+}
