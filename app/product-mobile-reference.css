@@ -142,3 +142,22 @@
   background:#102e50!important;color:#fff!important;
  }
 }
+
+/* Use same full-size, truly centered NM wordmark on product pages. */
+@media(max-width:760px){
+ main.salvie-storefront[data-product=true] .nm-ref-top{
+  position:relative!important;min-height:82px!important;align-items:center!important;
+ }
+ main.salvie-storefront[data-product=true] .nm-ref-top>.nm-ref-wordmark{
+  position:absolute!important;left:50%!important;top:50%!important;
+  transform:translate(-50%,-50%)!important;
+  width:184px!important;max-width:48vw!important;height:74px!important;
+  margin:0!important;padding:0!important;z-index:1!important;
+ }
+ main.salvie-storefront[data-product=true] .nm-ref-top>.nm-ref-wordmark img{
+  width:184px!important;max-width:100%!important;height:72px!important;object-fit:contain!important;
+ }
+ main.salvie-storefront[data-product=true] .nm-ref-top>.nm-ref-round{
+  position:relative!important;z-index:2!important;
+ }
+}
