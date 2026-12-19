@@ -131,3 +131,25 @@ header.wrap .head>.nm-desktop-brand{display:contents}
 @media(max-width:760px){
  body:has(main.salvie-storefront[data-mobile-reference=true]) header.wrap .head>.nm-desktop-brand{display:none!important}
 }
+
+/* Shared iPhone top-bar geometry for catalog and categories. */
+@media(max-width:760px){
+ body:has(main.salvie-storefront[data-catalog=true]) .strip{display:none!important}
+ body:has(main.salvie-storefront[data-catalog=true]) header.wrap .head{
+  position:relative!important;grid-template-columns:44px minmax(0,1fr) 44px!important;
+  grid-template-rows:62px auto!important;min-height:62px!important;
+ }
+ body:has(main.salvie-storefront[data-catalog=true]) header.wrap .head>.nm-animated-logo{
+  position:absolute!important;left:50%!important;top:31px!important;
+  transform:translateX(-50%)!important;grid-area:auto!important;
+  width:150px!important;height:60px!important;z-index:2!important;
+ }
+ body:has(main.salvie-storefront[data-catalog=true]) header.wrap .head>.nm-app-menu{
+  position:absolute!important;left:0!important;right:auto!important;top:9px!important;
+  grid-area:auto!important;transform:none!important;width:44px!important;height:44px!important;
+  z-index:3!important;
+ }
+ body:has(main.salvie-storefront[data-catalog=true]) header.wrap .head>.find{
+  grid-column:1/-1!important;grid-row:2!important;position:relative!important;
+ }
+}
