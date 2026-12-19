@@ -26,13 +26,7 @@ export default function AnimatedLogo({ onClick }: { onClick: () => void }) {
     <motion.button type="button" className="logo nm-animated-logo" onClick={onClick}
       aria-label="NovaMobil.md" whileTap={reduced?undefined:{scale:.97}}
       transition={{type:"spring",stiffness:380,damping:29}}>
-      <svg ref={mark} className="nm-logo-svg" viewBox="0 0 64 64" aria-hidden="true">
-        <rect width="64" height="64" rx="15" fill="#142C4A"/>
-        <path className="nm-joint-line" d="M12 44V20l18 24V20l12 14 11-14v24" fill="none" stroke="#fff" strokeWidth="4.7" strokeLinecap="round" strokeLinejoin="round"/>
-        <path className="nm-joint-line" d="M12 51h18" fill="none" stroke="#DEB874" strokeWidth="2" strokeLinecap="round"/>
-        <path d="M38 51h15" fill="none" stroke="#fff" strokeOpacity=".32" strokeWidth="2" strokeLinecap="round"/>
-      </svg>
-      <span className="nm-logo-wordmark">Nova<span>Mobil</span><small>.md</small></span>
+      <img className="nm-logo-transparent" src="/brand/nova.svg" width={174} height={64} alt="" aria-hidden="true" /><small>.md</small></span>
     </motion.button>
   );
 }
