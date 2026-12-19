@@ -28,8 +28,8 @@ export function Plan({ p, t, size }: { size: number } & Props) {
           width={w}
           height={h}
           rx="3"
-          fill="#eaf8f2"
-          stroke="#007a53"
+          fill="#fff4ef"
+          stroke="#ff4d1f"
           strokeWidth="1.5"
         />
         <path
