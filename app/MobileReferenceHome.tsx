@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion } from "motion/react";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, LayoutGrid, Ruler, Truck, Heart } from "lucide-react";
 import { companyPath, sections } from "./company";
 import { shopPath } from "./paths";
 
@@ -34,10 +34,10 @@ export default function MobileReferenceHome({
       </div>
     </section>
     <nav className="nm-mh-benefits" aria-label={t("Acces rapid", "Быстрый доступ")}>
-      <a href={catalogUrl} aria-label={t("Catalog de mobilă","Каталог мебели")}><b>{t("Catalog", "Каталог")}</b><small>{t("Mobilă", "Мебель")}</small></a>
-      <a href={featured.href}><b>{t("Dimensiuni", "Размеры")}</b><small>{t("Pe produs", "В товаре")}</small></a>
-      <a href={companyPath("delivery", lang)}><b>{t("Livrare", "Доставка")}</b><small>{t("În Moldova", "По Молдове")}</small></a>
-      <button type="button" onClick={onFavorites}><b>{t("Favorite", "Избранное")}</b><small>{t("Modele salvate", "Ваш выбор")}</small></button>
+      <a href={catalogUrl} aria-label={t("Catalog de mobilă","Каталог мебели")}><LayoutGrid size={19} strokeWidth={1.8}/><b>{t("Catalog", "Каталог")}</b><small>{t("Mobilă", "Мебель")}</small></a>
+      <a href={featured.href}><Ruler size={19} strokeWidth={1.8}/><b>{t("Dimensiuni", "Размеры")}</b><small>{t("Pe produs", "В товаре")}</small></a>
+      <a href={companyPath("delivery", lang)}><Truck size={19} strokeWidth={1.8}/><b>{t("Livrare", "Доставка")}</b><small>{t("În Moldova", "По Молдове")}</small></a>
+      <button type="button" onClick={onFavorites}><Heart size={19} strokeWidth={1.8}/><b>{t("Favorite", "Избранное")}</b><small>{t("Modele salvate", "Ваш выбор")}</small></button>
     </nav>
     {products.length > 0 && <section className="nm-mh-section" aria-labelledby="nm-mh-collection">
       <div className="nm-mh-heading">
