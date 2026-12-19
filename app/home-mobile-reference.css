@@ -157,7 +157,7 @@
 @media(max-width:760px){
  body:has(main.salvie-storefront[data-mobile-reference=true]) header.wrap .head>.nm-mh-mark{
   display:flex!important;position:relative!important;
-  grid-column:1/-1!important;grid-row:1!important;grid-area:auto!important;pointer-events:none!important;
+  grid-column:1/-1!important;grid-row:1!important;grid-area:auto!important;
   justify-self:center!important;align-self:center!important;justify-content:center!important;
   left:auto!important;top:auto!important;transform:none!important;
   width:170px!important;max-width:46vw!important;height:56px!important;
