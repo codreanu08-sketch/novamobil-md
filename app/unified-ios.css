@@ -21,7 +21,7 @@ body:has(main.salvie-storefront) .product,.product .details,body:has(main.salvie
 body:has(main.salvie-storefront) .galerie-nav .green{background:#ff4d1f!important;border-color:#ff4d1f!important}
 @media(max-width:760px){
  body:has(main.salvie-storefront) header.wrap .nm-animated-logo .nm-logo-transparent{width:clamp(122px,37vw,160px)!important;height:auto!important}
- body:has(main.salvie-storefront[data-mobile-reference=true]) header.wrap .nm-mh-mark{background-image:url('/brand/nova.svg')!important}
+
  body:has(main.salvie-storefront[data-mobile-reference=true]) .nm-mh-hero-shop>a,
  body:has(main.salvie-storefront[data-mobile-reference=true]) .nm-mh-call>button{background:#ff4d1f!important;border-color:#ff4d1f!important;color:#fff!important}
  body:has(main.salvie-storefront[data-mobile-reference=true]) .nm-mh-benefits svg{color:#ff4d1f!important}
